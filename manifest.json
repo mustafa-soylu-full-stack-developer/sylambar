@@ -1,16 +1,10 @@
 {
   "name": "sylambar — Local Datastore",
   "short_name": "sylambar",
-  "description": "Zlib-compressed JSON local datastore with CRUD and thread-safety.",
+  "description": "Zlib-compressed JSON local datastore. CRUD. Thread-safe. Zero dependencies. Python. MIT.",
   "start_url": ".",
   "display": "standalone",
-  "background_color": "#000000",
-  "theme_color": "#000000",
-  "icons": [
-    {
-      "src": "https://raw.githubusercontent.com/twitter/twemoji/master/assets/72x72/1f5c4.png",
-      "sizes": "72x72",
-      "type": "image/png"
-    }
-  ]
+  "background_color": "#0a0a0a",
+  "theme_color": "#0a0a0a",
+  "icons": []
 }
