@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="sylambar — zlib-compressed JSON local datastore. CRUD. Thread-safe. Python. Zero dependencies. Offline.">
+<meta name="keywords" content="sylambar, datastore, json, zlib, compression, CRUD, thread-safe, python, offline, open source, embedded database">
+<meta name="author" content="Mustafa SOYLU">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.json">
+<title>sylambar — Local Datastore</title>
+<style>
+:root{--bg:#000;--surface:#0d0d0d;--border:#1a1a1a;--text:#e8e8e8;--muted:#888;--accent:#b45309;--accent2:#fbbf24;--warn:#f4a261;--green:#2a9d8f;--radius:10px;--max:860px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.7;font-size:16px}
+header{background:var(--surface);border-bottom:1px solid var(--border);padding:16px 20px;position:sticky;top:0;z-index:100}
+.header-top{display:flex;align-items:center;justify-content:space-between;max-width:var(--max);margin:0 auto 12px}
+.site-title{font-size:1.1rem;font-weight:700;color:var(--accent2)}
+.offline-badge{font-size:.75rem;background:#1a1a1a;border:1px solid var(--green);color:var(--green);padding:3px 10px;border-radius:20px}
+.lang-bar{display:flex;flex-wrap:wrap;gap:6px;max-width:var(--max);margin:0 auto}
+.lang-btn{background:var(--border);border:1px solid #2a2a2a;color:var(--text);padding:5px 12px;border-radius:20px;cursor:pointer;font-size:.82rem;transition:all .2s}
+.lang-btn:hover{background:#222;border-color:var(--accent2)}.lang-btn.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+main{max-width:var(--max);margin:0 auto;padding:24px 20px 60px}
+.hero{text-align:center;padding:40px 0 32px;border-bottom:1px solid var(--border);margin-bottom:28px}
+.badge{display:inline-block;background:#1a1000;border:1px solid var(--accent);color:var(--accent2);font-size:.78rem;padding:4px 14px;border-radius:20px;margin-bottom:14px}
+.hero h1{font-size:clamp(1.6rem,5vw,2.5rem);font-weight:800;color:var(--accent2);margin-bottom:10px}
+.subtitle{font-size:1.05rem;color:var(--warn);margin-bottom:12px;font-weight:500}
+.intro{color:var(--muted);font-size:.93rem;max-width:640px;margin:0 auto 20px}
+.cta-row{display:flex;gap:12px;justify-content:center}
+.btn-primary{background:var(--accent);color:#fff;border:none;padding:11px 28px;border-radius:var(--radius);font-size:.95rem;font-weight:600;text-decoration:none;transition:all .2s}
+.btn-primary:hover{background:#92400e}
+.crud-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:24px}
+.crud-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;text-align:center}
+.crud-card.create{border-color:#14532d}.crud-card.read{border-color:#1e3a5f}
+.crud-card.update{border-color:#3b1f0a}.crud-card.delete{border-color:#3b0a0a}
+.crud-icon{font-size:1.6rem;margin-bottom:6px}
+.crud-op{font-size:.78rem;font-weight:700;color:var(--muted);letter-spacing:1px;margin-bottom:8px}
+.crud-card code{font-family:'Fira Code','Consolas',monospace;font-size:.75rem;color:var(--accent2);background:#0a0a0a;padding:6px 10px;border-radius:4px;display:block}
+.section{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px 22px;margin-bottom:14px}
+.section h2{font-size:1rem;font-weight:700;margin-bottom:12px;color:var(--warn)}
+.section ul{list-style:none;display:flex;flex-direction:column;gap:6px}
+.section li{padding:7px 10px 7px 28px;background:var(--bg);border-radius:6px;border-left:3px solid var(--accent2);font-size:.88rem;position:relative}
+.section li::before{content:'▸';position:absolute;left:8px;color:var(--accent2)}
+footer{text-align:center;padding:28px 0 0;border-top:1px solid var(--border);margin-top:28px;color:var(--muted);font-size:.82rem}
+.credit{margin-top:8px}.credit a{color:var(--green);text-decoration:none}.credit a:hover{text-decoration:underline}
+@media(max-width:600px){.crud-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="header-top"><span class="site-title">🗄️ sylambar</span><span class="offline-badge">✓ Open Source</span></div>
+  <div class="lang-bar"><button class="lang-btn" onclick="setLang('en')" title="English">🇬🇧 English</button>
+<button class="lang-btn" onclick="setLang('tr')" title="Türkçe">🇹🇷 Türkçe</button>
+<button class="lang-btn" onclick="setLang('ar')" title="العربية">🇸🇦 العربية</button>
+<button class="lang-btn" onclick="setLang('es')" title="Español">🇪🇸 Español</button>
+<button class="lang-btn" onclick="setLang('pt')" title="Português">🇧🇷 Português</button>
+<button class="lang-btn" onclick="setLang('ru')" title="Русский">🇷🇺 Русский</button>
+<button class="lang-btn" onclick="setLang('zh')" title="中文">🇨🇳 中文</button>
+<button class="lang-btn" onclick="setLang('de')" title="Deutsch">🇩🇪 Deutsch</button>
+<button class="lang-btn" onclick="setLang('fr')" title="Français">🇫🇷 Français</button>
+<button class="lang-btn" onclick="setLang('ja')" title="日本語">🇯🇵 日本語</button>
+</div>
+</header>
+<main>
+        <div class="lang-content" id="lang-en" style="display:none">
+          <div class="hero">
+            <div class="badge">🗄️ open source · python · zlib · json · MIT</div>
+            <h1>sylambar — Local Datastore</h1>
+            <p class="subtitle">Zlib-compressed JSON datastore with CRUD, thread-safety, and zero dependencies.</p>
+            <p class="intro">sylambar is a lightweight, offline-first local datastore that stores data as zlib-compressed JSON files. It provides full CRUD operations, thread-safe concurrent access, and atomic writes — all using Python's built-in libraries only.</p>
+            <div class="cta-row">
+              <a class="btn-primary" href="https://github.com/mustafa-soylu-full-stack-developer/sylambar" target="_blank" rel="noopener">⭐ View on GitHub</a>
+            </div>
+          </div>
+          <div class="crud-grid">
+            <div class="crud-card create"><div class="crud-icon">➕</div><div class="crud-op">CREATE</div><code>store.set("key", {"name":"value"})</code></div>
+            <div class="crud-card read"><div class="crud-icon">📖</div><div class="crud-op">READ</div><code>store.get("key")</code></div>
+            <div class="crud-card update"><div class="crud-icon">✏️</div><div class="crud-op">UPDATE</div><code>store.update("key", {"name":"new"})</code></div>
+            <div class="crud-card delete"><div class="crud-icon">🗑️</div><div class="crud-op">DELETE</div><code>store.delete("key")</code></div>
+          </div>
+          <div class="section"><h2>🗄️ Core Features</h2><ul><li>Zlib compression: data stored as zlib-compressed JSON — 60-80% smaller than raw JSON</li><li>Full CRUD: Create, Read, Update, Delete operations on any record</li><li>Thread-safe: file-level locking prevents data corruption under concurrent access</li><li>Atomic writes: write to temp file first, then rename — no partial writes on crash</li><li>Zero dependencies: stdlib only (json, zlib, threading, pathlib, tempfile)</li><li>Schema-free: store any JSON-serializable Python object</li></ul></div><div class="section"><h2>📊 Data Model</h2><ul><li>Collection-based: each collection is a separate compressed file</li><li>Records: Python dicts with auto-generated UUID keys (or custom string keys)</li><li>Indexing: in-memory secondary index on any field for fast lookups</li><li>Query: filter records by field value — O(n) full scan or O(1) with index</li><li>Pagination: skip/limit support for large collections</li></ul></div><div class="section"><h2>⚡ Performance</h2><ul><li>Read: decompress → parse JSON → return — typically <5ms for small collections</li><li>Write: serialize → compress → atomic write — typically <10ms</li><li>Memory: entire collection loaded in memory — suitable for <100MB datasets</li><li>Compression ratio: 3-5x for typical JSON data (text heavy)</li><li>Concurrency: file lock + threading.RLock — safe for multi-thread, single-process</li></ul></div><div class="section"><h2>🚀 Use Cases</h2><ul><li>Local configuration storage for desktop/CLI apps</li><li>Offline data persistence for PWA/web apps</li><li>Prototype database before migrating to SQLite/PostgreSQL</li><li>Embedded datastore for resource-constrained environments</li><li>Personal data management tools</li></ul></div><div class="section"><h2>💻 Technical Stack</h2><ul><li>Language: Python 3.10+</li><li>Storage: .sylambar files (zlib-compressed JSON)</li><li>Concurrency: threading.RLock + fcntl/msvcrt file locks</li><li>Dependencies: None (stdlib only)</li><li>License: MIT</li></ul></div>
+          <footer>
+            <p>No ads · No tracking · No data collection · Works offline</p>
+            <p class="credit">Developed by <strong>Mustafa SOYLU</strong> &nbsp;|&nbsp;
+              <a href="https://github.com/mustafa-soylu-full-stack-developer" target="_blank" rel="noopener">GitHub</a> &nbsp;|&nbsp;
+              <a href="https://www.linkedin.com/in/mustafa-soylu-full-stack-developer/" target="_blank" rel="noopener">LinkedIn</a> &nbsp;|&nbsp;
+              <a href="https://x.com/mustafasoylu" target="_blank" rel="noopener">X</a>
+            </p>
+          </footer>
+        </div>
+        <div class="lang-content" id="lang-tr" style="display:none">
+          <div class="hero">
+            <div class="badge">🗄️ open source · python · zlib · json · MIT</div>
+            <h1>sylambar — Yerel Veri Deposu</h1>
+            <p class="subtitle">CRUD, thread güvenliği ve sıfır bağımlılıkla Zlib sıkıştırmalı JSON veri deposu.</p>
+            <p class="intro">sylambar, verileri zlib sıkıştırmalı JSON dosyaları olarak depolayan hafif, çevrimdışı öncelikli bir yerel veri deposudur. Yalnızca Python'un yerleşik kütüphanelerini kullanarak tam CRUD işlemleri, thread güvenli eşzamanlı erişim ve atomik yazma sağlar.</p>
+            <div class="cta-row">
+              <a class="btn-primary" href="https://github.com/mustafa-soylu-full-stack-developer/sylambar" target="_blank" rel="noopener">⭐ View on GitHub</a>
+            </div>
+          </div>
+          <div class="crud-grid">
+            <div class="crud-card create"><div class="crud-icon">➕</div><div class="crud-op">CREATE</div><code>store.set("key", {"name":"value"})</code></div>
+            <div class="crud-card read"><div class="crud-icon">📖</div><div class="crud-op">READ</div><code>store.get("key")</code></div>
+            <div class="crud-card update"><div class="crud-icon">✏️</div><div class="crud-op">UPDATE</div><code>store.update("key", {"name":"new"})</code></div>
+            <div class="crud-card delete"><div class="crud-icon">🗑️</div><div class="crud-op">DELETE</div><code>store.delete("key")</code></div>
+          </div>
+          <div class="section"><h2>🗄️ Temel Özellikler</h2><ul><li>Zlib sıkıştırma: veriler zlib sıkıştırmalı JSON olarak saklanır — ham JSON'dan %60-80 daha küçük</li><li>Tam CRUD: herhangi bir kayıt üzerinde Oluştur, Oku, Güncelle, Sil işlemleri</li><li>Thread güvenli: dosya düzeyinde kilitleme, eşzamanlı erişimde veri bozulmasını önler</li><li>Atomik yazma: önce geçici dosyaya yaz, sonra yeniden adlandır — çökmede kısmi yazma yok</li><li>Sıfır bağımlılık: yalnızca stdlib (json, zlib, threading, pathlib, tempfile)</li></ul></div><div class="section"><h2>📊 Veri Modeli</h2><ul><li>Koleksiyon tabanlı: her koleksiyon ayrı bir sıkıştırılmış dosyadır</li><li>Kayıtlar: otomatik UUID anahtarlı Python sözlükleri</li><li>İndeksleme: hızlı aramalar için herhangi bir alanda bellek içi sekonder indeks</li><li>Sayfalama: büyük koleksiyonlar için skip/limit desteği</li></ul></div><div class="section"><h2>🚀 Kullanım Alanları</h2><ul><li>Masaüstü/CLI uygulamaları için yerel yapılandırma depolama</li><li>PWA/web uygulamaları için çevrimdışı veri kalıcılığı</li><li>SQLite/PostgreSQL'e geçmeden önce prototip veritabanı</li><li>Kaynak kısıtlı ortamlar için gömülü veri deposu</li></ul></div>
+          <footer>
+            <p>Reklam yok · Takip yok · Veri toplama yok · Çevrimdışı çalışır</p>
+            <p class="credit">Developed by <strong>Mustafa SOYLU</strong> &nbsp;|&nbsp;
+              <a href="https://github.com/mustafa-soylu-full-stack-developer" target="_blank" rel="noopener">GitHub</a> &nbsp;|&nbsp;
+              <a href="https://www.linkedin.com/in/mustafa-soylu-full-stack-developer/" target="_blank" rel="noopener">LinkedIn</a> &nbsp;|&nbsp;
+              <a href="https://x.com/mustafasoylu" target="_blank" rel="noopener">X</a>
+            </p>
+          </footer>
+        </div>
+        <div class="lang-content" id="lang-ar" style="display:none">
+          <div class="hero">
+            <div class="badge">🗄️ open source · python · zlib · json · MIT</div>
+            <h1>sylambar — مخزن البيانات المحلي</h1>
+            <p class="subtitle">مخزن JSON مضغوط بـ Zlib مع CRUD وأمان الخيوط.</p>
+            <p class="intro">sylambar مخزن بيانات محلي خفيف يستخدم JSON مضغوط بـ zlib مع عمليات CRUD كاملة.</p>
+            <div class="cta-row">
+              <a class="btn-primary" href="https://github.com/mustafa-soylu-full-stack-developer/sylambar" target="_blank" rel="noopener">⭐ View on GitHub</a>
+            </div>
+          </div>
+          <div class="crud-grid">
+            <div class="crud-card create"><div class="crud-icon">➕</div><div class="crud-op">CREATE</div><code>store.set("key", {"name":"value"})</code></div>
+            <div class="crud-card read"><div class="crud-icon">📖</div><div class="crud-op">READ</div><code>store.get("key")</code></div>
+            <div class="crud-card update"><div class="crud-icon">✏️</div><div class="crud-op">UPDATE</div><code>store.update("key", {"name":"new"})</code></div>
+            <div class="crud-card delete"><div class="crud-icon">🗑️</div><div class="crud-op">DELETE</div><code>store.delete("key")</code></div>
+          </div>
+          <div class="section"><h2>🗄️ الميزات</h2><ul><li>ضغط Zlib لتوفير المساحة</li><li>عمليات CRUD كاملة</li><li>آمن للخيوط المتعددة</li><li>الكتابة الذرية</li><li>بدون تبعيات خارجية</li></ul></div>
+          <footer>
+            <p>بلا إعلانات · بلا تتبع · يعمل دون إنترنت</p>
+            <p class="credit">Developed by <strong>Mustafa SOYLU</strong> &nbsp;|&nbsp;
+              <a href="https://github.com/mustafa-soylu-full-stack-developer" target="_blank" rel="noopener">GitHub</a> &nbsp;|&nbsp;
+              <a href="https://www.linkedin.com/in/mustafa-soylu-full-stack-developer/" target="_blank" rel="noopener">LinkedIn</a> &nbsp;|&nbsp;
+              <a href="https://x.com/mustafasoylu" target="_blank" rel="noopener">X</a>
+            </p>
+          </footer>
+        </div>
+        <div class="lang-content" id="lang-es" style="display:none">
+          <div class="hero">
+            <div class="badge">🗄️ open source · python · zlib · json · MIT</div>
+            <h1>sylambar — Almacén de Datos Local</h1>
+            <p class="subtitle">Almacén JSON comprimido con Zlib, CRUD y seguridad de hilos.</p>
+            <p class="intro">sylambar es un almacén de datos local ligero con JSON comprimido por zlib y operaciones CRUD completas.</p>
+            <div class="cta-row">
+              <a class="btn-primary" href="https://github.com/mustafa-soylu-full-stack-developer/sylambar" target="_blank" rel="noopener">⭐ View on GitHub</a>
+            </div>
+          </div>
+          <div class="crud-grid">
+            <div class="crud-card create"><div class="crud-icon">➕</div><div class="crud-op">CREATE</div><code>store.set("key", {"name":"value"})</code></div>
+            <div class="crud-card read"><div class="crud-icon">📖</div><div class="crud-op">READ</div><code>store.get("key")</code></div>
+            <div class="crud-card update"><div class="crud-icon">✏️</div><div class="crud-op">UPDATE</div><code>store.update("key", {"name":"new"})</code></div>
+            <div class="crud-card delete"><div class="crud-icon">🗑️</div><div class="crud-op">DELETE</div><code>store.delete("key")</code></div>
+          </div>
+          <div class="section"><h2>🗄️ Características</h2><ul><li>Compresión Zlib</li><li>CRUD completo</li><li>Thread-safe</li><li>Escritura atómica</li><li>Sin dependencias externas</li></ul></div>
+          <footer>
+            <p>Sin anuncios · Sin rastreo · Funciona sin internet</p>
+            <p class="credit">Developed by <strong>Mustafa SOYLU</strong> &nbsp;|&nbsp;
+              <a href="https://github.com/mustafa-soylu-full-stack-developer" target="_blank" rel="noopener">GitHub</a> &nbsp;|&nbsp;
+              <a href="https://www.linkedin.com/in/mustafa-soylu-full-stack-developer/" target="_blank" rel="noopener">LinkedIn</a> &nbsp;|&nbsp;
+              <a href="https://x.com/mustafasoylu" target="_blank" rel="noopener">X</a>
+            </p>
+          </footer>
+        </div>
+        <div class="lang-content" id="lang-pt" style="display:none">
+          <div class="hero">
+            <div class="badge">🗄️ open source · python · zlib · json · MIT</div>
+            <h1>sylambar — Armazenamento de Dados Local</h1>
+            <p class="subtitle">Armazenamento JSON comprimido com Zlib, CRUD e segurança de threads.</p>
+            <p class="intro">sylambar é um armazenamento de dados local leve com JSON comprimido por zlib e operações CRUD completas.</p>
+            <div class="cta-row">
+              <a class="btn-primary" href="https://github.com/mustafa-soylu-full-stack-developer/sylambar" target="_blank" rel="noopener">⭐ View on GitHub</a>
+            </div>
+          </div>
+          <div class="crud-grid">
+            <div class="crud-card create"><div class="crud-icon">➕</div><div class="crud-op">CREATE</div><code>store.set("key", {"name":"value"})</code></div>
+            <div class="crud-card read"><div class="crud-icon">📖</div><div class="crud-op">READ</div><code>store.get("key")</code></div>
+            <div class="crud-card update"><div class="crud-icon">✏️</div><div class="crud-op">UPDATE</div><code>store.update("key", {"name":"new"})</code></div>
+            <div class="crud-card delete"><div class="crud-icon">🗑️</div><div class="crud-op">DELETE</div><code>store.delete("key")</code></div>
+          </div>
+          <div class="section"><h2>🗄️ Recursos</h2><ul><li>Compressão Zlib</li><li>CRUD completo</li><li>Thread-safe</li><li>Escrita atômica</li><li>Sem dependências externas</li></ul></div>
+          <footer>
+            <p>Sem anúncios · Sem rastreamento · Funciona offline</p>
+            <p class="credit">Developed by <strong>Mustafa SOYLU</strong> &nbsp;|&nbsp;
+              <a href="https://github.com/mustafa-soylu-full-stack-developer" target="_blank" rel="noopener">GitHub</a> &nbsp;|&nbsp;
+              <a href="https://www.linkedin.com/in/mustafa-soylu-full-stack-developer/" target="_blank" rel="noopener">LinkedIn</a> &nbsp;|&nbsp;
+              <a href="https://x.com/mustafasoylu" target="_blank" rel="noopener">X</a>
+            </p>
+          </footer>
+        </div>
+        <div class="lang-content" id="lang-ru" style="display:none">
+          <div class="hero">
+            <div class="badge">🗄️ open source · python · zlib · json · MIT</div>
+            <h1>sylambar — Локальное Хранилище Данных</h1>
+            <p class="subtitle">Zlib-сжатое JSON-хранилище с CRUD и потокобезопасностью.</p>
+            <p class="intro">sylambar — лёгкое офлайн-хранилище данных на основе zlib-сжатого JSON с полным CRUD.</p>
+            <div class="cta-row">
+              <a class="btn-primary" href="https://github.com/mustafa-soylu-full-stack-developer/sylambar" target="_blank" rel="noopener">⭐ View on GitHub</a>
+            </div>
+          </div>
+          <div class="crud-grid">
+            <div class="crud-card create"><div class="crud-icon">➕</div><div class="crud-op">CREATE</div><code>store.set("key", {"name":"value"})</code></div>
+            <div class="crud-card read"><div class="crud-icon">📖</div><div class="crud-op">READ</div><code>store.get("key")</code></div>
+            <div class="crud-card update"><div class="crud-icon">✏️</div><div class="crud-op">UPDATE</div><code>store.update("key", {"name":"new"})</code></div>
+            <div class="crud-card delete"><div class="crud-icon">🗑️</div><div class="crud-op">DELETE</div><code>store.delete("key")</code></div>
+          </div>
+          <div class="section"><h2>🗄️ Функции</h2><ul><li>Сжатие Zlib</li><li>Полный CRUD</li><li>Потокобезопасность</li><li>Атомарная запись</li><li>Нет внешних зависимостей</li></ul></div>
+          <footer>
+            <p>Без рекламы · Без отслеживания · Работает офлайн</p>
+            <p class="credit">Developed by <strong>Mustafa SOYLU</strong> &nbsp;|&nbsp;
+              <a href="https://github.com/mustafa-soylu-full-stack-developer" target="_blank" rel="noopener">GitHub</a> &nbsp;|&nbsp;
+              <a href="https://www.linkedin.com/in/mustafa-soylu-full-stack-developer/" target="_blank" rel="noopener">LinkedIn</a> &nbsp;|&nbsp;
+              <a href="https://x.com/mustafasoylu" target="_blank" rel="noopener">X</a>
+            </p>
+          </footer>
+        </div>
+        <div class="lang-content" id="lang-zh" style="display:none">
+          <div class="hero">
+            <div class="badge">🗄️ open source · python · zlib · json · MIT</div>
+            <h1>sylambar — 本地数据存储</h1>
+            <p class="subtitle">Zlib压缩JSON数据存储，支持CRUD和线程安全。</p>
+            <p class="intro">sylambar是一个轻量级的离线优先本地数据存储，使用zlib压缩的JSON文件存储数据。</p>
+            <div class="cta-row">
+              <a class="btn-primary" href="https://github.com/mustafa-soylu-full-stack-developer/sylambar" target="_blank" rel="noopener">⭐ View on GitHub</a>
+            </div>
+          </div>
+          <div class="crud-grid">
+            <div class="crud-card create"><div class="crud-icon">➕</div><div class="crud-op">CREATE</div><code>store.set("key", {"name":"value"})</code></div>
+            <div class="crud-card read"><div class="crud-icon">📖</div><div class="crud-op">READ</div><code>store.get("key")</code></div>
+            <div class="crud-card update"><div class="crud-icon">✏️</div><div class="crud-op">UPDATE</div><code>store.update("key", {"name":"new"})</code></div>
+            <div class="crud-card delete"><div class="crud-icon">🗑️</div><div class="crud-op">DELETE</div><code>store.delete("key")</code></div>
+          </div>
+          <div class="section"><h2>🗄️ 核心功能</h2><ul><li>Zlib压缩</li><li>完整CRUD操作</li><li>线程安全</li><li>原子写入</li><li>无外部依赖</li></ul></div>
+          <footer>
+            <p>无广告 · 无追踪 · 离线可用</p>
+            <p class="credit">Developed by <strong>Mustafa SOYLU</strong> &nbsp;|&nbsp;
+              <a href="https://github.com/mustafa-soylu-full-stack-developer" target="_blank" rel="noopener">GitHub</a> &nbsp;|&nbsp;
+              <a href="https://www.linkedin.com/in/mustafa-soylu-full-stack-developer/" target="_blank" rel="noopener">LinkedIn</a> &nbsp;|&nbsp;
+              <a href="https://x.com/mustafasoylu" target="_blank" rel="noopener">X</a>
+            </p>
+          </footer>
+        </div>
+        <div class="lang-content" id="lang-de" style="display:none">
+          <div class="hero">
+            <div class="badge">🗄️ open source · python · zlib · json · MIT</div>
+            <h1>sylambar — Lokaler Datenspeicher</h1>
+            <p class="subtitle">Zlib-komprimierter JSON-Datenspeicher mit CRUD und Thread-Sicherheit.</p>
+            <p class="intro">sylambar ist ein leichtgewichtiger Offline-Datenspeicher mit zlib-komprimiertem JSON und vollständigen CRUD-Operationen.</p>
+            <div class="cta-row">
+              <a class="btn-primary" href="https://github.com/mustafa-soylu-full-stack-developer/sylambar" target="_blank" rel="noopener">⭐ View on GitHub</a>
+            </div>
+          </div>
+          <div class="crud-grid">
+            <div class="crud-card create"><div class="crud-icon">➕</div><div class="crud-op">CREATE</div><code>store.set("key", {"name":"value"})</code></div>
+            <div class="crud-card read"><div class="crud-icon">📖</div><div class="crud-op">READ</div><code>store.get("key")</code></div>
+            <div class="crud-card update"><div class="crud-icon">✏️</div><div class="crud-op">UPDATE</div><code>store.update("key", {"name":"new"})</code></div>
+            <div class="crud-card delete"><div class="crud-icon">🗑️</div><div class="crud-op">DELETE</div><code>store.delete("key")</code></div>
+          </div>
+          <div class="section"><h2>🗄️ Kernfunktionen</h2><ul><li>Zlib-Komprimierung</li><li>Vollständiges CRUD</li><li>Thread-Sicherheit</li><li>Atomares Schreiben</li><li>Keine externen Abhängigkeiten</li></ul></div>
+          <footer>
+            <p>Keine Werbung · Kein Tracking · Funktioniert offline</p>
+            <p class="credit">Developed by <strong>Mustafa SOYLU</strong> &nbsp;|&nbsp;
+              <a href="https://github.com/mustafa-soylu-full-stack-developer" target="_blank" rel="noopener">GitHub</a> &nbsp;|&nbsp;
+              <a href="https://www.linkedin.com/in/mustafa-soylu-full-stack-developer/" target="_blank" rel="noopener">LinkedIn</a> &nbsp;|&nbsp;
+              <a href="https://x.com/mustafasoylu" target="_blank" rel="noopener">X</a>
+            </p>
+          </footer>
+        </div>
+        <div class="lang-content" id="lang-fr" style="display:none">
+          <div class="hero">
+            <div class="badge">🗄️ open source · python · zlib · json · MIT</div>
+            <h1>sylambar — Stockage de Données Local</h1>
+            <p class="subtitle">Stockage JSON compressé Zlib avec CRUD et sécurité des threads.</p>
+            <p class="intro">sylambar est un stockage de données local léger avec JSON compressé par zlib et opérations CRUD complètes.</p>
+            <div class="cta-row">
+              <a class="btn-primary" href="https://github.com/mustafa-soylu-full-stack-developer/sylambar" target="_blank" rel="noopener">⭐ View on GitHub</a>
+            </div>
+          </div>
+          <div class="crud-grid">
+            <div class="crud-card create"><div class="crud-icon">➕</div><div class="crud-op">CREATE</div><code>store.set("key", {"name":"value"})</code></div>
+            <div class="crud-card read"><div class="crud-icon">📖</div><div class="crud-op">READ</div><code>store.get("key")</code></div>
+            <div class="crud-card update"><div class="crud-icon">✏️</div><div class="crud-op">UPDATE</div><code>store.update("key", {"name":"new"})</code></div>
+            <div class="crud-card delete"><div class="crud-icon">🗑️</div><div class="crud-op">DELETE</div><code>store.delete("key")</code></div>
+          </div>
+          <div class="section"><h2>🗄️ Fonctionnalités</h2><ul><li>Compression Zlib</li><li>CRUD complet</li><li>Thread-safe</li><li>Écriture atomique</li><li>Aucune dépendance externe</li></ul></div>
+          <footer>
+            <p>Sans publicité · Sans tracking · Fonctionne hors ligne</p>
+            <p class="credit">Developed by <strong>Mustafa SOYLU</strong> &nbsp;|&nbsp;
+              <a href="https://github.com/mustafa-soylu-full-stack-developer" target="_blank" rel="noopener">GitHub</a> &nbsp;|&nbsp;
+              <a href="https://www.linkedin.com/in/mustafa-soylu-full-stack-developer/" target="_blank" rel="noopener">LinkedIn</a> &nbsp;|&nbsp;
+              <a href="https://x.com/mustafasoylu" target="_blank" rel="noopener">X</a>
+            </p>
+          </footer>
+        </div>
+        <div class="lang-content" id="lang-ja" style="display:none">
+          <div class="hero">
+            <div class="badge">🗄️ open source · python · zlib · json · MIT</div>
+            <h1>sylambar — ローカルデータストア</h1>
+            <p class="subtitle">CRUD、スレッドセーフ、依存なしのZlib圧縮JSONデータストア。</p>
+            <p class="intro">sylambarはzlib圧縮JSONファイルにデータを保存する軽量なオフラインファーストのローカルデータストアです。</p>
+            <div class="cta-row">
+              <a class="btn-primary" href="https://github.com/mustafa-soylu-full-stack-developer/sylambar" target="_blank" rel="noopener">⭐ View on GitHub</a>
+            </div>
+          </div>
+          <div class="crud-grid">
+            <div class="crud-card create"><div class="crud-icon">➕</div><div class="crud-op">CREATE</div><code>store.set("key", {"name":"value"})</code></div>
+            <div class="crud-card read"><div class="crud-icon">📖</div><div class="crud-op">READ</div><code>store.get("key")</code></div>
+            <div class="crud-card update"><div class="crud-icon">✏️</div><div class="crud-op">UPDATE</div><code>store.update("key", {"name":"new"})</code></div>
+            <div class="crud-card delete"><div class="crud-icon">🗑️</div><div class="crud-op">DELETE</div><code>store.delete("key")</code></div>
+          </div>
+          <div class="section"><h2>🗄️ 主な機能</h2><ul><li>Zlib圧縮</li><li>完全なCRUD操作</li><li>スレッドセーフ</li><li>アトミック書き込み</li><li>外部依存なし</li></ul></div>
+          <footer>
+            <p>広告なし · 追跡なし · オフライン動作</p>
+            <p class="credit">Developed by <strong>Mustafa SOYLU</strong> &nbsp;|&nbsp;
+              <a href="https://github.com/mustafa-soylu-full-stack-developer" target="_blank" rel="noopener">GitHub</a> &nbsp;|&nbsp;
+              <a href="https://www.linkedin.com/in/mustafa-soylu-full-stack-developer/" target="_blank" rel="noopener">LinkedIn</a> &nbsp;|&nbsp;
+              <a href="https://x.com/mustafasoylu" target="_blank" rel="noopener">X</a>
+            </p>
+          </footer>
+        </div></main>
+<script>
+function setLang(code){
+  document.querySelectorAll('.lang-content').forEach(el=>el.style.display='none');
+  document.querySelectorAll('.lang-btn').forEach(el=>el.classList.remove('active'));
+  const t=document.getElementById('lang-'+code);if(t)t.style.display='block';
+  const b=document.querySelector('.lang-btn[onclick="setLang(''+code+'')"]');if(b)b.classList.add('active');
+  try{localStorage.setItem('sylambar-lang',code);}catch(e){}
+  document.documentElement.lang=code;
+}
+const sv=(()=>{try{return localStorage.getItem('sylambar-lang');}catch(e){return null;}})();
+const br=navigator.language?navigator.language.split('-')[0]:'en';
+const sp=['en', 'tr', 'ar', 'es', 'pt', 'ru', 'zh', 'de', 'fr', 'ja'];
+setLang(sp.includes(sv)?sv:(sp.includes(br)?br:'en'));
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+</body>
+</html>
