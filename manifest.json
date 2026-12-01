@@ -1,10 +1,19 @@
 {
-  "name": "sylambar \u2014 Local Datastore",
+  "name": "sylambar — Local Datastore",
   "short_name": "sylambar",
-  "description": "Zlib-compressed JSON local datastore. CRUD. Thread-safe. Atomic writes. Zero dependencies.",
-  "start_url": ".",
+  "description": "Lightweight offline-first local datastore. Zlib JSON. CRUD. Thread-safe. MIT.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#1a1000",
   "theme_color": "#1a1000",
-  "icons": []
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%231a1000'/%3E%3Ccircle cx='256' cy='200' rx='140' ry='50' fill='none' stroke='%23fbbf24' stroke-width='20'/%3E%3Crect x='116' y='200' width='280' height='120' fill='none' stroke='%23fbbf24' stroke-width='20'/%3E%3Ccircle cx='256' cy='320' rx='140' ry='50' fill='none' stroke='%23fbbf24' stroke-width='20'/%3E%3C/svg%3E",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }
