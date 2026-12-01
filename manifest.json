@@ -1,7 +1,7 @@
 {
   "name": "sylambar — Local Datastore",
   "short_name": "sylambar",
-  "description": "Zlib JSON local datastore. CRUD. Thread-safe. MIT.",
+  "description": "sylambar — zlib-compressed JSON local datastore. CRUD, thread-safe, atomic. Python. MIT.",
   "lang": "en",
   "start_url": "./",
   "scope": "./",
