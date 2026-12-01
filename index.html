@@ -1,233 +1,390 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
-<meta name="description" content="sylambar — zlib-compressed JSON local datastore. CRUD. Thread-safe. Atomic writes. Zero dependencies. Python. MIT.">
-<meta name="keywords" content="sylambar, datastore, json, zlib, compression, CRUD, thread-safe, atomic writes, python, offline, embedded database">
-<meta name="author" content="Mustafa SOYLU">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1a1000">
-<link rel="manifest" href="manifest.json">
+<meta name="description" content="sylambar — lightweight offline-first local datastore. Zlib-compressed JSON. CRUD. Thread-safe. Atomic writes. Python. MIT.">
+<meta name="keywords" content="sylambar,datastore,json,zlib,compression,CRUD,thread-safe,python,offline,embedded database">
+<meta name="author" content="Mustafa SOYLU">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="sylambar">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%231a1000'/%3E%3Ccircle cx='256' cy='200' rx='140' ry='50' fill='none' stroke='%23fbbf24' stroke-width='20'/%3E%3Crect x='116' y='200' width='280' height='120' fill='none' stroke='%23fbbf24' stroke-width='20'/%3E%3Ccircle cx='256' cy='320' rx='140' ry='50' fill='none' stroke='%23fbbf24' stroke-width='20'/%3E%3C/svg%3E">
+<meta property="og:url" content="https://mustafa-soylu-full-stack-developer.github.io/sylambar/"><meta property="og:title" content="sylambar — Local Datastore">
+<link rel="canonical" href="https://mustafa-soylu-full-stack-developer.github.io/sylambar/">
+  <link rel="alternate" hreflang="en" href="https://mustafa-soylu-full-stack-developer.github.io/sylambar/">
+  <link rel="alternate" hreflang="tr" href="https://mustafa-soylu-full-stack-developer.github.io/sylambar/">
+  <link rel="alternate" hreflang="ar" href="https://mustafa-soylu-full-stack-developer.github.io/sylambar/">
+  <link rel="alternate" hreflang="es" href="https://mustafa-soylu-full-stack-developer.github.io/sylambar/">
+  <link rel="alternate" hreflang="pt" href="https://mustafa-soylu-full-stack-developer.github.io/sylambar/">
+  <link rel="alternate" hreflang="ru" href="https://mustafa-soylu-full-stack-developer.github.io/sylambar/">
+  <link rel="alternate" hreflang="zh" href="https://mustafa-soylu-full-stack-developer.github.io/sylambar/">
+  <link rel="alternate" hreflang="de" href="https://mustafa-soylu-full-stack-developer.github.io/sylambar/">
+  <link rel="alternate" hreflang="fr" href="https://mustafa-soylu-full-stack-developer.github.io/sylambar/">
+  <link rel="alternate" hreflang="ja" href="https://mustafa-soylu-full-stack-developer.github.io/sylambar/">
+  <link rel="alternate" hreflang="x-default" href="https://mustafa-soylu-full-stack-developer.github.io/sylambar/">
+<link rel="manifest" href="./manifest.json">
 <title>sylambar — Local Datastore</title>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "sylambar", "url": "https://mustafa-soylu-full-stack-developer.github.io/sylambar/", "inLanguage": ["en", "tr", "ar", "es", "pt", "ru", "zh", "de", "fr", "ja"], "author": {"@type": "Person", "name": "Mustafa SOYLU"}, "description": "Lightweight offline-first local datastore. Zlib-compressed JSON. CRUD. Thread-safe. MIT.", "license": "https://opensource.org/licenses/MIT"}</script>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-:root{--bg:#1a1000;--bg2:#221500;--bg3:#2a1a00;--border:#3d2600;--border2:#523300;--text:#fde68a;--text2:#a07830;--amber:#d97706;--amber2:#fbbf24;--amber3:#fef3c7;--radius:6px;--max:1100px;--sb:240px}
-html{scroll-behavior:smooth}
-body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.75;font-size:15px}
-a{color:var(--amber2)}a:hover{color:var(--amber3)}
+:root{color-scheme:dark;--bg:#1a1000;--panel:#221500;--panel2:#2a1a00;--line:#3d2600;--line2:#523300;--text:#fde68a;--muted:#a07830;--amber:#d97706;--amber2:#fbbf24;--amber3:#fef3c7;--green:#4ade80;--blue:#60a5fa;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}html{background:var(--bg);scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font-size:16px;line-height:1.75}
+button,input,select,textarea{font:inherit}button,a,select{touch-action:manipulation}a{color:var(--amber2)}a:hover{color:var(--amber3)}
 code{font-family:"Fira Code",Consolas,monospace;font-size:.82em;background:#140c00;padding:2px 6px;border-radius:3px;color:#fcd34d}
-.site-nav{background:var(--bg2);border-bottom:1px solid var(--border2);position:sticky;top:0;z-index:300}
-.nav-inner{max-width:var(--max);margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:0 24px;height:52px}
-.nav-brand{font-size:.95rem;font-weight:800;color:var(--amber2);letter-spacing:.04em}
-.nav-badge{font-size:.7rem;font-weight:600;border:1px solid var(--amber);color:var(--amber2);padding:3px 10px;border-radius:20px}
-.lang-bar{background:var(--bg3);border-bottom:1px solid var(--border);padding:10px 24px}
-.lang-bar-inner{max-width:var(--max);margin:0 auto;display:flex;gap:6px;flex-wrap:wrap}
-.lang-btn{background:transparent;border:1px solid var(--border2);color:var(--text2);padding:5px 13px;border-radius:20px;cursor:pointer;font-size:.78rem;font-weight:500;transition:all .15s;white-space:nowrap}
-.lang-btn:hover{border-color:var(--amber2);color:var(--text)}
-.lang-btn.active{background:var(--amber);border-color:var(--amber);color:#fff;font-weight:600}
-.lang-content{display:none}.lang-content.active{display:block}
-.ph{background:var(--bg2);border-bottom:1px solid var(--border2);padding:52px 24px 44px;text-align:center}
-.phe{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--amber);margin-bottom:16px}
-.pht{font-size:clamp(1.8rem,5vw,2.9rem);font-weight:800;color:var(--amber3);letter-spacing:-.03em;line-height:1.15;margin-bottom:12px}
-.phd{font-size:.93rem;color:var(--text2);max-width:600px;margin:0 auto;line-height:1.8}
-.dlayout{max-width:var(--max);margin:0 auto;display:grid;grid-template-columns:var(--sb) 1fr;min-height:60vh}
-.dsb{border-right:1px solid var(--border);background:var(--bg2)}
-.dsb-in{position:sticky;top:52px;padding:28px 20px;max-height:calc(100vh - 52px);overflow-y:auto}
-.spkg{font-weight:800;color:var(--amber2);font-size:.9rem;margin-bottom:3px}
-.spkg-m{font-size:.72rem;color:var(--text2);margin-bottom:20px;padding-bottom:14px;border-bottom:1px solid var(--border)}
-.snls{display:flex;flex-direction:column;gap:2px;margin-bottom:18px}
-.snl{display:block;padding:7px 10px;border-radius:var(--radius);font-size:.82rem;color:var(--text2);transition:all .15s;border-left:2px solid transparent;text-decoration:none}
-.snl:hover{background:var(--bg3);color:var(--text);border-left-color:var(--amber2);text-decoration:none}
-.ghl{display:inline-block;font-size:.78rem;font-weight:600;color:var(--amber2);border:1px solid var(--border2);padding:7px 12px;border-radius:var(--radius);text-decoration:none}
-.ghl:hover{border-color:var(--amber2);background:var(--bg3);text-decoration:none}
-.dca{padding:0}
-.ds{padding:36px;border-bottom:1px solid var(--border)}
-.ds:last-child{border-bottom:none}
-.dsh{font-size:1.15rem;font-weight:700;color:var(--amber3);margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid var(--border)}
-.ds p{font-size:.9rem;color:var(--text2);line-height:1.8;margin-bottom:14px}
-.f-list{list-style:none;display:flex;flex-direction:column;gap:7px;margin:14px 0}
-.f-list li{font-size:.88rem;color:var(--text2);padding:9px 14px 9px 36px;background:var(--bg3);border-radius:var(--radius);border-left:3px solid var(--amber);position:relative;line-height:1.65}
-.f-list li::before{content:"";position:absolute;left:12px;top:50%;transform:translateY(-50%);width:6px;height:6px;border-radius:50%;background:var(--amber2)}
-.f-list li strong{color:var(--amber2)}
-.api-block{display:flex;flex-direction:column;gap:14px}
-.api-label{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--amber);margin-bottom:-8px}
-.code-block{background:#0e0800;border:1px solid var(--border2);border-radius:var(--radius);overflow:hidden}
-.code-block pre{padding:14px 16px;overflow-x:auto}
-.code-block code{font-family:"Fira Code",Consolas,monospace;font-size:.8rem;line-height:1.75;color:#fcd34d;background:transparent;padding:0;white-space:pre}
-.ref-table{width:100%;border-collapse:collapse}
-.ref-table tr{border-bottom:1px solid var(--border)}
-.ref-table tr:last-child{border-bottom:none}
-.rk{font-size:.8rem;font-weight:700;color:var(--amber2);padding:9px 16px 9px 0;width:30%;vertical-align:top}
-.ref-table td:last-child{font-size:.85rem;color:var(--text2);padding:9px 0}
-.sdoc{max-width:800px;margin:0 auto;padding:32px 24px}
-.ghli{display:inline-block;font-size:.82rem;font-weight:600;color:var(--amber2);border:1px solid var(--border2);padding:7px 14px;border-radius:var(--radius);margin-bottom:20px;text-decoration:none}
-.ghli:hover{border-color:var(--amber2);text-decoration:none}
-.pf{background:var(--bg2);border-top:1px solid var(--border2);padding:28px 24px;text-align:center;font-size:.8rem;color:var(--text2)}
-.fc{margin-top:8px}.fc a{color:var(--amber2)}
-@media(max-width:768px){.dlayout{grid-template-columns:1fr}.dsb{border-right:none;border-bottom:1px solid var(--border)}.dsb-in{position:static;max-height:none}.ds{padding:24px 20px}}
+button{min-height:42px;padding:.5rem .9rem;border:1px solid var(--amber);border-radius:.5rem;background:var(--panel);color:var(--text);font-weight:600;cursor:pointer;transition:all .15s}
+button:hover{background:var(--panel2);border-color:var(--amber2)}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.skip{position:absolute;left:-9999px}.skip:focus{left:1rem;top:1rem;z-index:10;background:var(--bg);padding:1rem;border:2px solid var(--amber2)}
+.top{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem;padding:.65rem max(1rem,env(safe-area-inset-left))}
+.brand{font-family:"Fira Code",Consolas,monospace;font-size:1rem;font-weight:800;color:var(--amber2);letter-spacing:.03em}
+.lang-wrap{display:flex;align-items:center;gap:.5rem;font-size:.85rem;color:var(--muted)}
+.lang-wrap select{min-height:40px;background:var(--panel);color:var(--text);border:1px solid var(--line2);border-radius:.4rem;padding:.3rem .5rem;font-size:.82rem}
+.wrap{width:min(100% - 1.5rem,1020px);margin:auto;padding:0 .75rem}
+.install-banner{display:none;background:var(--panel);border:1px solid var(--amber);border-radius:.7rem;padding:.9rem 1.1rem;margin:1rem 0;align-items:center;gap:.9rem;flex-wrap:wrap}
+.install-banner.show{display:flex}.ib-text{flex:1}.ib-text strong{color:var(--amber2);display:block;margin-bottom:.2rem;font-size:.88rem}.ib-text p{color:var(--muted);font-size:.82rem;margin:0}
+.ib-actions{display:flex;gap:.5rem}.btn-install-ib{background:var(--amber);color:#fff;border-color:var(--amber);font-weight:700}.btn-install-ib:hover{background:#b45309}
+.btn-dismiss-ib{background:transparent;border-color:var(--line);color:var(--muted);min-height:36px;font-size:.8rem}
+.hero{padding:2.25rem 0 1.75rem;text-align:center;border-bottom:1px solid var(--line)}
+.hero-badge{display:inline-block;font-family:"Fira Code",Consolas,monospace;font-size:.75rem;font-weight:700;background:var(--panel2);border:1px solid var(--line2);color:var(--amber2);padding:.3rem 1rem;border-radius:20px;margin-bottom:1.1rem;letter-spacing:.05em}
+.hero h1{font-size:clamp(1.75rem,5vw,3rem);font-weight:800;color:var(--amber3);letter-spacing:-.03em;line-height:1.15;margin-bottom:.45rem}
+.hero .sub{font-size:.88rem;color:var(--muted);letter-spacing:.07em;text-transform:uppercase;margin-bottom:.7rem}
+.hero .intro{font-size:.93rem;color:var(--text);max-width:66ch;margin:0 auto 1.4rem;line-height:1.8}
+.hero-actions{display:flex;gap:.7rem;justify-content:center;flex-wrap:wrap}
+.btn-primary{background:var(--amber);color:#fff;border-color:var(--amber);font-weight:700}.btn-primary:hover{background:#b45309}
+.btn-secondary{background:transparent;border-color:var(--line2);color:var(--muted)}.btn-secondary:hover{border-color:var(--amber2);color:var(--text)}
+.tab-nav{display:flex;flex-wrap:wrap;gap:.3rem;border-bottom:1px solid var(--line);padding:.7rem 0 0}
+.tab-btn{min-height:34px;padding:.28rem .85rem;font-size:.82rem;font-weight:600;border:1px solid transparent;border-radius:.4rem .4rem 0 0;background:transparent;color:var(--muted);border-bottom:none;cursor:pointer;white-space:nowrap;transition:all .15s}
+.tab-btn:hover{color:var(--text);background:var(--panel)}.tab-btn.active{color:var(--amber2);background:var(--panel);border-color:var(--line);border-bottom:1px solid var(--panel)}
+.tab-pane{display:none;padding:1.75rem 0}.tab-pane.active{display:block}
+.section-title{font-size:1.3rem;font-weight:800;margin:0 0 .75rem;letter-spacing:-.02em;color:var(--amber3)}
+.body-text{font-size:.9rem;color:var(--muted);line-height:1.8;margin-bottom:1rem}
+/* Demo Panel */
+.demo-top-row{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:.75rem}
+.field-label{display:block;font-size:.75rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:.4rem}
+.field-input{width:100%;min-height:44px;background:var(--panel);color:var(--text);border:1px solid var(--line2);border-radius:.5rem;padding:.5rem .9rem;font-size:.9rem}
+.field-input:focus{outline:none;border-color:var(--amber2)}
+textarea.field-input{min-height:80px;resize:vertical;font-family:"Fira Code",Consolas,monospace;font-size:.82rem}
+.demo-actions{display:flex;gap:.4rem;flex-wrap:wrap;margin:.75rem 0}
+.demo-actions button{min-height:38px;padding:.35rem .7rem;font-size:.82rem}
+.btn-set{background:var(--amber);color:#fff;border-color:var(--amber);font-weight:700}.btn-set:hover{background:#b45309}
+.btn-get,.btn-upd,.btn-del,.btn-all,.btn-clearall,.btn-clr{background:transparent;border-color:var(--line2);color:var(--muted)}.btn-get:hover,.btn-upd:hover,.btn-del:hover,.btn-all:hover,.btn-clearall:hover,.btn-clr:hover{border-color:var(--amber2);color:var(--text)}
+.btn-del:hover{border-color:#f87171;color:#f87171}
+.demo-status{min-height:1.4em;font-size:.82rem;color:var(--amber2);padding:.2rem 0;font-weight:600}
+.demo-output{width:100%;background:#0e0800;color:var(--amber2);border:1px solid var(--line2);border-radius:.5rem;padding:.7rem;font-family:"Fira Code",Consolas,monospace;font-size:.78rem;min-height:120px;resize:vertical}
+/* Compression */
+.comp-wrap{background:var(--panel);border:1px solid var(--line2);border-radius:.6rem;padding:1.1rem;margin-top:1rem}
+.comp-textarea{width:100%;min-height:100px;background:#0e0800;color:var(--amber2);border:1px solid var(--line2);border-radius:.4rem;padding:.6rem;font-family:"Fira Code",Consolas,monospace;font-size:.78rem;resize:vertical}
+.comp-results{display:grid;grid-template-columns:repeat(2,1fr);gap:.5rem;margin-top:.75rem}
+.comp-stat{background:var(--panel2);border:1px solid var(--line);border-radius:.4rem;padding:.6rem .8rem}
+.comp-label{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:.2rem}
+.comp-value{font-size:.95rem;font-weight:700;color:var(--amber2)}
+/* About */
+.about-items{display:flex;flex-direction:column;gap:0;border:1px solid var(--line);border-radius:.7rem;overflow:hidden}
+.ab-row{display:grid;grid-template-columns:150px 1fr;border-bottom:1px solid var(--line)}
+.ab-row:last-child{border-bottom:none}
+.ab-term{padding:.9rem 1rem;font-size:.82rem;font-weight:700;color:var(--amber2);border-right:1px solid var(--line);display:flex;align-items:center;background:var(--panel)}
+.ab-def{padding:.9rem 1rem;font-size:.85rem;color:var(--muted);line-height:1.65;background:var(--bg)}
+/* Code blocks */
+.code-wrap{background:#0e0800;border:1px solid var(--line2);border-radius:.5rem;overflow:hidden;margin:1rem 0}
+.code-head{background:var(--panel2);border-bottom:1px solid var(--line);padding:.45rem .9rem;font-size:.72rem;font-weight:700;color:var(--amber2);letter-spacing:.06em;text-transform:uppercase;font-family:"Fira Code",Consolas,monospace}
+.code-body{padding:.85rem;overflow-x:auto}
+.code-body code{font-family:"Fira Code",Consolas,monospace;font-size:.78rem;line-height:1.75;color:#fcd34d;background:transparent;padding:0;white-space:pre}
+/* Ref table */
+.ref-table{width:100%;border-collapse:collapse;border:1px solid var(--line);border-radius:.6rem;overflow:hidden;margin-top:1rem}
+.ref-table tr{border-bottom:1px solid var(--line)}.ref-table tr:last-child{border-bottom:none}
+.rk{font-size:.82rem;font-weight:700;color:var(--amber2);padding:.8rem 1rem;width:35%;border-right:1px solid var(--line);background:var(--panel)}
+.rv{font-size:.85rem;color:var(--muted);padding:.8rem 1rem;background:var(--bg)}
+/* Footer */
+.site-footer{border-top:1px solid var(--line);margin-top:2.5rem;padding:1.5rem 0 2.5rem;color:var(--muted)}
+.footer-inner{display:flex;flex-direction:column;gap:.5rem}
+.footer-dev{font-size:.85rem}.footer-dev strong{color:var(--text)}.footer-dev a{color:var(--muted)}
+.footer-actions{display:flex;flex-wrap:wrap;gap:.5rem}
+.footer-btn{display:inline-flex;align-items:center;gap:.35rem;font-size:.8rem;font-weight:600;padding:.35rem .75rem;border-radius:999px;border:1px solid;text-decoration:none;transition:all .15s;min-height:auto;background:transparent}
+.footer-star{border-color:#f0b429;color:#f0b429}.footer-star:hover{background:#f0b42920}
+.footer-suggest{border-color:var(--blue);color:var(--blue)}.footer-suggest:hover{background:#60a5fa20}
+.footer-note{font-size:.78rem;max-width:72ch;line-height:1.6}
+@media(max-width:640px){.demo-top-row,.comp-results{grid-template-columns:1fr}.ab-row{grid-template-columns:1fr}.ab-term{border-right:none;border-bottom:1px solid var(--line)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-<nav class="site-nav"><div class="nav-inner"><span class="nav-brand">sylambar</span><span class="nav-badge">Zlib · JSON · Python · MIT</span></div></nav>
-<div class="lang-bar"><div class="lang-bar-inner"><button class="lang-btn" data-lang="en">&#127468;&#127463; English</button>
-    <button class="lang-btn" data-lang="tr">&#127481;&#127479; Türkçe</button>
-    <button class="lang-btn" data-lang="ar">&#127462;&#127479; العربية</button>
-    <button class="lang-btn" data-lang="es">&#127466;&#127480; Español</button>
-    <button class="lang-btn" data-lang="pt">&#127463;&#127479; Português</button>
-    <button class="lang-btn" data-lang="ru">&#127479;&#127482; Русский</button>
-    <button class="lang-btn" data-lang="zh">&#127464;&#127475; 中文</button>
-    <button class="lang-btn" data-lang="de">&#127465;&#127466; Deutsch</button>
-    <button class="lang-btn" data-lang="fr">&#127467;&#127479; Français</button>
-    <button class="lang-btn" data-lang="ja">&#127471;&#127477; 日本語</button></div></div>
-<div class="lang-content" id="lang-en" data-dir="ltr"><div class="ph" dir="ltr"><div class="phe">Local Datastore · Python · MIT</div><h1 class="pht">Local Datastore</h1><p class="phd">Zlib-compressed JSON datastore with full CRUD, thread-safe concurrent access, and atomic writes. Zero dependencies.</p></div><div class="dlayout" dir="ltr"><aside class="dsb"><div class="dsb-in"><div class="spkg">sylambar</div><div class="spkg-m">Python · MIT · Offline</div><div class="snls"><a href="#en-overview" class="snl">Overview</a><a href="#en-api" class="snl">API Reference</a><a href="#en-storage" class="snl">Storage Format</a><a href="#en-perf" class="snl">Performance Characteristics</a></div><a href="https://github.com/mustafa-soylu-full-stack-developer/sylambar" class="ghl" target="_blank" rel="noopener">GitHub &#8599;</a></div></aside><div class="dca"><section class="ds" id="en-overview"><h2 class="dsh">Overview</h2>
-<p>sylambar is a lightweight, offline-first local datastore that persists data as zlib-compressed JSON files. It provides a complete key-value storage interface with collection management, secondary indexing, and pagination — using Python's standard library exclusively.</p>
-<ul class="f-list">
-<li><strong>60–80% size reduction</strong> compared to uncompressed JSON for typical data</li>
-<li><strong>Atomic writes</strong> — data is written to a temporary file first, then renamed, preventing partial writes on power loss or crash</li>
-<li><strong>Thread-safe</strong> — threading.RLock + file-level locking prevent concurrent corruption</li>
-<li><strong>Schema-free</strong> — store any JSON-serializable Python object</li>
-<li>Zero external dependencies — json, zlib, threading, pathlib, tempfile (stdlib)</li>
-</ul></section><section class="ds" id="en-api"><h2 class="dsh">API Reference</h2>
-<div class="api-block">
-<div class="api-label">Create / Update</div>
-<div class="code-block"><pre><code>from sylambar import Store
+<a class="skip" id="skip-link" href="#main">Skip to content</a>
+<header class="top">
+  <div class="brand" id="brand-text">sylambar</div>
+  <div class="lang-wrap"><label for="lang-select" id="lang-label">Language</label>
+    <select id="lang-select" aria-label="Language">        <option value="en">sylambar — Language</option>
+        <option value="tr">sylambar — Dil</option>
+        <option value="ar">sylambar — Language</option>
+        <option value="es">sylambar — Language</option>
+        <option value="pt">sylambar — Language</option>
+        <option value="ru">sylambar — Language</option>
+        <option value="zh">sylambar — Language</option>
+        <option value="de">sylambar — Language</option>
+        <option value="fr">sylambar — Language</option>
+        <option value="ja">sylambar — Language</option></select></div>
+</header>
+<main id="main" class="wrap">
+  <div id="install-banner" class="install-banner">
+    <div class="ib-text"><strong id="install-title">Install App</strong><p id="install-desc">Add to home screen.</p></div>
+    <div class="ib-actions"><button class="btn-install-ib" id="install-btn" type="button">Add</button><button class="btn-dismiss-ib" id="dismiss-btn" type="button">Not now</button></div>
+  </div>
+  <section class="hero">
+    <div class="hero-badge" id="hero-badge">Python · MIT · Offline</div>
+    <h1 id="heading-text">sylambar — Local Datastore</h1>
+    <p class="sub" id="sub-text">Zlib · JSON · CRUD · Thread-safe</p>
+    <p class="intro" id="intro-text"></p>
+    <div class="hero-actions">
+      <a class="btn-primary" href="https://github.com/mustafa-soylu-full-stack-developer/sylambar" target="_blank" rel="noopener">View on GitHub</a>
+      <button class="btn-secondary" id="hero-demo-btn" type="button">Try Live Demo</button>
+    </div>
+  </section>
+  <nav class="tab-nav" role="tablist">
+    <button class="tab-btn active" data-tab="demo"  id="tab-demo"  role="tab" aria-selected="true">Live Demo</button>
+    <button class="tab-btn"        data-tab="about" id="tab-about" role="tab" aria-selected="false">About</button>
+    <button class="tab-btn"        data-tab="ref"   id="tab-ref"   role="tab" aria-selected="false">Reference</button>
+  </nav>
+  <!-- DEMO -->
+  <div class="tab-pane active" id="pane-demo" role="tabpanel">
+    <h2 class="section-title" id="demo-title">Live CRUD Demo</h2>
+    <p class="body-text" id="demo-desc"></p>
+    <div class="demo-top-row">
+      <div>
+        <label class="field-label" id="col-label" for="demo-col">Collection:</label>
+        <input class="field-input" id="demo-col" type="text" value="users" placeholder="e.g. users" aria-label="Collection name">
+      </div>
+      <div>
+        <label class="field-label" id="key-label" for="demo-key">Key:</label>
+        <input class="field-input" id="demo-key" type="text" value="user:1" placeholder="e.g. user:1" aria-label="Record key">
+      </div>
+    </div>
+    <label class="field-label" id="val-label" for="demo-val">Value (JSON):</label>
+    <textarea class="field-input" id="demo-val" rows="3" placeholder='{"name": "Mustafa", "role": "developer"}' aria-label="Record value">{"name": "Mustafa", "role": "developer", "active": true}</textarea>
+    <div class="demo-actions">
+      <button class="btn-set" id="btn-set" type="button">Set</button>
+      <button class="btn-get" id="btn-get" type="button">Get</button>
+      <button class="btn-upd" id="btn-upd" type="button">Update</button>
+      <button class="btn-del" id="btn-del" type="button">Delete</button>
+      <button class="btn-all" id="btn-all" type="button">List All</button>
+      <button class="btn-clearall" id="btn-clearall" type="button">Clear All</button>
+      <button class="btn-clr" id="btn-clr" type="button">Clear</button>
+    </div>
+    <div class="demo-status" id="demo-status" aria-live="polite"></div>
+    <label class="field-label" id="out-label" for="demo-output">Output:</label>
+    <textarea class="demo-output" id="demo-output" readonly aria-label="Output"></textarea>
+    <!-- Compression Simulator -->
+    <div class="comp-wrap" style="margin-top:1.5rem">
+      <h3 style="font-size:.95rem;font-weight:700;color:var(--amber2);margin:0 0 .4rem" id="comp-title">Compression Simulator</h3>
+      <p class="body-text" id="comp-desc" style="margin-bottom:.6rem"></p>
+      <label class="field-label" id="comp-input-label" for="comp-input">Paste JSON:</label>
+      <textarea class="comp-textarea" id="comp-input" rows="5" placeholder='{"key": "value"}' aria-label="JSON to analyze"></textarea>
+      <div style="margin-top:.5rem"><button id="comp-btn" type="button" style="min-height:38px;padding:.35rem .9rem;font-size:.82rem">Analyze</button></div>
+      <div class="comp-results" id="comp-results"></div>
+    </div>
+  </div>
+  <!-- ABOUT -->
+  <div class="tab-pane" id="pane-about" role="tabpanel">
+    <h2 class="section-title" id="about-title">About sylambar</h2>
+    <p class="body-text" id="about-body"></p>
+    <div class="about-items" id="about-items"></div>
+    <h3 style="font-size:.95rem;font-weight:700;color:var(--amber2);margin:1.5rem 0 .5rem" id="api-title">Quick API</h3>
+    <div class="code-wrap">
+      <div class="code-head">Python API</div>
+      <div class="code-body"><pre><code>store = Store("users")
 
-store = Store("users")           # opens or creates users.sylambar
-store.set("user:1", {
-    "name": "Mustafa SOYLU",
-    "role": "developer",
-    "active": True
-})</code></pre></div>
-<div class="api-label">Read</div>
-<div class="code-block"><pre><code>record = store.get("user:1")
-# Returns: {"name": "Mustafa SOYLU", "role": "developer", "active": True}
+# Create
+store.set("user:1", {"name": "Mustafa", "role": "developer"})
 
-all_records = store.all()
-# Returns: list of all stored records</code></pre></div>
-<div class="api-label">Update (partial)</div>
-<div class="code-block"><pre><code>store.update("user:1", {"role": "architect"})
-# Merges patch into existing record
-# Result: {"name": "Mustafa SOYLU", "role": "architect", "active": True}</code></pre></div>
-<div class="api-label">Delete</div>
-<div class="code-block"><pre><code>store.delete("user:1")
-# Removes the record and updates the compressed file atomically</code></pre></div>
-<div class="api-label">Query</div>
-<div class="code-block"><pre><code>results = store.find({"role": "architect"})
-# Returns: list of records matching the filter
+# Read
+record = store.get("user:1")
+# → {"name": "Mustafa", "role": "developer"}
 
-page = store.page(limit=20, skip=40)
-# Pagination: skip first 40, return next 20</code></pre></div>
-</div></section><section class="ds" id="en-storage"><h2 class="dsh">Storage Format</h2>
-<p>Each collection is stored as a single <code>.sylambar</code> file containing zlib-compressed JSON. The file format is:</p>
-<div class="code-block"><pre><code># On disk: users.sylambar
-# Content: zlib.compress(json.dumps(data).encode("utf-8"))
-#
-# Decompressed structure:
-{
-    "meta": {"version": 1, "created": 1700000000, "count": 42},
-    "records": {
-        "user:1": {"name": "Mustafa", "role": "developer"},
-        "user:2": {"name": "...", "role": "..."},
-        ...
-    },
-    "indexes": {
-        "role": {"developer": ["user:1"], "architect": ["user:2"]}
-    }
-}</code></pre></div>
-<p>Compression ratios for typical workloads: text-heavy JSON achieves 3–5x compression. Binary or already-compressed data achieves minimal compression.</p></section><section class="ds" id="en-perf"><h2 class="dsh">Performance Characteristics</h2>
-<table class="ref-table"><tbody>
-<tr><td class="rk">Read latency</td><td>Decompress + parse JSON: typically &lt;5ms for collections under 10,000 records</td></tr>
-<tr><td class="rk">Write latency</td><td>Serialize + compress + atomic rename: typically &lt;10ms</td></tr>
-<tr><td class="rk">Memory model</td><td>Full collection loaded into memory per operation — suitable for datasets under ~100 MB</td></tr>
-<tr><td class="rk">Concurrency</td><td>threading.RLock + OS-level file lock — safe for multi-thread, single-process use</td></tr>
-<tr><td class="rk">Language</td><td>Python 3.10+</td></tr>
-<tr><td class="rk">License</td><td>MIT</td></tr>
-<tr><td class="rk">Repository</td><td><a href="https://github.com/{GH_USER}/sylambar" target="_blank" rel="noopener">github.com/{GH_USER}/sylambar</a></td></tr>
-</tbody></table></section></div></div><footer class="pf"><p>Open source · MIT License · No ads · No tracking</p><p class="fc">Developed by <strong>Mustafa SOYLU</strong> &nbsp;&middot;&nbsp;<a href="https://github.com/mustafa-soylu-full-stack-developer" target="_blank" rel="noopener">GitHub</a> &nbsp;&middot;&nbsp;<a href="https://www.linkedin.com/in/mustafa-soylu-full-stack-developer/" target="_blank" rel="noopener">LinkedIn</a> &nbsp;&middot;&nbsp;<a href="https://x.com/mustafasoylu" target="_blank" rel="noopener">X</a></p></footer></div><div class="lang-content" id="lang-tr" data-dir="ltr"><div class="ph" dir="ltr"><div class="phe">Local Datastore · Python · MIT</div><h1 class="pht">Yerel Veri Deposu</h1><p class="phd">Zlib sıkıştırmalı JSON veri deposu — tam CRUD, thread güvenli eş zamanlı erişim ve atomik yazma. Sıfır bağımlılık.</p></div><div class="dlayout" dir="ltr"><aside class="dsb"><div class="dsb-in"><div class="spkg">sylambar</div><div class="spkg-m">Python · MIT · Offline</div><div class="snls"><a href="#tr-overview" class="snl">Genel Bakis</a><a href="#tr-api" class="snl">API Referansi</a><a href="#tr-perf" class="snl">Teknik Referans</a></div><a href="https://github.com/mustafa-soylu-full-stack-developer/sylambar" class="ghl" target="_blank" rel="noopener">GitHub &#8599;</a></div></aside><div class="dca"><section class="ds" id="tr-overview"><h2 class="dsh">Genel Bakis</h2>
-<p>sylambar, verileri zlib sıkıştırmalı JSON dosyaları olarak kalıcı hale getiren hafif, çevrimdışı öncelikli bir yerel veri deposudur.</p>
-<ul class="f-list">
-<li><strong>%60–80 boyut azaltma</strong> — tipik veriler için ham JSON ile karşılaştırıldığında</li>
-<li><strong>Atomik yazma</strong> — güç kesintisi veya çökmede kısmi yazma olmaz</li>
-<li><strong>Thread güvenli</strong> — threading.RLock + dosya kilitleme</li>
-<li><strong>Şemasız</strong> — herhangi bir JSON ile serileştirilebilir Python nesnesini depola</li>
-<li>Sıfır harici bağımlılık — yalnızca stdlib</li>
-</ul></section><section class="ds" id="tr-api"><h2 class="dsh">API Referansi</h2>
-<div class="api-block">
-<div class="api-label">Oluştur / Güncelle</div>
-<div class="code-block"><pre><code>from sylambar import Store
+# Update (partial patch)
+store.update("user:1", {"role": "architect"})
+# → {"name": "Mustafa", "role": "architect"}
 
-store = Store("kullanicilar")
-store.set("kullanici:1", {
-    "ad": "Mustafa SOYLU",
-    "rol": "gelistirici"
-})</code></pre></div>
-<div class="api-label">Oku</div>
-<div class="code-block"><pre><code>kayit = store.get("kullanici:1")
-tum_kayitlar = store.all()</code></pre></div>
-<div class="api-label">Kısmi Güncelle</div>
-<div class="code-block"><pre><code>store.update("kullanici:1", {"rol": "mimar"})</code></pre></div>
-<div class="api-label">Sil</div>
-<div class="code-block"><pre><code>store.delete("kullanici:1")</code></pre></div>
-</div></section><section class="ds" id="tr-perf"><h2 class="dsh">Teknik Referans</h2>
-<table class="ref-table"><tbody>
-<tr><td class="rk">Dil</td><td>Python 3.10+</td></tr>
-<tr><td class="rk">Modüller</td><td>json, zlib, threading, pathlib, tempfile (yalnızca stdlib)</td></tr>
-<tr><td class="rk">Lisans</td><td>MIT</td></tr>
-<tr><td class="rk">Depo</td><td><a href="https://github.com/mustafa-soylu-full-stack-developer/sylambar" target="_blank" rel="noopener">github.com/mustafa-soylu-full-stack-developer/sylambar</a></td></tr>
-</tbody></table></section></div></div><footer class="pf"><p>Açık kaynak · MIT Lisansı · Reklam yok · Takip yok</p><p class="fc">Developed by <strong>Mustafa SOYLU</strong> &nbsp;&middot;&nbsp;<a href="https://github.com/mustafa-soylu-full-stack-developer" target="_blank" rel="noopener">GitHub</a> &nbsp;&middot;&nbsp;<a href="https://www.linkedin.com/in/mustafa-soylu-full-stack-developer/" target="_blank" rel="noopener">LinkedIn</a> &nbsp;&middot;&nbsp;<a href="https://x.com/mustafasoylu" target="_blank" rel="noopener">X</a></p></footer></div><div class="lang-content" id="lang-ar" data-dir="rtl"><div class="ph" dir="rtl"><div class="phe">Local Datastore · Python · MIT</div><h1 class="pht">مخزن البيانات المحلي</h1><p class="phd">مخزن JSON مضغوط بـ Zlib مع CRUD الكامل وأمان الخيوط. Python. MIT.</p></div><div class="sdoc" dir="rtl"><a href="https://github.com/mustafa-soylu-full-stack-developer/sylambar" class="ghli" target="_blank" rel="noopener">GitHub &#8599;</a><div class="code-block"><pre><code>store = Store("data")
-store.set("key", {"value": 1})
-store.get("key")
-store.update("key", {"value": 2})
-store.delete("key")</code></pre></div><ul class="f-list"><li>Zlib compression — 60-80% smaller than raw JSON</li><li>Full CRUD operations</li><li>Thread-safe with file locking</li><li>Atomic writes — no data loss on crash</li><li>Zero dependencies · MIT</li><li><a href="https://github.com/mustafa-soylu-full-stack-developer/sylambar" target="_blank">github.com/mustafa-soylu-full-stack-developer/sylambar</a></li></ul></div><footer class="pf"><p>Open source · MIT · No ads</p><p class="fc">Developed by <strong>Mustafa SOYLU</strong> &nbsp;&middot;&nbsp;<a href="https://github.com/mustafa-soylu-full-stack-developer" target="_blank" rel="noopener">GitHub</a> &nbsp;&middot;&nbsp;<a href="https://www.linkedin.com/in/mustafa-soylu-full-stack-developer/" target="_blank" rel="noopener">LinkedIn</a> &nbsp;&middot;&nbsp;<a href="https://x.com/mustafasoylu" target="_blank" rel="noopener">X</a></p></footer></div><div class="lang-content" id="lang-es" data-dir="ltr"><div class="ph" dir="ltr"><div class="phe">Local Datastore · Python · MIT</div><h1 class="pht">Almacén de Datos Local</h1><p class="phd">Almacén JSON comprimido con Zlib, CRUD completo y seguridad de hilos. Python. MIT.</p></div><div class="sdoc" dir="ltr"><a href="https://github.com/mustafa-soylu-full-stack-developer/sylambar" class="ghli" target="_blank" rel="noopener">GitHub &#8599;</a><div class="code-block"><pre><code>store = Store("data")
-store.set("key", {"value": 1})
-store.get("key")
-store.update("key", {"value": 2})
-store.delete("key")</code></pre></div><ul class="f-list"><li>Zlib compression — 60-80% smaller than raw JSON</li><li>Full CRUD operations</li><li>Thread-safe with file locking</li><li>Atomic writes — no data loss on crash</li><li>Zero dependencies · MIT</li><li><a href="https://github.com/mustafa-soylu-full-stack-developer/sylambar" target="_blank">github.com/mustafa-soylu-full-stack-developer/sylambar</a></li></ul></div><footer class="pf"><p>Open source · MIT · No ads</p><p class="fc">Developed by <strong>Mustafa SOYLU</strong> &nbsp;&middot;&nbsp;<a href="https://github.com/mustafa-soylu-full-stack-developer" target="_blank" rel="noopener">GitHub</a> &nbsp;&middot;&nbsp;<a href="https://www.linkedin.com/in/mustafa-soylu-full-stack-developer/" target="_blank" rel="noopener">LinkedIn</a> &nbsp;&middot;&nbsp;<a href="https://x.com/mustafasoylu" target="_blank" rel="noopener">X</a></p></footer></div><div class="lang-content" id="lang-pt" data-dir="ltr"><div class="ph" dir="ltr"><div class="phe">Local Datastore · Python · MIT</div><h1 class="pht">Armazenamento de Dados Local</h1><p class="phd">Armazenamento JSON comprimido com Zlib, CRUD completo e segurança de threads. Python. MIT.</p></div><div class="sdoc" dir="ltr"><a href="https://github.com/mustafa-soylu-full-stack-developer/sylambar" class="ghli" target="_blank" rel="noopener">GitHub &#8599;</a><div class="code-block"><pre><code>store = Store("data")
-store.set("key", {"value": 1})
-store.get("key")
-store.update("key", {"value": 2})
-store.delete("key")</code></pre></div><ul class="f-list"><li>Zlib compression — 60-80% smaller than raw JSON</li><li>Full CRUD operations</li><li>Thread-safe with file locking</li><li>Atomic writes — no data loss on crash</li><li>Zero dependencies · MIT</li><li><a href="https://github.com/mustafa-soylu-full-stack-developer/sylambar" target="_blank">github.com/mustafa-soylu-full-stack-developer/sylambar</a></li></ul></div><footer class="pf"><p>Open source · MIT · No ads</p><p class="fc">Developed by <strong>Mustafa SOYLU</strong> &nbsp;&middot;&nbsp;<a href="https://github.com/mustafa-soylu-full-stack-developer" target="_blank" rel="noopener">GitHub</a> &nbsp;&middot;&nbsp;<a href="https://www.linkedin.com/in/mustafa-soylu-full-stack-developer/" target="_blank" rel="noopener">LinkedIn</a> &nbsp;&middot;&nbsp;<a href="https://x.com/mustafasoylu" target="_blank" rel="noopener">X</a></p></footer></div><div class="lang-content" id="lang-ru" data-dir="ltr"><div class="ph" dir="ltr"><div class="phe">Local Datastore · Python · MIT</div><h1 class="pht">Локальное Хранилище Данных</h1><p class="phd">Zlib-сжатое JSON-хранилище с полным CRUD и потокобезопасностью. Python. MIT.</p></div><div class="sdoc" dir="ltr"><a href="https://github.com/mustafa-soylu-full-stack-developer/sylambar" class="ghli" target="_blank" rel="noopener">GitHub &#8599;</a><div class="code-block"><pre><code>store = Store("data")
-store.set("key", {"value": 1})
-store.get("key")
-store.update("key", {"value": 2})
-store.delete("key")</code></pre></div><ul class="f-list"><li>Zlib compression — 60-80% smaller than raw JSON</li><li>Full CRUD operations</li><li>Thread-safe with file locking</li><li>Atomic writes — no data loss on crash</li><li>Zero dependencies · MIT</li><li><a href="https://github.com/mustafa-soylu-full-stack-developer/sylambar" target="_blank">github.com/mustafa-soylu-full-stack-developer/sylambar</a></li></ul></div><footer class="pf"><p>Open source · MIT · No ads</p><p class="fc">Developed by <strong>Mustafa SOYLU</strong> &nbsp;&middot;&nbsp;<a href="https://github.com/mustafa-soylu-full-stack-developer" target="_blank" rel="noopener">GitHub</a> &nbsp;&middot;&nbsp;<a href="https://www.linkedin.com/in/mustafa-soylu-full-stack-developer/" target="_blank" rel="noopener">LinkedIn</a> &nbsp;&middot;&nbsp;<a href="https://x.com/mustafasoylu" target="_blank" rel="noopener">X</a></p></footer></div><div class="lang-content" id="lang-zh" data-dir="ltr"><div class="ph" dir="ltr"><div class="phe">Local Datastore · Python · MIT</div><h1 class="pht">本地数据存储</h1><p class="phd">Zlib压缩JSON数据存储，支持完整CRUD和线程安全。Python。MIT。</p></div><div class="sdoc" dir="ltr"><a href="https://github.com/mustafa-soylu-full-stack-developer/sylambar" class="ghli" target="_blank" rel="noopener">GitHub &#8599;</a><div class="code-block"><pre><code>store = Store("data")
-store.set("key", {"value": 1})
-store.get("key")
-store.update("key", {"value": 2})
-store.delete("key")</code></pre></div><ul class="f-list"><li>Zlib compression — 60-80% smaller than raw JSON</li><li>Full CRUD operations</li><li>Thread-safe with file locking</li><li>Atomic writes — no data loss on crash</li><li>Zero dependencies · MIT</li><li><a href="https://github.com/mustafa-soylu-full-stack-developer/sylambar" target="_blank">github.com/mustafa-soylu-full-stack-developer/sylambar</a></li></ul></div><footer class="pf"><p>Open source · MIT · No ads</p><p class="fc">Developed by <strong>Mustafa SOYLU</strong> &nbsp;&middot;&nbsp;<a href="https://github.com/mustafa-soylu-full-stack-developer" target="_blank" rel="noopener">GitHub</a> &nbsp;&middot;&nbsp;<a href="https://www.linkedin.com/in/mustafa-soylu-full-stack-developer/" target="_blank" rel="noopener">LinkedIn</a> &nbsp;&middot;&nbsp;<a href="https://x.com/mustafasoylu" target="_blank" rel="noopener">X</a></p></footer></div><div class="lang-content" id="lang-de" data-dir="ltr"><div class="ph" dir="ltr"><div class="phe">Local Datastore · Python · MIT</div><h1 class="pht">Lokaler Datenspeicher</h1><p class="phd">Zlib-komprimierter JSON-Datenspeicher mit CRUD und Thread-Sicherheit. Python. MIT.</p></div><div class="sdoc" dir="ltr"><a href="https://github.com/mustafa-soylu-full-stack-developer/sylambar" class="ghli" target="_blank" rel="noopener">GitHub &#8599;</a><div class="code-block"><pre><code>store = Store("data")
-store.set("key", {"value": 1})
-store.get("key")
-store.update("key", {"value": 2})
-store.delete("key")</code></pre></div><ul class="f-list"><li>Zlib compression — 60-80% smaller than raw JSON</li><li>Full CRUD operations</li><li>Thread-safe with file locking</li><li>Atomic writes — no data loss on crash</li><li>Zero dependencies · MIT</li><li><a href="https://github.com/mustafa-soylu-full-stack-developer/sylambar" target="_blank">github.com/mustafa-soylu-full-stack-developer/sylambar</a></li></ul></div><footer class="pf"><p>Open source · MIT · No ads</p><p class="fc">Developed by <strong>Mustafa SOYLU</strong> &nbsp;&middot;&nbsp;<a href="https://github.com/mustafa-soylu-full-stack-developer" target="_blank" rel="noopener">GitHub</a> &nbsp;&middot;&nbsp;<a href="https://www.linkedin.com/in/mustafa-soylu-full-stack-developer/" target="_blank" rel="noopener">LinkedIn</a> &nbsp;&middot;&nbsp;<a href="https://x.com/mustafasoylu" target="_blank" rel="noopener">X</a></p></footer></div><div class="lang-content" id="lang-fr" data-dir="ltr"><div class="ph" dir="ltr"><div class="phe">Local Datastore · Python · MIT</div><h1 class="pht">Stockage de Données Local</h1><p class="phd">Stockage JSON compressé Zlib avec CRUD complet et sécurité des threads. Python. MIT.</p></div><div class="sdoc" dir="ltr"><a href="https://github.com/mustafa-soylu-full-stack-developer/sylambar" class="ghli" target="_blank" rel="noopener">GitHub &#8599;</a><div class="code-block"><pre><code>store = Store("data")
-store.set("key", {"value": 1})
-store.get("key")
-store.update("key", {"value": 2})
-store.delete("key")</code></pre></div><ul class="f-list"><li>Zlib compression — 60-80% smaller than raw JSON</li><li>Full CRUD operations</li><li>Thread-safe with file locking</li><li>Atomic writes — no data loss on crash</li><li>Zero dependencies · MIT</li><li><a href="https://github.com/mustafa-soylu-full-stack-developer/sylambar" target="_blank">github.com/mustafa-soylu-full-stack-developer/sylambar</a></li></ul></div><footer class="pf"><p>Open source · MIT · No ads</p><p class="fc">Developed by <strong>Mustafa SOYLU</strong> &nbsp;&middot;&nbsp;<a href="https://github.com/mustafa-soylu-full-stack-developer" target="_blank" rel="noopener">GitHub</a> &nbsp;&middot;&nbsp;<a href="https://www.linkedin.com/in/mustafa-soylu-full-stack-developer/" target="_blank" rel="noopener">LinkedIn</a> &nbsp;&middot;&nbsp;<a href="https://x.com/mustafasoylu" target="_blank" rel="noopener">X</a></p></footer></div><div class="lang-content" id="lang-ja" data-dir="ltr"><div class="ph" dir="ltr"><div class="phe">Local Datastore · Python · MIT</div><h1 class="pht">ローカルデータストア</h1><p class="phd">Zlib圧縮JSONデータストア、完全なCRUDとスレッドセーフ。Python。MIT。</p></div><div class="sdoc" dir="ltr"><a href="https://github.com/mustafa-soylu-full-stack-developer/sylambar" class="ghli" target="_blank" rel="noopener">GitHub &#8599;</a><div class="code-block"><pre><code>store = Store("data")
-store.set("key", {"value": 1})
-store.get("key")
-store.update("key", {"value": 2})
-store.delete("key")</code></pre></div><ul class="f-list"><li>Zlib compression — 60-80% smaller than raw JSON</li><li>Full CRUD operations</li><li>Thread-safe with file locking</li><li>Atomic writes — no data loss on crash</li><li>Zero dependencies · MIT</li><li><a href="https://github.com/mustafa-soylu-full-stack-developer/sylambar" target="_blank">github.com/mustafa-soylu-full-stack-developer/sylambar</a></li></ul></div><footer class="pf"><p>Open source · MIT · No ads</p><p class="fc">Developed by <strong>Mustafa SOYLU</strong> &nbsp;&middot;&nbsp;<a href="https://github.com/mustafa-soylu-full-stack-developer" target="_blank" rel="noopener">GitHub</a> &nbsp;&middot;&nbsp;<a href="https://www.linkedin.com/in/mustafa-soylu-full-stack-developer/" target="_blank" rel="noopener">LinkedIn</a> &nbsp;&middot;&nbsp;<a href="https://x.com/mustafasoylu" target="_blank" rel="noopener">X</a></p></footer></div>
-<script>(function(){
-  var KEY='sylambar-lang';
-  var btns=document.querySelectorAll('.lang-btn');
-  var contents=document.querySelectorAll('.lang-content');
-  var supported=Array.from(btns).map(function(b){return b.dataset.lang;});
-  function activate(code){
-    contents.forEach(function(el){el.classList.remove('active');});
-    btns.forEach(function(b){b.classList.remove('active');});
-    var c=document.getElementById('lang-'+code);
-    var b=document.querySelector('.lang-btn[data-lang="'+code+'"]');
-    if(c)c.classList.add('active');
-    if(b)b.classList.add('active');
-    document.documentElement.lang=code;
-    var dir=c?(c.dataset.dir||'ltr'):'ltr';
-    document.documentElement.dir=dir;
-    try{localStorage.setItem(KEY,code);}catch(e){}
+# Delete
+store.delete("user:1")
+
+# Query
+results = store.find({"role": "architect"})
+page    = store.page(limit=20, skip=0)</code></pre></div>
+    </div>
+    <h3 style="font-size:.95rem;font-weight:700;color:var(--amber2);margin:1.5rem 0 .5rem" id="storage-title">Storage Format</h3>
+    <p class="body-text" id="storage-body"></p>
+    <div class="code-wrap">
+      <div class="code-head">Decompressed .sylambar structure</div>
+      <div class="code-body"><pre><code>{
+  "meta": {"version": 1, "created": 1700000000, "count": 42},
+  "records": {
+    "user:1": {"name": "Mustafa", "role": "developer"},
+    "user:2": {"name": "...", "role": "..."}
+  },
+  "indexes": {
+    "role": {"developer": ["user:1"], "architect": ["user:2"]}
   }
-  var saved=null;try{saved=localStorage.getItem(KEY);}catch(e){}
-  var br=(navigator.language||'en').split('-')[0];
-  var lang=supported.indexOf(saved)>-1?saved:(supported.indexOf(br)>-1?br:'en');
-  activate(lang);
-  btns.forEach(function(b){b.addEventListener('click',function(){activate(b.dataset.lang);});});
-  if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});
-})();</script>
+}</code></pre></div>
+    </div>
+  </div>
+  <!-- REF -->
+  <div class="tab-pane" id="pane-ref" role="tabpanel">
+    <h2 class="section-title" id="tech-title">Technical Reference</h2>
+    <table class="ref-table"><tbody id="tech-rows"></tbody></table>
+  </div>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p class="footer-dev" id="footer-dev"></p>
+      <p class="footer-actions">
+        <a class="footer-btn footer-star" href="https://github.com/mustafa-soylu-full-stack-developer/sylambar" target="_blank" rel="noopener">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg>
+          <span id="star-text">Star on GitHub</span></a>
+        <a class="footer-btn footer-suggest" href="https://github.com/mustafa-soylu-full-stack-developer/sylambar/issues/new?labels=suggestion&title=%5BSUGGESTION%5D+&assignees=mustafa-soylu-full-stack-developer" target="_blank" rel="noopener">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span id="suggest-text">Suggest an improvement</span></a>
+      </p>
+      <p class="footer-note" id="privacy-note"></p>
+      <p class="footer-note" id="offline-note"></p>
+      <p class="footer-note">MIT License &middot; <a href="https://mustafa-soylu-full-stack-developer.github.io/sylambar/" id="live-link">Live site</a></p>
+    </div>
+  </footer>
+</main>
+<script>
+(()=>{
+"use strict";
+const LOCALES={"en": {"lang": "en", "dir": "ltr", "brand": "sylambar", "language": "Language", "heading": "sylambar — Local Datastore", "subheading": "Zlib · JSON · CRUD · Thread-safe · Atomic Writes", "intro": "A lightweight offline-first local datastore using zlib-compressed JSON. Full CRUD, thread-safe access, atomic writes. The live demo below runs entirely in your browser using localStorage.", "badge": "Python · MIT · Offline · Open Source", "tab_demo": "Live Demo", "tab_about": "About", "tab_ref": "Reference", "installTitle": "Install App", "installDesc": "Add sylambar to your home screen.", "installBtn": "Add to Home Screen", "installDismiss": "Not now", "demo_title": "Live CRUD Demo", "demo_desc": "This demo simulates sylambar's API using localStorage. All data is stored only in your browser — nothing is sent to any server.", "collection_label": "Collection name:", "collection_placeholder": "e.g. users", "key_label": "Record key:", "key_placeholder": "e.g. user:1", "value_label": "Record value (JSON):", "value_placeholder": "e.g. {{\"name\": \"Mustafa\", \"role\": \"developer\"}}", "btn_set": "Set", "btn_get": "Get", "btn_update": "Update", "btn_delete": "Delete", "btn_list_all": "List All", "btn_clear_all": "Clear All", "btn_clear": "Clear", "output_label": "Output:", "status_label": "Status:", "compression_title": "Compression Simulator", "compression_desc": "Paste JSON below to see simulated compression ratio (browser estimate based on character analysis).", "compression_input_label": "Paste JSON to analyze:", "compression_btn": "Analyze", "compression_original": "Original size:", "compression_estimated": "Estimated compressed:", "compression_ratio": "Compression ratio:", "compression_savings": "Space saved:", "about_title": "About sylambar", "about_body": "sylambar is a lightweight, offline-first local datastore that persists data as zlib-compressed JSON files. It provides full CRUD operations, thread-safe concurrent access, and atomic writes — using Python's standard library exclusively.", "api_title": "Quick API", "storage_title": "Storage Format", "storage_body": "Each collection is stored as a single .sylambar file containing zlib-compressed JSON. The decompressed structure contains meta, records, and indexes.", "tech_title": "Technical Reference", "author": "Developed by", "privacyNote": "No ads · No tracking · No data collection · Open source · MIT.", "offlineNote": "Works fully offline. Demo data stored only in your browser's localStorage.", "live": "Live site", "star": "Star on GitHub", "suggest": "Suggest an improvement"}, "tr": {"lang": "tr", "dir": "ltr", "brand": "sylambar", "language": "Dil", "heading": "sylambar — Yerel Veri Deposu", "subheading": "Zlib · JSON · CRUD · Thread Güvenli · Atomik Yazma", "intro": "Zlib sıkıştırmalı JSON kullanan hafif, çevrimdışı öncelikli yerel veri deposu. Tam CRUD, thread güvenli erişim, atomik yazma. Aşağıdaki canlı demo tamamen tarayıcınızda localStorage kullanarak çalışır.", "badge": "Python · MIT · Çevrimdışı · Açık Kaynak", "tab_demo": "Canlı Demo", "tab_about": "Hakkında", "tab_ref": "Referans", "installTitle": "Uygulamayı Kur", "installDesc": "sylambar'ı ana ekranınıza ekleyin.", "installBtn": "Ana Ekrana Ekle", "installDismiss": "Şimdi değil", "demo_title": "Canlı CRUD Demo", "demo_desc": "Bu demo sylambar'ın API'sini localStorage kullanarak simüle eder. Tüm veriler yalnızca tarayıcınızda saklanır — sunucuya hiçbir şey gönderilmez.", "collection_label": "Koleksiyon adı:", "collection_placeholder": "ör. kullanicilar", "key_label": "Kayıt anahtarı:", "key_placeholder": "ör. kullanici:1", "value_label": "Kayıt değeri (JSON):", "value_placeholder": "ör. {{\"ad\": \"Mustafa\", \"rol\": \"gelistirici\"}}", "btn_set": "Kaydet", "btn_get": "Getir", "btn_update": "Güncelle", "btn_delete": "Sil", "btn_list_all": "Tümünü Listele", "btn_clear_all": "Tümünü Temizle", "btn_clear": "Temizle", "output_label": "Çıktı:", "status_label": "Durum:", "compression_title": "Sıkıştırma Simülatörü", "compression_desc": "JSON yapıştırın ve tahmini sıkıştırma oranını görün.", "compression_input_label": "Analiz edilecek JSON:", "compression_btn": "Analiz Et", "compression_original": "Orijinal boyut:", "compression_estimated": "Tahmini sıkıştırılmış:", "compression_ratio": "Sıkıştırma oranı:", "compression_savings": "Kazanılan alan:", "about_title": "sylambar Hakkında", "about_body": "sylambar, verileri zlib sıkıştırmalı JSON dosyaları olarak kalıcı hale getiren hafif, çevrimdışı öncelikli yerel veri deposudur.", "api_title": "Hızlı API", "storage_title": "Depolama Formatı", "storage_body": "Her koleksiyon, zlib sıkıştırmalı JSON içeren tek bir .sylambar dosyasında saklanır.", "tech_title": "Teknik Referans", "author": "Hazırlayan", "privacyNote": "Reklam yok · Takip yok · Veri toplanmaz · MIT.", "offlineNote": "Tamamen çevrimdışı çalışır. Demo verileri yalnızca tarayıcınızın localStorage'ında saklanır.", "live": "Canlı site", "star": "Yıldızla", "suggest": "Öneri gönder"}, "ar": {"lang": "ar", "dir": "rtl", "brand": "sylambar", "language": "Language", "heading": "sylambar — مخزن البيانات المحلي", "subheading": "Zlib · JSON · CRUD", "intro": "مخزن بيانات محلي خفيف يستخدم JSON مضغوط بـ Zlib. العرض التوضيحي يعمل في المتصفح.", "badge": "Python · MIT · Offline", "tab_demo": "Live Demo", "tab_about": "About", "tab_ref": "Reference", "installTitle": "Install App", "installDesc": "Add to home screen.", "installBtn": "Add to Home Screen", "installDismiss": "Not now", "demo_title": "Live CRUD Demo", "demo_desc": "Browser-based CRUD demo using localStorage.", "collection_label": "Collection:", "collection_placeholder": "e.g. users", "key_label": "Key:", "key_placeholder": "e.g. user:1", "value_label": "Value (JSON):", "value_placeholder": "{\"name\":\"Mustafa\"}", "btn_set": "Set", "btn_get": "Get", "btn_update": "Update", "btn_delete": "Delete", "btn_list_all": "List All", "btn_clear_all": "Clear All", "btn_clear": "Clear", "output_label": "Output:", "status_label": "Status:", "compression_title": "Compression Simulator", "compression_desc": "Paste JSON to estimate compression ratio.", "compression_input_label": "Paste JSON:", "compression_btn": "Analyze", "compression_original": "Original:", "compression_estimated": "Estimated:", "compression_ratio": "Ratio:", "compression_savings": "Saved:", "about_title": "About sylambar", "about_body": "Lightweight offline-first datastore. Zlib JSON. Full CRUD. Thread-safe. MIT.", "api_title": "Quick API", "storage_title": "Storage", "storage_body": "One .sylambar file per collection = zlib-compressed JSON.", "tech_title": "Reference", "author": "Developed by", "privacyNote": "No ads · No tracking · MIT.", "offlineNote": "Works offline. Demo in localStorage.", "live": "Live site", "star": "Star on GitHub", "suggest": "Suggest improvement"}, "es": {"lang": "es", "dir": "ltr", "brand": "sylambar", "language": "Language", "heading": "sylambar — Almacén de Datos Local", "subheading": "Zlib · JSON · CRUD", "intro": "Almacén de datos local con JSON comprimido Zlib. Demo en el navegador.", "badge": "Python · MIT · Offline", "tab_demo": "Live Demo", "tab_about": "About", "tab_ref": "Reference", "installTitle": "Install App", "installDesc": "Add to home screen.", "installBtn": "Add to Home Screen", "installDismiss": "Not now", "demo_title": "Live CRUD Demo", "demo_desc": "Browser-based CRUD demo using localStorage.", "collection_label": "Collection:", "collection_placeholder": "e.g. users", "key_label": "Key:", "key_placeholder": "e.g. user:1", "value_label": "Value (JSON):", "value_placeholder": "{\"name\":\"Mustafa\"}", "btn_set": "Set", "btn_get": "Get", "btn_update": "Update", "btn_delete": "Delete", "btn_list_all": "List All", "btn_clear_all": "Clear All", "btn_clear": "Clear", "output_label": "Output:", "status_label": "Status:", "compression_title": "Compression Simulator", "compression_desc": "Paste JSON to estimate compression ratio.", "compression_input_label": "Paste JSON:", "compression_btn": "Analyze", "compression_original": "Original:", "compression_estimated": "Estimated:", "compression_ratio": "Ratio:", "compression_savings": "Saved:", "about_title": "About sylambar", "about_body": "Lightweight offline-first datastore. Zlib JSON. Full CRUD. Thread-safe. MIT.", "api_title": "Quick API", "storage_title": "Storage", "storage_body": "One .sylambar file per collection = zlib-compressed JSON.", "tech_title": "Reference", "author": "Developed by", "privacyNote": "No ads · No tracking · MIT.", "offlineNote": "Works offline. Demo in localStorage.", "live": "Live site", "star": "Star on GitHub", "suggest": "Suggest improvement"}, "pt": {"lang": "pt", "dir": "ltr", "brand": "sylambar", "language": "Language", "heading": "sylambar — Armazenamento de Dados Local", "subheading": "Zlib · JSON · CRUD", "intro": "Armazenamento de dados local com JSON comprimido Zlib. Demo no navegador.", "badge": "Python · MIT · Offline", "tab_demo": "Live Demo", "tab_about": "About", "tab_ref": "Reference", "installTitle": "Install App", "installDesc": "Add to home screen.", "installBtn": "Add to Home Screen", "installDismiss": "Not now", "demo_title": "Live CRUD Demo", "demo_desc": "Browser-based CRUD demo using localStorage.", "collection_label": "Collection:", "collection_placeholder": "e.g. users", "key_label": "Key:", "key_placeholder": "e.g. user:1", "value_label": "Value (JSON):", "value_placeholder": "{\"name\":\"Mustafa\"}", "btn_set": "Set", "btn_get": "Get", "btn_update": "Update", "btn_delete": "Delete", "btn_list_all": "List All", "btn_clear_all": "Clear All", "btn_clear": "Clear", "output_label": "Output:", "status_label": "Status:", "compression_title": "Compression Simulator", "compression_desc": "Paste JSON to estimate compression ratio.", "compression_input_label": "Paste JSON:", "compression_btn": "Analyze", "compression_original": "Original:", "compression_estimated": "Estimated:", "compression_ratio": "Ratio:", "compression_savings": "Saved:", "about_title": "About sylambar", "about_body": "Lightweight offline-first datastore. Zlib JSON. Full CRUD. Thread-safe. MIT.", "api_title": "Quick API", "storage_title": "Storage", "storage_body": "One .sylambar file per collection = zlib-compressed JSON.", "tech_title": "Reference", "author": "Developed by", "privacyNote": "No ads · No tracking · MIT.", "offlineNote": "Works offline. Demo in localStorage.", "live": "Live site", "star": "Star on GitHub", "suggest": "Suggest improvement"}, "ru": {"lang": "ru", "dir": "ltr", "brand": "sylambar", "language": "Language", "heading": "sylambar — Локальное Хранилище", "subheading": "Zlib · JSON · CRUD", "intro": "Локальное хранилище данных с Zlib-сжатым JSON. Демо работает в браузере.", "badge": "Python · MIT · Offline", "tab_demo": "Live Demo", "tab_about": "About", "tab_ref": "Reference", "installTitle": "Install App", "installDesc": "Add to home screen.", "installBtn": "Add to Home Screen", "installDismiss": "Not now", "demo_title": "Live CRUD Demo", "demo_desc": "Browser-based CRUD demo using localStorage.", "collection_label": "Collection:", "collection_placeholder": "e.g. users", "key_label": "Key:", "key_placeholder": "e.g. user:1", "value_label": "Value (JSON):", "value_placeholder": "{\"name\":\"Mustafa\"}", "btn_set": "Set", "btn_get": "Get", "btn_update": "Update", "btn_delete": "Delete", "btn_list_all": "List All", "btn_clear_all": "Clear All", "btn_clear": "Clear", "output_label": "Output:", "status_label": "Status:", "compression_title": "Compression Simulator", "compression_desc": "Paste JSON to estimate compression ratio.", "compression_input_label": "Paste JSON:", "compression_btn": "Analyze", "compression_original": "Original:", "compression_estimated": "Estimated:", "compression_ratio": "Ratio:", "compression_savings": "Saved:", "about_title": "About sylambar", "about_body": "Lightweight offline-first datastore. Zlib JSON. Full CRUD. Thread-safe. MIT.", "api_title": "Quick API", "storage_title": "Storage", "storage_body": "One .sylambar file per collection = zlib-compressed JSON.", "tech_title": "Reference", "author": "Developed by", "privacyNote": "No ads · No tracking · MIT.", "offlineNote": "Works offline. Demo in localStorage.", "live": "Live site", "star": "Star on GitHub", "suggest": "Suggest improvement"}, "zh": {"lang": "zh", "dir": "ltr", "brand": "sylambar", "language": "Language", "heading": "sylambar — 本地数据存储", "subheading": "Zlib · JSON · CRUD", "intro": "使用Zlib压缩JSON的轻量级本地数据存储。演示在浏览器中运行。", "badge": "Python · MIT · Offline", "tab_demo": "Live Demo", "tab_about": "About", "tab_ref": "Reference", "installTitle": "Install App", "installDesc": "Add to home screen.", "installBtn": "Add to Home Screen", "installDismiss": "Not now", "demo_title": "Live CRUD Demo", "demo_desc": "Browser-based CRUD demo using localStorage.", "collection_label": "Collection:", "collection_placeholder": "e.g. users", "key_label": "Key:", "key_placeholder": "e.g. user:1", "value_label": "Value (JSON):", "value_placeholder": "{\"name\":\"Mustafa\"}", "btn_set": "Set", "btn_get": "Get", "btn_update": "Update", "btn_delete": "Delete", "btn_list_all": "List All", "btn_clear_all": "Clear All", "btn_clear": "Clear", "output_label": "Output:", "status_label": "Status:", "compression_title": "Compression Simulator", "compression_desc": "Paste JSON to estimate compression ratio.", "compression_input_label": "Paste JSON:", "compression_btn": "Analyze", "compression_original": "Original:", "compression_estimated": "Estimated:", "compression_ratio": "Ratio:", "compression_savings": "Saved:", "about_title": "About sylambar", "about_body": "Lightweight offline-first datastore. Zlib JSON. Full CRUD. Thread-safe. MIT.", "api_title": "Quick API", "storage_title": "Storage", "storage_body": "One .sylambar file per collection = zlib-compressed JSON.", "tech_title": "Reference", "author": "Developed by", "privacyNote": "No ads · No tracking · MIT.", "offlineNote": "Works offline. Demo in localStorage.", "live": "Live site", "star": "Star on GitHub", "suggest": "Suggest improvement"}, "de": {"lang": "de", "dir": "ltr", "brand": "sylambar", "language": "Language", "heading": "sylambar — Lokaler Datenspeicher", "subheading": "Zlib · JSON · CRUD", "intro": "Lokaler Datenspeicher mit Zlib-komprimiertem JSON. Demo läuft im Browser.", "badge": "Python · MIT · Offline", "tab_demo": "Live Demo", "tab_about": "About", "tab_ref": "Reference", "installTitle": "Install App", "installDesc": "Add to home screen.", "installBtn": "Add to Home Screen", "installDismiss": "Not now", "demo_title": "Live CRUD Demo", "demo_desc": "Browser-based CRUD demo using localStorage.", "collection_label": "Collection:", "collection_placeholder": "e.g. users", "key_label": "Key:", "key_placeholder": "e.g. user:1", "value_label": "Value (JSON):", "value_placeholder": "{\"name\":\"Mustafa\"}", "btn_set": "Set", "btn_get": "Get", "btn_update": "Update", "btn_delete": "Delete", "btn_list_all": "List All", "btn_clear_all": "Clear All", "btn_clear": "Clear", "output_label": "Output:", "status_label": "Status:", "compression_title": "Compression Simulator", "compression_desc": "Paste JSON to estimate compression ratio.", "compression_input_label": "Paste JSON:", "compression_btn": "Analyze", "compression_original": "Original:", "compression_estimated": "Estimated:", "compression_ratio": "Ratio:", "compression_savings": "Saved:", "about_title": "About sylambar", "about_body": "Lightweight offline-first datastore. Zlib JSON. Full CRUD. Thread-safe. MIT.", "api_title": "Quick API", "storage_title": "Storage", "storage_body": "One .sylambar file per collection = zlib-compressed JSON.", "tech_title": "Reference", "author": "Developed by", "privacyNote": "No ads · No tracking · MIT.", "offlineNote": "Works offline. Demo in localStorage.", "live": "Live site", "star": "Star on GitHub", "suggest": "Suggest improvement"}, "fr": {"lang": "fr", "dir": "ltr", "brand": "sylambar", "language": "Language", "heading": "sylambar — Stockage de Données Local", "subheading": "Zlib · JSON · CRUD", "intro": "Stockage de données local avec JSON compressé Zlib. Démo dans le navigateur.", "badge": "Python · MIT · Offline", "tab_demo": "Live Demo", "tab_about": "About", "tab_ref": "Reference", "installTitle": "Install App", "installDesc": "Add to home screen.", "installBtn": "Add to Home Screen", "installDismiss": "Not now", "demo_title": "Live CRUD Demo", "demo_desc": "Browser-based CRUD demo using localStorage.", "collection_label": "Collection:", "collection_placeholder": "e.g. users", "key_label": "Key:", "key_placeholder": "e.g. user:1", "value_label": "Value (JSON):", "value_placeholder": "{\"name\":\"Mustafa\"}", "btn_set": "Set", "btn_get": "Get", "btn_update": "Update", "btn_delete": "Delete", "btn_list_all": "List All", "btn_clear_all": "Clear All", "btn_clear": "Clear", "output_label": "Output:", "status_label": "Status:", "compression_title": "Compression Simulator", "compression_desc": "Paste JSON to estimate compression ratio.", "compression_input_label": "Paste JSON:", "compression_btn": "Analyze", "compression_original": "Original:", "compression_estimated": "Estimated:", "compression_ratio": "Ratio:", "compression_savings": "Saved:", "about_title": "About sylambar", "about_body": "Lightweight offline-first datastore. Zlib JSON. Full CRUD. Thread-safe. MIT.", "api_title": "Quick API", "storage_title": "Storage", "storage_body": "One .sylambar file per collection = zlib-compressed JSON.", "tech_title": "Reference", "author": "Developed by", "privacyNote": "No ads · No tracking · MIT.", "offlineNote": "Works offline. Demo in localStorage.", "live": "Live site", "star": "Star on GitHub", "suggest": "Suggest improvement"}, "ja": {"lang": "ja", "dir": "ltr", "brand": "sylambar", "language": "Language", "heading": "sylambar — ローカルデータストア", "subheading": "Zlib · JSON · CRUD", "intro": "Zlib圧縮JSONを使用した軽量ローカルデータストア。デモはブラウザで動作。", "badge": "Python · MIT · Offline", "tab_demo": "Live Demo", "tab_about": "About", "tab_ref": "Reference", "installTitle": "Install App", "installDesc": "Add to home screen.", "installBtn": "Add to Home Screen", "installDismiss": "Not now", "demo_title": "Live CRUD Demo", "demo_desc": "Browser-based CRUD demo using localStorage.", "collection_label": "Collection:", "collection_placeholder": "e.g. users", "key_label": "Key:", "key_placeholder": "e.g. user:1", "value_label": "Value (JSON):", "value_placeholder": "{\"name\":\"Mustafa\"}", "btn_set": "Set", "btn_get": "Get", "btn_update": "Update", "btn_delete": "Delete", "btn_list_all": "List All", "btn_clear_all": "Clear All", "btn_clear": "Clear", "output_label": "Output:", "status_label": "Status:", "compression_title": "Compression Simulator", "compression_desc": "Paste JSON to estimate compression ratio.", "compression_input_label": "Paste JSON:", "compression_btn": "Analyze", "compression_original": "Original:", "compression_estimated": "Estimated:", "compression_ratio": "Ratio:", "compression_savings": "Saved:", "about_title": "About sylambar", "about_body": "Lightweight offline-first datastore. Zlib JSON. Full CRUD. Thread-safe. MIT.", "api_title": "Quick API", "storage_title": "Storage", "storage_body": "One .sylambar file per collection = zlib-compressed JSON.", "tech_title": "Reference", "author": "Developed by", "privacyNote": "No ads · No tracking · MIT.", "offlineNote": "Works offline. Demo in localStorage.", "live": "Live site", "star": "Star on GitHub", "suggest": "Suggest improvement"}};
+const RICH={en:{"about_items": [["Zlib Compression", "Data stored as zlib-compressed JSON — 60–80% smaller than raw JSON for typical data."], ["Full CRUD", "Create, Read, Update, Delete operations on any record. Schema-free — store any JSON-serializable Python object."], ["Atomic Writes", "Write to temp file first, then rename — prevents partial writes on crash or power loss."], ["Thread-Safe", "threading.RLock + file-level locking prevents data corruption under concurrent access."], ["Zero Dependencies", "json, zlib, threading, pathlib, tempfile — Python standard library only."]], "tech_rows": [["Language", "Python 3.10+"], ["Storage", "zlib-compressed JSON (.sylambar files)"], ["CRUD", "set · get · update · delete · all · find · page"], ["Concurrency", "threading.RLock + OS file lock"], ["Write safety", "Atomic temp-file + rename"], ["License", "MIT"], ["Repository", "github.com/mustafa-soylu-full-stack-developer/sylambar"]]},tr:{"about_items": [["Zlib Sıkıştırma", "Veri zlib sıkıştırmalı JSON olarak depolanır — tipik veriler için ham JSON'dan %60-80 daha küçük."], ["Tam CRUD", "Herhangi bir kayıt üzerinde Oluştur, Oku, Güncelle, Sil. Şemasız — herhangi bir JSON nesnesi saklanabilir."], ["Atomik Yazma", "Önce geçici dosyaya yaz, sonra yeniden adlandır — çökmede kısmi yazma olmaz."], ["Thread Güvenli", "threading.RLock + dosya kilitleme, eşzamanlı erişimde veri bozulmasını önler."], ["Sıfır Bağımlılık", "json, zlib, threading, pathlib, tempfile — yalnızca Python standart kütüphanesi."]], "tech_rows": [["Dil", "Python 3.10+"], ["Depolama", "zlib sıkıştırmalı JSON (.sylambar dosyaları)"], ["CRUD", "set · get · update · delete · all · find · page"], ["Eşzamanlılık", "threading.RLock + OS dosya kilidi"], ["Yazma güvenliği", "Atomik geçici dosya + yeniden adlandır"], ["Lisans", "MIT"], ["Depo", "github.com/mustafa-soylu-full-stack-developer/sylambar"]]}};
+function rich(k){return(RICH[lang]||RICH.en)[k]||RICH.en[k]||[];}
+let lang="en",deferredInstall=null;
+const $=id=>document.getElementById(id);
+function t(k){return(LOCALES[lang]||LOCALES.en)[k]||LOCALES.en[k]||k;}
+
+// PWA
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;const d=(()=>{try{return localStorage.getItem("sa-install-dismissed");}catch(e){return null;}})();if(!d)$("install-banner").classList.add("show");});
+$("install-btn").addEventListener("click",async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$("install-banner").classList.remove("show");});
+$("dismiss-btn").addEventListener("click",()=>{$("install-banner").classList.remove("show");try{localStorage.setItem("sa-install-dismissed","1");}catch(e){}});
+
+// Tabs
+document.querySelectorAll(".tab-btn[data-tab]").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    document.querySelectorAll(".tab-btn[data-tab]").forEach(b=>{b.classList.remove("active");b.setAttribute("aria-selected","false");});
+    document.querySelectorAll(".tab-pane").forEach(p=>p.classList.remove("active"));
+    btn.classList.add("active");btn.setAttribute("aria-selected","true");$("pane-"+btn.dataset.tab).classList.add("active");
+  });
+});
+$("hero-demo-btn").addEventListener("click",()=>{
+  document.querySelectorAll(".tab-btn[data-tab]").forEach(b=>{b.classList.remove("active");b.setAttribute("aria-selected","false");});
+  document.querySelectorAll(".tab-pane").forEach(p=>p.classList.remove("active"));
+  $("tab-demo").classList.add("active");$("tab-demo").setAttribute("aria-selected","true");$("pane-demo").classList.add("active");
+});
+
+// ── sylambar CRUD via localStorage ──────────────────────────────────────
+function getStore(col){
+  try{return JSON.parse(localStorage.getItem("sylambar:"+col)||"{}")}catch(e){return{};}
+}
+function saveStore(col,data){
+  try{localStorage.setItem("sylambar:"+col,JSON.stringify(data));}catch(e){status2("Storage error: "+e.message);}
+}
+function status2(msg){$("demo-status").textContent=msg;}
+function output(data){$("demo-output").value=typeof data==="string"?data:JSON.stringify(data,null,2);}
+
+$("btn-set").addEventListener("click",()=>{
+  const col=$("demo-col").value.trim(),key=$("demo-key").value.trim(),val=$("demo-val").value.trim();
+  if(!col||!key||!val){status2("Collection, key, and value required.");return;}
+  let parsed;try{parsed=JSON.parse(val);}catch(e){status2("Invalid JSON value.");return;}
+  const store=getStore(col);store[key]=parsed;saveStore(col,store);
+  status2("set("+JSON.stringify(key)+") → OK");output(parsed);
+});
+$("btn-get").addEventListener("click",()=>{
+  const col=$("demo-col").value.trim(),key=$("demo-key").value.trim();
+  if(!col||!key){status2("Collection and key required.");return;}
+  const store=getStore(col);
+  if(key in store){status2("get("+JSON.stringify(key)+") → found");output(store[key]);}
+  else{status2("get("+JSON.stringify(key)+") → null (not found)");output("null");}
+});
+$("btn-upd").addEventListener("click",()=>{
+  const col=$("demo-col").value.trim(),key=$("demo-key").value.trim(),val=$("demo-val").value.trim();
+  if(!col||!key||!val){status2("Collection, key, and value required.");return;}
+  let patch;try{patch=JSON.parse(val);}catch(e){status2("Invalid JSON.");return;}
+  const store=getStore(col);
+  if(!(key in store)){status2("update() → key not found.");return;}
+  store[key]=Object.assign({},store[key],patch);saveStore(col,store);
+  status2("update("+JSON.stringify(key)+") → OK");output(store[key]);
+});
+$("btn-del").addEventListener("click",()=>{
+  const col=$("demo-col").value.trim(),key=$("demo-key").value.trim();
+  if(!col||!key){status2("Collection and key required.");return;}
+  const store=getStore(col);
+  if(key in store){delete store[key];saveStore(col,store);status2("delete("+JSON.stringify(key)+") → OK");output("deleted");}
+  else{status2("delete() → key not found.");output("null");}
+});
+$("btn-all").addEventListener("click",()=>{
+  const col=$("demo-col").value.trim();if(!col){status2("Collection required.");return;}
+  const store=getStore(col);const count=Object.keys(store).length;
+  status2("all() → "+count+" record(s)");output(store);
+});
+$("btn-clearall").addEventListener("click",()=>{
+  const col=$("demo-col").value.trim();if(!col){status2("Collection required.");return;}
+  saveStore(col,{});status2("clear() → all records deleted from '"+col+"'");output({});
+});
+$("btn-clr").addEventListener("click",()=>{$("demo-output").value="";$("demo-status").textContent="";$("demo-val").value='{"name": "Mustafa", "role": "developer", "active": true}';});
+
+// ── Compression Simulator ─────────────────────────────────────────────────
+$("comp-btn").addEventListener("click",()=>{
+  const text=$("comp-input").value.trim();if(!text)return;
+  const original=new TextEncoder().encode(text).length;
+  // Simple estimate: zlib typically achieves 60-80% for JSON
+  // We estimate based on unique byte ratio
+  const bytes=new TextEncoder().encode(text);
+  const unique=new Set(bytes).size;
+  const ratio=Math.max(0.2,Math.min(0.9,unique/256*0.8+0.15));
+  const estimated=Math.round(original*ratio);
+  const saved=original-estimated;
+  const comp_ratio=(original/estimated).toFixed(2)+"x";
+  const pct=Math.round((saved/original)*100)+"%";
+  const res=$("comp-results");res.innerHTML="";
+  [[t("compression_original"),original+" bytes"],[t("compression_estimated"),estimated+" bytes"],[t("compression_ratio"),comp_ratio],[t("compression_savings"),pct+" ("+saved+" bytes)"]].forEach(([label,val])=>{
+    const div=document.createElement("div");div.className="comp-stat";
+    div.innerHTML=`<div class="comp-label">${label}</div><div class="comp-value">${val}</div>`;res.appendChild(div);
+  });
+});
+
+// ── Language ──────────────────────────────────────────────────────────────
+function applyLang(code){
+  const loc=LOCALES[code]||LOCALES.en;lang=code;
+  document.documentElement.lang=code;document.documentElement.dir=loc.dir||"ltr";
+  document.title="sylambar — Local Datastore";
+  $("skip-link").textContent=loc.skip||"Skip to content";
+  $("brand-text").textContent="sylambar";$("lang-label").textContent=loc.language;
+  $("hero-badge").textContent=loc.badge;$("heading-text").textContent=loc.heading;
+  $("sub-text").textContent=loc.subheading;$("intro-text").textContent=loc.intro;
+  $("install-title").textContent=loc.installTitle;$("install-desc").textContent=loc.installDesc;
+  $("install-btn").textContent=loc.installBtn;$("dismiss-btn").textContent=loc.installDismiss;
+  $("tab-demo").textContent=loc.tab_demo;$("tab-about").textContent=loc.tab_about;$("tab-ref").textContent=loc.tab_ref;
+  $("demo-title").textContent=loc.demo_title;$("demo-desc").textContent=loc.demo_desc;
+  $("col-label").textContent=loc.collection_label;$("demo-col").placeholder=loc.collection_placeholder;
+  $("key-label").textContent=loc.key_label;$("demo-key").placeholder=loc.key_placeholder;
+  $("val-label").textContent=loc.value_label;$("demo-val").placeholder=loc.value_placeholder;
+  $("btn-set").textContent=loc.btn_set;$("btn-get").textContent=loc.btn_get;$("btn-upd").textContent=loc.btn_update;
+  $("btn-del").textContent=loc.btn_delete;$("btn-all").textContent=loc.btn_list_all;$("btn-clearall").textContent=loc.btn_clear_all;$("btn-clr").textContent=loc.btn_clear;
+  $("out-label").textContent=loc.output_label;
+  $("comp-title").textContent=loc.compression_title;$("comp-desc").textContent=loc.compression_desc;
+  $("comp-input-label").textContent=loc.compression_input_label;$("comp-btn").textContent=loc.compression_btn;
+  $("about-title").textContent=loc.about_title;$("about-body").textContent=loc.about_body;
+  const items=rich("about_items");const ai=$("about-items");ai.innerHTML="";
+  items.forEach(([term,def])=>{const r=document.createElement("div");r.className="ab-row";r.innerHTML=`<div class="ab-term">${term}</div><div class="ab-def">${def}</div>`;ai.appendChild(r);});
+  $("api-title").textContent=loc.api_title;$("storage-title").textContent=loc.storage_title;$("storage-body").textContent=loc.storage_body;
+  $("tech-title").textContent=loc.tech_title;
+  const techRows=rich("tech_rows");const tb=$("tech-rows");tb.innerHTML="";
+  techRows.forEach(([k,v])=>{const tr=document.createElement("tr");tr.innerHTML=`<td class="rk">${k}</td><td class="rv">${v}</td>`;tb.appendChild(tr);});
+  $("footer-dev").innerHTML=loc.author+': <strong>Mustafa SOYLU</strong> &nbsp;&middot;&nbsp;<a href="https://github.com/mustafa-soylu-full-stack-developer" target="_blank" rel="noopener">GitHub</a> &nbsp;&middot;&nbsp;<a href="https://www.linkedin.com/in/mustafa-soylu-full-stack-developer/" target="_blank" rel="noopener">LinkedIn</a> &nbsp;&middot;&nbsp;<a href="https://x.com/mustafasoylu" target="_blank" rel="noopener">X</a>';
+  $("star-text").textContent=loc.star;$("suggest-text").textContent=loc.suggest;
+  $("privacy-note").textContent=loc.privacyNote;$("offline-note").textContent=loc.offlineNote;$("live-link").textContent=loc.live;
+  try{localStorage.setItem("sa-lang",code);}catch(e){}
+}
+$("lang-select").addEventListener("change",e=>applyLang(e.target.value));
+const sv=(()=>{try{return localStorage.getItem("sa-lang");}catch(e){return null;}})();
+const br=(navigator.language||"en").split("-")[0];
+const supported=Object.keys(LOCALES);
+const init=supported.includes(sv)?sv:(supported.includes(br)?br:"en");
+$("lang-select").value=init;applyLang(init);
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+})();
+</script>
 </body></html>
