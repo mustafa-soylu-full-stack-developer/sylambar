@@ -2,23 +2,22 @@
 
 > Zlib-compressed JSON · CRUD · Thread-safe · Atomic Writes · Python · MIT
 
+Lightweight offline-first local datastore.
+
 ## Live Site
 
 **[mustafa-soylu-full-stack-developer.github.io/sylambar](https://mustafa-soylu-full-stack-developer.github.io/sylambar/)**
 
 ## Features
 
-- 60-80% size reduction vs raw JSON (zlib compression)
-- Full CRUD: Create, Read, Update, Delete
-- Thread-safe with threading.RLock + file-level locking
-- Atomic writes — no data corruption on crash or power loss
-- Secondary indexing and pagination support
-- Zero external dependencies — Python stdlib only
-- MIT License
-
-## Languages
-
-English · Turkce · Arabic · Espanol · Portugues · Russian · Chinese · Deutsch · Francais · Japanese
+| Feature | Description |
+|---------|-------------|
+| Live CRUD Demo | localStorage-based demo — set, get, update, delete, list |
+| Compression Simulator | Paste JSON to estimate zlib compression ratio |
+| 60-80% smaller | Compared to raw JSON for typical data |
+| Thread-safe | threading.RLock + file-level locking |
+| Atomic writes | Temp file + rename = no data corruption on crash |
+| Zero dependencies | Python stdlib only |
 
 ## Developer
 
