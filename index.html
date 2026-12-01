@@ -1,15 +1,20 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#1a1000">
-<meta name="description" content="sylambar — lightweight offline-first local datastore. Zlib-compressed JSON. CRUD. Thread-safe. Atomic writes. Python. MIT.">
-<meta name="keywords" content="sylambar,datastore,json,zlib,compression,CRUD,thread-safe,python,offline,embedded database">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="description" content="sylambar — zlib-compressed JSON local datastore. CRUD. Thread-safe. Atomic writes. Python. Zero dependencies. MIT.">
+<meta name="keywords" content="sylambar,datastore,json,zlib,compression,CRUD,thread-safe,atomic writes,python,offline,embedded database,open source">
 <meta name="author" content="Mustafa SOYLU">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="sylambar">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="sylambar — Local Datastore">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%231a1000'/%3E%3Ccircle cx='256' cy='200' rx='140' ry='50' fill='none' stroke='%23fbbf24' stroke-width='20'/%3E%3Crect x='116' y='200' width='280' height='120' fill='none' stroke='%23fbbf24' stroke-width='20'/%3E%3Ccircle cx='256' cy='320' rx='140' ry='50' fill='none' stroke='%23fbbf24' stroke-width='20'/%3E%3C/svg%3E">
-<meta property="og:url" content="https://mustafa-soylu-full-stack-developer.github.io/sylambar/"><meta property="og:title" content="sylambar — Local Datastore">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mustafa-soylu-full-stack-developer.github.io/sylambar/">
+<meta property="og:title" content="sylambar — Local Datastore">
+<meta property="og:description" content="sylambar — zlib-compressed JSON local datastore. CRUD. Thread-safe. Atomic writes. Python. Zero dependencies. MIT.">
 <link rel="canonical" href="https://mustafa-soylu-full-stack-developer.github.io/sylambar/">
   <link rel="alternate" hreflang="en" href="https://mustafa-soylu-full-stack-developer.github.io/sylambar/">
   <link rel="alternate" hreflang="tr" href="https://mustafa-soylu-full-stack-developer.github.io/sylambar/">
@@ -24,368 +29,856 @@
   <link rel="alternate" hreflang="x-default" href="https://mustafa-soylu-full-stack-developer.github.io/sylambar/">
 <link rel="manifest" href="./manifest.json">
 <title>sylambar — Local Datastore</title>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "sylambar", "url": "https://mustafa-soylu-full-stack-developer.github.io/sylambar/", "inLanguage": ["en", "tr", "ar", "es", "pt", "ru", "zh", "de", "fr", "ja"], "author": {"@type": "Person", "name": "Mustafa SOYLU"}, "description": "Lightweight offline-first local datastore. Zlib-compressed JSON. CRUD. Thread-safe. MIT.", "license": "https://opensource.org/licenses/MIT"}</script>
-<style>
-:root{color-scheme:dark;--bg:#1a1000;--panel:#221500;--panel2:#2a1a00;--line:#3d2600;--line2:#523300;--text:#fde68a;--muted:#a07830;--amber:#d97706;--amber2:#fbbf24;--amber3:#fef3c7;--green:#4ade80;--blue:#60a5fa;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-*{box-sizing:border-box}html{background:var(--bg);scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font-size:16px;line-height:1.75}
-button,input,select,textarea{font:inherit}button,a,select{touch-action:manipulation}a{color:var(--amber2)}a:hover{color:var(--amber3)}
-code{font-family:"Fira Code",Consolas,monospace;font-size:.82em;background:#140c00;padding:2px 6px;border-radius:3px;color:#fcd34d}
-button{min-height:42px;padding:.5rem .9rem;border:1px solid var(--amber);border-radius:.5rem;background:var(--panel);color:var(--text);font-weight:600;cursor:pointer;transition:all .15s}
-button:hover{background:var(--panel2);border-color:var(--amber2)}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
-.skip{position:absolute;left:-9999px}.skip:focus{left:1rem;top:1rem;z-index:10;background:var(--bg);padding:1rem;border:2px solid var(--amber2)}
-.top{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem;padding:.65rem max(1rem,env(safe-area-inset-left))}
-.brand{font-family:"Fira Code",Consolas,monospace;font-size:1rem;font-weight:800;color:var(--amber2);letter-spacing:.03em}
-.lang-wrap{display:flex;align-items:center;gap:.5rem;font-size:.85rem;color:var(--muted)}
-.lang-wrap select{min-height:40px;background:var(--panel);color:var(--text);border:1px solid var(--line2);border-radius:.4rem;padding:.3rem .5rem;font-size:.82rem}
-.wrap{width:min(100% - 1.5rem,1020px);margin:auto;padding:0 .75rem}
-.install-banner{display:none;background:var(--panel);border:1px solid var(--amber);border-radius:.7rem;padding:.9rem 1.1rem;margin:1rem 0;align-items:center;gap:.9rem;flex-wrap:wrap}
-.install-banner.show{display:flex}.ib-text{flex:1}.ib-text strong{color:var(--amber2);display:block;margin-bottom:.2rem;font-size:.88rem}.ib-text p{color:var(--muted);font-size:.82rem;margin:0}
-.ib-actions{display:flex;gap:.5rem}.btn-install-ib{background:var(--amber);color:#fff;border-color:var(--amber);font-weight:700}.btn-install-ib:hover{background:#b45309}
-.btn-dismiss-ib{background:transparent;border-color:var(--line);color:var(--muted);min-height:36px;font-size:.8rem}
-.hero{padding:2.25rem 0 1.75rem;text-align:center;border-bottom:1px solid var(--line)}
-.hero-badge{display:inline-block;font-family:"Fira Code",Consolas,monospace;font-size:.75rem;font-weight:700;background:var(--panel2);border:1px solid var(--line2);color:var(--amber2);padding:.3rem 1rem;border-radius:20px;margin-bottom:1.1rem;letter-spacing:.05em}
-.hero h1{font-size:clamp(1.75rem,5vw,3rem);font-weight:800;color:var(--amber3);letter-spacing:-.03em;line-height:1.15;margin-bottom:.45rem}
-.hero .sub{font-size:.88rem;color:var(--muted);letter-spacing:.07em;text-transform:uppercase;margin-bottom:.7rem}
-.hero .intro{font-size:.93rem;color:var(--text);max-width:66ch;margin:0 auto 1.4rem;line-height:1.8}
-.hero-actions{display:flex;gap:.7rem;justify-content:center;flex-wrap:wrap}
-.btn-primary{background:var(--amber);color:#fff;border-color:var(--amber);font-weight:700}.btn-primary:hover{background:#b45309}
-.btn-secondary{background:transparent;border-color:var(--line2);color:var(--muted)}.btn-secondary:hover{border-color:var(--amber2);color:var(--text)}
-.tab-nav{display:flex;flex-wrap:wrap;gap:.3rem;border-bottom:1px solid var(--line);padding:.7rem 0 0}
-.tab-btn{min-height:34px;padding:.28rem .85rem;font-size:.82rem;font-weight:600;border:1px solid transparent;border-radius:.4rem .4rem 0 0;background:transparent;color:var(--muted);border-bottom:none;cursor:pointer;white-space:nowrap;transition:all .15s}
-.tab-btn:hover{color:var(--text);background:var(--panel)}.tab-btn.active{color:var(--amber2);background:var(--panel);border-color:var(--line);border-bottom:1px solid var(--panel)}
-.tab-pane{display:none;padding:1.75rem 0}.tab-pane.active{display:block}
-.section-title{font-size:1.3rem;font-weight:800;margin:0 0 .75rem;letter-spacing:-.02em;color:var(--amber3)}
-.body-text{font-size:.9rem;color:var(--muted);line-height:1.8;margin-bottom:1rem}
-/* Demo Panel */
-.demo-top-row{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:.75rem}
-.field-label{display:block;font-size:.75rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:.4rem}
-.field-input{width:100%;min-height:44px;background:var(--panel);color:var(--text);border:1px solid var(--line2);border-radius:.5rem;padding:.5rem .9rem;font-size:.9rem}
-.field-input:focus{outline:none;border-color:var(--amber2)}
-textarea.field-input{min-height:80px;resize:vertical;font-family:"Fira Code",Consolas,monospace;font-size:.82rem}
-.demo-actions{display:flex;gap:.4rem;flex-wrap:wrap;margin:.75rem 0}
-.demo-actions button{min-height:38px;padding:.35rem .7rem;font-size:.82rem}
-.btn-set{background:var(--amber);color:#fff;border-color:var(--amber);font-weight:700}.btn-set:hover{background:#b45309}
-.btn-get,.btn-upd,.btn-del,.btn-all,.btn-clearall,.btn-clr{background:transparent;border-color:var(--line2);color:var(--muted)}.btn-get:hover,.btn-upd:hover,.btn-del:hover,.btn-all:hover,.btn-clearall:hover,.btn-clr:hover{border-color:var(--amber2);color:var(--text)}
-.btn-del:hover{border-color:#f87171;color:#f87171}
-.demo-status{min-height:1.4em;font-size:.82rem;color:var(--amber2);padding:.2rem 0;font-weight:600}
-.demo-output{width:100%;background:#0e0800;color:var(--amber2);border:1px solid var(--line2);border-radius:.5rem;padding:.7rem;font-family:"Fira Code",Consolas,monospace;font-size:.78rem;min-height:120px;resize:vertical}
-/* Compression */
-.comp-wrap{background:var(--panel);border:1px solid var(--line2);border-radius:.6rem;padding:1.1rem;margin-top:1rem}
-.comp-textarea{width:100%;min-height:100px;background:#0e0800;color:var(--amber2);border:1px solid var(--line2);border-radius:.4rem;padding:.6rem;font-family:"Fira Code",Consolas,monospace;font-size:.78rem;resize:vertical}
-.comp-results{display:grid;grid-template-columns:repeat(2,1fr);gap:.5rem;margin-top:.75rem}
-.comp-stat{background:var(--panel2);border:1px solid var(--line);border-radius:.4rem;padding:.6rem .8rem}
-.comp-label{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:.2rem}
-.comp-value{font-size:.95rem;font-weight:700;color:var(--amber2)}
-/* About */
-.about-items{display:flex;flex-direction:column;gap:0;border:1px solid var(--line);border-radius:.7rem;overflow:hidden}
-.ab-row{display:grid;grid-template-columns:150px 1fr;border-bottom:1px solid var(--line)}
-.ab-row:last-child{border-bottom:none}
-.ab-term{padding:.9rem 1rem;font-size:.82rem;font-weight:700;color:var(--amber2);border-right:1px solid var(--line);display:flex;align-items:center;background:var(--panel)}
-.ab-def{padding:.9rem 1rem;font-size:.85rem;color:var(--muted);line-height:1.65;background:var(--bg)}
-/* Code blocks */
-.code-wrap{background:#0e0800;border:1px solid var(--line2);border-radius:.5rem;overflow:hidden;margin:1rem 0}
-.code-head{background:var(--panel2);border-bottom:1px solid var(--line);padding:.45rem .9rem;font-size:.72rem;font-weight:700;color:var(--amber2);letter-spacing:.06em;text-transform:uppercase;font-family:"Fira Code",Consolas,monospace}
-.code-body{padding:.85rem;overflow-x:auto}
-.code-body code{font-family:"Fira Code",Consolas,monospace;font-size:.78rem;line-height:1.75;color:#fcd34d;background:transparent;padding:0;white-space:pre}
-/* Ref table */
-.ref-table{width:100%;border-collapse:collapse;border:1px solid var(--line);border-radius:.6rem;overflow:hidden;margin-top:1rem}
-.ref-table tr{border-bottom:1px solid var(--line)}.ref-table tr:last-child{border-bottom:none}
-.rk{font-size:.82rem;font-weight:700;color:var(--amber2);padding:.8rem 1rem;width:35%;border-right:1px solid var(--line);background:var(--panel)}
-.rv{font-size:.85rem;color:var(--muted);padding:.8rem 1rem;background:var(--bg)}
-/* Footer */
-.site-footer{border-top:1px solid var(--line);margin-top:2.5rem;padding:1.5rem 0 2.5rem;color:var(--muted)}
-.footer-inner{display:flex;flex-direction:column;gap:.5rem}
-.footer-dev{font-size:.85rem}.footer-dev strong{color:var(--text)}.footer-dev a{color:var(--muted)}
-.footer-actions{display:flex;flex-wrap:wrap;gap:.5rem}
-.footer-btn{display:inline-flex;align-items:center;gap:.35rem;font-size:.8rem;font-weight:600;padding:.35rem .75rem;border-radius:999px;border:1px solid;text-decoration:none;transition:all .15s;min-height:auto;background:transparent}
-.footer-star{border-color:#f0b429;color:#f0b429}.footer-star:hover{background:#f0b42920}
-.footer-suggest{border-color:var(--blue);color:var(--blue)}.footer-suggest:hover{background:#60a5fa20}
-.footer-note{font-size:.78rem;max-width:72ch;line-height:1.6}
-@media(max-width:640px){.demo-top-row,.comp-results{grid-template-columns:1fr}.ab-row{grid-template-columns:1fr}.ab-term{border-right:none;border-bottom:1px solid var(--line)}}
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "sylambar — Local Datastore", "url": "https://mustafa-soylu-full-stack-developer.github.io/sylambar/", "inLanguage": ["en", "tr", "ar", "es", "pt", "ru", "zh", "de", "fr", "ja"], "author": {"@type": "Person", "name": "Mustafa SOYLU", "url": "https://github.com/mustafa-soylu-full-stack-developer"}, "description": "sylambar — zlib-compressed JSON local datastore. CRUD. Thread-safe. Atomic writes. Python. Zero dependencies. MIT.", "license": "https://opensource.org/licenses/MIT"}</script>
+<style>:root{--acc:#fbbf24}
+:root{
+  --bg:#000;--sur:#0d0d0d;--sur2:#111;
+  --brd:#1a1a1a;--brd2:#252525;
+  --txt:#e8e8e8;--mut:#777;--mut2:#444;
+  --radius:10px;--max:880px;
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg);scroll-behavior:smooth}
+body{background:var(--bg);color:var(--txt);font-size:16px;line-height:1.75;min-height:100vh}
+a{color:var(--acc,#ffd400);text-decoration:none}
+a:hover{text-decoration:underline}
+button{font:inherit}
+:focus-visible{outline:3px solid var(--acc,#ffd400);outline-offset:3px}
+
+/* NAV */
+.nav{position:sticky;top:0;z-index:100;background:rgba(0,0,0,.93);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--brd);padding:.7rem max(1rem,env(safe-area-inset-left));display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.nav-brand{font-size:.95rem;font-weight:800;color:var(--acc,#ffd400)}
+.nav-pill{font-size:.7rem;font-weight:700;border:1px solid var(--acc,#ffd400);color:var(--acc,#ffd400);padding:3px 10px;border-radius:20px}
+
+/* LANG BAR */
+.lbar{background:var(--sur);border-bottom:1px solid var(--brd);padding:.55rem max(1rem,env(safe-area-inset-left));overflow-x:auto;scrollbar-width:none}
+.lbar::-webkit-scrollbar{display:none}
+.lbar-inner{display:flex;gap:.35rem;min-width:max-content}
+.lb{display:inline-flex;align-items:center;gap:.3rem;background:transparent;border:1px solid var(--brd2);color:var(--mut);padding:.3rem .7rem;border-radius:20px;cursor:pointer;font-size:.77rem;font-weight:500;white-space:nowrap;transition:all .15s}
+.lb:hover{border-color:var(--acc,#ffd400);color:var(--txt)}
+.lb.on{background:var(--acc,#ffd400);border-color:var(--acc,#ffd400);color:#000;font-weight:700}
+
+/* LANG SECTIONS */
+.ls{display:none}
+.ls.show{display:block}
+
+/* WRAP */
+.wrap{max-width:var(--max);margin:0 auto;padding:0 1rem 5rem}
+
+/* HERO */
+.hero{padding:2.5rem 0 2rem;border-bottom:1px solid var(--brd);margin-bottom:2rem}
+.hero-title{font-size:clamp(1.8rem,5vw,2.8rem);font-weight:800;line-height:1.15;color:var(--acc,#ffd400);margin-bottom:.5rem;letter-spacing:-.02em}
+.hero-sub{font-size:1rem;font-weight:600;color:var(--txt);margin-bottom:.85rem}
+.badges{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.85rem}
+.badge{font-size:.75rem;font-weight:600;background:var(--sur2);border:1px solid var(--brd2);padding:.28rem .7rem;border-radius:20px;color:var(--mut)}
+.hero-about{font-size:.92rem;color:var(--mut);max-width:62ch;line-height:1.8}
+
+/* SECTIONS */
+.sec-title{font-size:1.15rem;font-weight:800;color:var(--txt);margin:2rem 0 .75rem}
+
+/* ACCORDION CARDS */
+.cards{display:flex;flex-direction:column;gap:.5rem;margin-bottom:2rem}
+details.card{background:var(--sur);border:1px solid var(--brd);border-radius:var(--radius);overflow:hidden}
+details.card summary{display:flex;align-items:center;justify-content:space-between;padding:.85rem 1.1rem;cursor:pointer;font-size:.93rem;font-weight:700;color:var(--txt);list-style:none;gap:.5rem;transition:background .15s;user-select:none}
+details.card summary::-webkit-details-marker{display:none}
+details.card summary::marker{display:none}
+details.card summary:hover{background:var(--sur2)}
+details.card summary .arrow{color:var(--mut);font-size:.8rem;transition:transform .2s;flex-shrink:0}
+details.card[open] summary .arrow{transform:rotate(180deg)}
+details.card[open] summary{background:var(--sur2)}
+.card-body{padding:.75rem 1.1rem 1rem;font-size:.88rem;color:var(--mut);line-height:1.75;border-top:1px solid var(--brd)}
+.card-body strong{color:var(--txt)}
+.card-body br{display:block;margin:.3rem 0}
+
+/* INSTALL BLOCK */
+.install-block{background:var(--sur);border:1px solid var(--brd);border-radius:var(--radius);padding:1.5rem;margin-bottom:2rem}
+.install-h{font-size:1.1rem;font-weight:800;color:var(--txt);margin-bottom:.4rem}
+.install-note{font-size:.85rem;font-weight:600;color:#22c55e;margin-bottom:1.25rem}
+.install-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1rem}
+.install-card{background:var(--sur2);border:1px solid var(--brd2);border-radius:var(--radius);padding:1rem}
+.picon{margin-bottom:.6rem}
+.install-card strong{display:block;font-size:.9rem;color:var(--txt);margin-bottom:.5rem}
+.install-card ol{padding-left:1.15rem;display:flex;flex-direction:column;gap:.3rem}
+.install-card li{font-size:.8rem;color:var(--mut);line-height:1.6}
+
+/* DISCLAIMER */
+.disclaimer{font-size:.82rem;color:var(--mut);border-left:3px solid #ef4444;padding:.7rem 1rem;background:var(--sur);border-radius:0 var(--radius) var(--radius) 0;line-height:1.65;margin-bottom:1.5rem}
+
+/* FOOTER */
+.foot{border-top:1px solid var(--brd);margin-top:1rem}
+.foot-wrap{max-width:var(--max);margin:0 auto;padding:1.5rem 1rem 2rem}
+.foot-dev{font-size:.82rem;margin-bottom:.4rem}.foot-dev strong{color:var(--txt)}
+.foot-links{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.5rem}
+.fl{display:inline-flex;align-items:center;gap:.3rem;padding:.28rem .65rem;border-radius:999px;border:1px solid;font-size:.73rem;font-weight:600;text-decoration:none;transition:all .15s}
+.fl-gh{border-color:var(--brd2);color:var(--mut)}.fl-gh:hover{border-color:#aaa;color:var(--txt);text-decoration:none}
+.fl-li{border-color:#0077B5;color:#0077B5}.fl-li:hover{background:#0077B510;text-decoration:none}
+.fl-x{border-color:var(--brd2);color:var(--mut)}.fl-x:hover{border-color:#aaa;color:var(--txt);text-decoration:none}
+.fl-star{border-color:#f0b429;color:#f0b429}.fl-star:hover{background:#f0b42910;text-decoration:none}
+.fl-sug{border-color:#3b82f6;color:#3b82f6}.fl-sug:hover{background:#3b82f610;text-decoration:none}
+.foot-note{margin-top:.6rem;font-size:.73rem;color:var(--mut2)}
+.foot-note a{color:var(--mut)}
+
+@media(min-width:580px){.cards{display:grid;grid-template-columns:repeat(2,1fr)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-<a class="skip" id="skip-link" href="#main">Skip to content</a>
-<header class="top">
-  <div class="brand" id="brand-text">sylambar</div>
-  <div class="lang-wrap"><label for="lang-select" id="lang-label">Language</label>
-    <select id="lang-select" aria-label="Language">        <option value="en">sylambar — Language</option>
-        <option value="tr">sylambar — Dil</option>
-        <option value="ar">sylambar — Language</option>
-        <option value="es">sylambar — Language</option>
-        <option value="pt">sylambar — Language</option>
-        <option value="ru">sylambar — Language</option>
-        <option value="zh">sylambar — Language</option>
-        <option value="de">sylambar — Language</option>
-        <option value="fr">sylambar — Language</option>
-        <option value="ja">sylambar — Language</option></select></div>
-</header>
-<main id="main" class="wrap">
-  <div id="install-banner" class="install-banner">
-    <div class="ib-text"><strong id="install-title">Install App</strong><p id="install-desc">Add to home screen.</p></div>
-    <div class="ib-actions"><button class="btn-install-ib" id="install-btn" type="button">Add</button><button class="btn-dismiss-ib" id="dismiss-btn" type="button">Not now</button></div>
+<nav class="nav">
+  <span class="nav-brand" id="nav-t">sylambar — Local Datastore</span>
+  <span class="nav-pill">✓ Offline · Free · No Ads</span>
+</nav>
+<div class="lbar"><div class="lbar-inner"><button class="lb" data-lang="en" type="button"><span>🇬🇧</span> English</button><button class="lb" data-lang="tr" type="button"><span>🇹🇷</span> Türkçe</button><button class="lb" data-lang="ar" type="button"><span>🇸🇦</span> العربية</button><button class="lb" data-lang="es" type="button"><span>🇪🇸</span> Español</button><button class="lb" data-lang="pt" type="button"><span>🇧🇷</span> Português</button><button class="lb" data-lang="ru" type="button"><span>🇷🇺</span> Русский</button><button class="lb" data-lang="zh" type="button"><span>🇨🇳</span> 中文</button><button class="lb" data-lang="de" type="button"><span>🇩🇪</span> Deutsch</button><button class="lb" data-lang="fr" type="button"><span>🇫🇷</span> Français</button><button class="lb" data-lang="ja" type="button"><span>🇯🇵</span> 日本語</button></div></div>
+<div class="wrap">
+<div class="ls" id="l-en" data-dir="ltr" data-title="sylambar — Local Datastore">
+  <div class="hero">
+    <h1 class="hero-title">sylambar — Local Datastore</h1>
+    <p class="hero-sub">Zlib-compressed JSON · CRUD · Thread-safe · Atomic Writes</p>
+    <div class="badges"><span class="badge">Open Source</span><span class="badge">MIT</span><span class="badge">Python</span><span class="badge">Offline</span></div>
+    <p class="hero-about">Lightweight offline-first local datastore using zlib-compressed JSON files. Provides full CRUD operations, thread-safe concurrent access, and atomic writes — using only Python's standard library. 60-80% smaller than raw JSON.</p>
   </div>
-  <section class="hero">
-    <div class="hero-badge" id="hero-badge">Python · MIT · Offline</div>
-    <h1 id="heading-text">sylambar — Local Datastore</h1>
-    <p class="sub" id="sub-text">Zlib · JSON · CRUD · Thread-safe</p>
-    <p class="intro" id="intro-text"></p>
-    <div class="hero-actions">
-      <a class="btn-primary" href="https://github.com/mustafa-soylu-full-stack-developer/sylambar" target="_blank" rel="noopener">View on GitHub</a>
-      <button class="btn-secondary" id="hero-demo-btn" type="button">Try Live Demo</button>
+  <p class="sec-title">Features</p>
+  <div class="cards"><details class="card">
+  <summary>Zlib Compression<span class="arrow">▾</span></summary>
+  <div class="card-body">Data is stored as zlib-compressed JSON — 60-80% smaller than raw JSON for typical data.<br><br>Compression is transparent: automatically applied on write, automatically reversed on read. The compression ratio depends on data entropy — text-heavy JSON achieves 3-5x compression.</div>
+</details>
+<details class="card">
+  <summary>Full CRUD API<span class="arrow">▾</span></summary>
+  <div class="card-body"><strong>store = Store('collection_name')</strong><br><br><strong>store.set(key, value)</strong> — create or replace<br><strong>store.get(key)</strong> → value or None<br><strong>store.update(key, patch)</strong> — merge patch into existing record<br><strong>store.delete(key)</strong> → True/False<br><strong>store.all()</strong> → list of all records<br><strong>store.find(filter_dict)</strong> → list of matching records<br><strong>store.page(limit, skip)</strong> → paginated results<br><br>Schema-free: store any JSON-serializable Python object.</div>
+</details>
+<details class="card">
+  <summary>Atomic Writes — Zero Data Loss<span class="arrow">▾</span></summary>
+  <div class="card-body">Write to temporary file first, then atomically rename to final path. This guarantees that a crash, power loss, or OS error during write cannot produce a partially-written or corrupted file.<br><br>The final file is either fully updated or entirely unchanged. No intermediate state is ever visible.</div>
+</details>
+<details class="card">
+  <summary>Thread-Safe Concurrent Access<span class="arrow">▾</span></summary>
+  <div class="card-body">Uses two layers of protection:<br>1. <strong>threading.RLock</strong> — in-process mutual exclusion<br>2. <strong>OS-level file lock</strong> — prevents corruption from multiple processes<br><br>Safe for multi-thread, single-process use. For multi-process use, the OS file lock provides protection.</div>
+</details>
+<details class="card">
+  <summary>Zero External Dependencies<span class="arrow">▾</span></summary>
+  <div class="card-body">json · zlib · threading · pathlib · tempfile — Python standard library only. No pip install required. No network calls. Works fully offline.</div>
+</details>
+<details class="card">
+  <summary>Storage Format<span class="arrow">▾</span></summary>
+  <div class="card-body">Each collection is a single <code>.sylambar</code> file containing zlib-compressed JSON:<br><br><code>{</code><br><code>  'meta': {'version': 1, 'created': timestamp, 'count': N},</code><br><code>  'records': {'key1': {...}, 'key2': {...}},</code><br><code>  'indexes': {'field': {'value': ['key1', ...]}}</code><br><code>}</code></div>
+</details>
+</div>
+  <div class="install-block">
+  <h2 class="install-h">Install on Your Device</h2>
+  <p class="install-note">✓ Once installed, opens instantly — works without internet.</p>
+  <div class="install-grid">
+    <div class="install-card">
+      <div class="picon"><svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+  <rect width="40" height="40" rx="10" fill="#3DDC84"/>
+  <circle cx="13" cy="27" r="2.5" fill="white"/>
+  <circle cx="27" cy="27" r="2.5" fill="white"/>
+  <path d="M9 23h22M12 14l3.5 6h9L28 14" stroke="white" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="14" cy="12" r="1.5" fill="white"/>
+  <circle cx="26" cy="12" r="1.5" fill="white"/>
+</svg></div>
+      <strong>Android</strong>
+      <ol><li>Open in Chrome</li><li>Tap ⋮ menu → Add to Home Screen</li><li>Tap Add</li></ol>
     </div>
-  </section>
-  <nav class="tab-nav" role="tablist">
-    <button class="tab-btn active" data-tab="demo"  id="tab-demo"  role="tab" aria-selected="true">Live Demo</button>
-    <button class="tab-btn"        data-tab="about" id="tab-about" role="tab" aria-selected="false">About</button>
-    <button class="tab-btn"        data-tab="ref"   id="tab-ref"   role="tab" aria-selected="false">Reference</button>
-  </nav>
-  <!-- DEMO -->
-  <div class="tab-pane active" id="pane-demo" role="tabpanel">
-    <h2 class="section-title" id="demo-title">Live CRUD Demo</h2>
-    <p class="body-text" id="demo-desc"></p>
-    <div class="demo-top-row">
-      <div>
-        <label class="field-label" id="col-label" for="demo-col">Collection:</label>
-        <input class="field-input" id="demo-col" type="text" value="users" placeholder="e.g. users" aria-label="Collection name">
-      </div>
-      <div>
-        <label class="field-label" id="key-label" for="demo-key">Key:</label>
-        <input class="field-input" id="demo-key" type="text" value="user:1" placeholder="e.g. user:1" aria-label="Record key">
-      </div>
+    <div class="install-card">
+      <div class="picon"><svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+  <rect width="40" height="40" rx="10" fill="#000"/>
+  <circle cx="20" cy="15" r="5" fill="white"/>
+  <path d="M8 32c0-5.52 5.37-10 12-10s12 4.48 12 10" stroke="white" stroke-width="2" stroke-linecap="round"/>
+</svg></div>
+      <strong>iPhone / iPad</strong>
+      <ol><li>Open in Safari</li><li>Tap Share button ↑</li><li>Tap Add to Home Screen</li></ol>
     </div>
-    <label class="field-label" id="val-label" for="demo-val">Value (JSON):</label>
-    <textarea class="field-input" id="demo-val" rows="3" placeholder='{"name": "Mustafa", "role": "developer"}' aria-label="Record value">{"name": "Mustafa", "role": "developer", "active": true}</textarea>
-    <div class="demo-actions">
-      <button class="btn-set" id="btn-set" type="button">Set</button>
-      <button class="btn-get" id="btn-get" type="button">Get</button>
-      <button class="btn-upd" id="btn-upd" type="button">Update</button>
-      <button class="btn-del" id="btn-del" type="button">Delete</button>
-      <button class="btn-all" id="btn-all" type="button">List All</button>
-      <button class="btn-clearall" id="btn-clearall" type="button">Clear All</button>
-      <button class="btn-clr" id="btn-clr" type="button">Clear</button>
-    </div>
-    <div class="demo-status" id="demo-status" aria-live="polite"></div>
-    <label class="field-label" id="out-label" for="demo-output">Output:</label>
-    <textarea class="demo-output" id="demo-output" readonly aria-label="Output"></textarea>
-    <!-- Compression Simulator -->
-    <div class="comp-wrap" style="margin-top:1.5rem">
-      <h3 style="font-size:.95rem;font-weight:700;color:var(--amber2);margin:0 0 .4rem" id="comp-title">Compression Simulator</h3>
-      <p class="body-text" id="comp-desc" style="margin-bottom:.6rem"></p>
-      <label class="field-label" id="comp-input-label" for="comp-input">Paste JSON:</label>
-      <textarea class="comp-textarea" id="comp-input" rows="5" placeholder='{"key": "value"}' aria-label="JSON to analyze"></textarea>
-      <div style="margin-top:.5rem"><button id="comp-btn" type="button" style="min-height:38px;padding:.35rem .9rem;font-size:.82rem">Analyze</button></div>
-      <div class="comp-results" id="comp-results"></div>
-    </div>
-  </div>
-  <!-- ABOUT -->
-  <div class="tab-pane" id="pane-about" role="tabpanel">
-    <h2 class="section-title" id="about-title">About sylambar</h2>
-    <p class="body-text" id="about-body"></p>
-    <div class="about-items" id="about-items"></div>
-    <h3 style="font-size:.95rem;font-weight:700;color:var(--amber2);margin:1.5rem 0 .5rem" id="api-title">Quick API</h3>
-    <div class="code-wrap">
-      <div class="code-head">Python API</div>
-      <div class="code-body"><pre><code>store = Store("users")
-
-# Create
-store.set("user:1", {"name": "Mustafa", "role": "developer"})
-
-# Read
-record = store.get("user:1")
-# → {"name": "Mustafa", "role": "developer"}
-
-# Update (partial patch)
-store.update("user:1", {"role": "architect"})
-# → {"name": "Mustafa", "role": "architect"}
-
-# Delete
-store.delete("user:1")
-
-# Query
-results = store.find({"role": "architect"})
-page    = store.page(limit=20, skip=0)</code></pre></div>
-    </div>
-    <h3 style="font-size:.95rem;font-weight:700;color:var(--amber2);margin:1.5rem 0 .5rem" id="storage-title">Storage Format</h3>
-    <p class="body-text" id="storage-body"></p>
-    <div class="code-wrap">
-      <div class="code-head">Decompressed .sylambar structure</div>
-      <div class="code-body"><pre><code>{
-  "meta": {"version": 1, "created": 1700000000, "count": 42},
-  "records": {
-    "user:1": {"name": "Mustafa", "role": "developer"},
-    "user:2": {"name": "...", "role": "..."}
-  },
-  "indexes": {
-    "role": {"developer": ["user:1"], "architect": ["user:2"]}
-  }
-}</code></pre></div>
+    <div class="install-card">
+      <div class="picon"><svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+  <rect width="40" height="40" rx="10" fill="#0078D4"/>
+  <rect x="8" y="10" width="24" height="16" rx="2" stroke="white" stroke-width="2"/>
+  <path d="M14 30h12M20 26v4" stroke="white" stroke-width="2" stroke-linecap="round"/>
+</svg></div>
+      <strong>Windows / Mac</strong>
+      <ol><li>Open in Chrome or Edge</li><li>Click install icon ⊕ in address bar</li><li>Click Install</li></ol>
     </div>
   </div>
-  <!-- REF -->
-  <div class="tab-pane" id="pane-ref" role="tabpanel">
-    <h2 class="section-title" id="tech-title">Technical Reference</h2>
-    <table class="ref-table"><tbody id="tech-rows"></tbody></table>
+</div>
+  
+</div>
+<div class="ls" id="l-tr" data-dir="ltr" data-title="sylambar — Yerel Veri Deposu">
+  <div class="hero">
+    <h1 class="hero-title">sylambar — Yerel Veri Deposu</h1>
+    <p class="hero-sub">Zlib Sıkıştırmalı JSON · CRUD · Thread Güvenli · Atomik Yazma</p>
+    <div class="badges"><span class="badge">Açık Kaynak</span><span class="badge">MIT</span><span class="badge">Python</span><span class="badge">Çevrimdışı</span></div>
+    <p class="hero-about">Zlib sıkıştırmalı JSON dosyaları kullanan hafif yerel veri deposu. Tam CRUD, thread güvenli eşzamanlı erişim ve atomik yazma — yalnızca Python stdlib.</p>
   </div>
-  <footer class="site-footer">
-    <div class="footer-inner">
-      <p class="footer-dev" id="footer-dev"></p>
-      <p class="footer-actions">
-        <a class="footer-btn footer-star" href="https://github.com/mustafa-soylu-full-stack-developer/sylambar" target="_blank" rel="noopener">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg>
-          <span id="star-text">Star on GitHub</span></a>
-        <a class="footer-btn footer-suggest" href="https://github.com/mustafa-soylu-full-stack-developer/sylambar/issues/new?labels=suggestion&title=%5BSUGGESTION%5D+&assignees=mustafa-soylu-full-stack-developer" target="_blank" rel="noopener">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-          <span id="suggest-text">Suggest an improvement</span></a>
-      </p>
-      <p class="footer-note" id="privacy-note"></p>
-      <p class="footer-note" id="offline-note"></p>
-      <p class="footer-note">MIT License &middot; <a href="https://mustafa-soylu-full-stack-developer.github.io/sylambar/" id="live-link">Live site</a></p>
+  <p class="sec-title">Özellikler</p>
+  <div class="cards"><details class="card">
+  <summary>Zlib Sıkıştırma<span class="arrow">▾</span></summary>
+  <div class="card-body">Veri zlib sıkıştırmalı JSON olarak saklanır — %60-80 daha küçük. Şeffaf: yazışta otomatik sıkıştır, okumada otomatik aç.</div>
+</details>
+<details class="card">
+  <summary>Tam CRUD API<span class="arrow">▾</span></summary>
+  <div class="card-body">store.set(key, value) · store.get(key) · store.update(key, patch) · store.delete(key) · store.all() · store.find(filter) · store.page(limit, skip)</div>
+</details>
+<details class="card">
+  <summary>Atomik Yazma<span class="arrow">▾</span></summary>
+  <div class="card-body">Önce geçici dosyaya yaz, sonra atomik olarak yeniden adlandır. Çökmede asla kısmi yazma olmaz.</div>
+</details>
+<details class="card">
+  <summary>Thread Güvenli<span class="arrow">▾</span></summary>
+  <div class="card-body">threading.RLock + OS dosya kilidi. Çok iş parçacıklı güvenli erişim.</div>
+</details>
+<details class="card">
+  <summary>Sıfır Bağımlılık<span class="arrow">▾</span></summary>
+  <div class="card-body">json · zlib · threading · pathlib · tempfile — yalnızca stdlib.</div>
+</details>
+<details class="card">
+  <summary>Depolama Formatı<span class="arrow">▾</span></summary>
+  <div class="card-body">Koleksiyon başına tek .sylambar dosyası: {meta, records, indexes}</div>
+</details>
+</div>
+  <div class="install-block">
+  <h2 class="install-h">Cihazınıza Kurun</h2>
+  <p class="install-note">✓ Kurulduktan sonra internetsiz açılır.</p>
+  <div class="install-grid">
+    <div class="install-card">
+      <div class="picon"><svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+  <rect width="40" height="40" rx="10" fill="#3DDC84"/>
+  <circle cx="13" cy="27" r="2.5" fill="white"/>
+  <circle cx="27" cy="27" r="2.5" fill="white"/>
+  <path d="M9 23h22M12 14l3.5 6h9L28 14" stroke="white" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="14" cy="12" r="1.5" fill="white"/>
+  <circle cx="26" cy="12" r="1.5" fill="white"/>
+</svg></div>
+      <strong>Android</strong>
+      <ol><li>Chrome'da açın</li><li>⋮ menüsü → Ana Ekrana Ekle</li><li>Ekle'ye dokunun</li></ol>
     </div>
-  </footer>
-</main>
+    <div class="install-card">
+      <div class="picon"><svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+  <rect width="40" height="40" rx="10" fill="#000"/>
+  <circle cx="20" cy="15" r="5" fill="white"/>
+  <path d="M8 32c0-5.52 5.37-10 12-10s12 4.48 12 10" stroke="white" stroke-width="2" stroke-linecap="round"/>
+</svg></div>
+      <strong>iPhone / iPad</strong>
+      <ol><li>Safari'de açın</li><li>Paylaş düğmesine ↑ dokunun</li><li>Ana Ekrana Ekle'ye dokunun</li></ol>
+    </div>
+    <div class="install-card">
+      <div class="picon"><svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+  <rect width="40" height="40" rx="10" fill="#0078D4"/>
+  <rect x="8" y="10" width="24" height="16" rx="2" stroke="white" stroke-width="2"/>
+  <path d="M14 30h12M20 26v4" stroke="white" stroke-width="2" stroke-linecap="round"/>
+</svg></div>
+      <strong>Windows / Mac</strong>
+      <ol><li>Chrome veya Edge'de açın</li><li>Adres çubuğundaki ⊕ ikonuna tıklayın</li><li>Yükle'ye tıklayın</li></ol>
+    </div>
+  </div>
+</div>
+  
+</div>
+<div class="ls" id="l-ar" data-dir="rtl" data-title="sylambar — مخزن البيانات المحلي">
+  <div class="hero">
+    <h1 class="hero-title">sylambar — مخزن البيانات المحلي</h1>
+    <p class="hero-sub">Zlib-compressed JSON · CRUD · Thread-safe · Atomic Writes</p>
+    <div class="badges"><span class="badge">Open Source</span><span class="badge">MIT</span><span class="badge">Python</span><span class="badge">Offline</span></div>
+    <p class="hero-about">مخزن بيانات محلي خفيف بـ JSON مضغوط Zlib. CRUD الكامل. بدون تبعيات.</p>
+  </div>
+  <p class="sec-title">Features</p>
+  <div class="cards"><details class="card">
+  <summary>Zlib Compression<span class="arrow">▾</span></summary>
+  <div class="card-body">60-80% smaller than raw JSON. Transparent compress/decompress.</div>
+</details>
+<details class="card">
+  <summary>Full CRUD<span class="arrow">▾</span></summary>
+  <div class="card-body">set · get · update · delete · all · find · page</div>
+</details>
+<details class="card">
+  <summary>Atomic Writes<span class="arrow">▾</span></summary>
+  <div class="card-body">Temp file + rename = no partial writes on crash.</div>
+</details>
+<details class="card">
+  <summary>Thread-Safe<span class="arrow">▾</span></summary>
+  <div class="card-body">threading.RLock + OS file lock.</div>
+</details>
+<details class="card">
+  <summary>Zero Dependencies<span class="arrow">▾</span></summary>
+  <div class="card-body">Python stdlib only.</div>
+</details>
+<details class="card">
+  <summary>Storage<span class="arrow">▾</span></summary>
+  <div class="card-body">One .sylambar file per collection = {meta, records, indexes}</div>
+</details>
+</div>
+  <div class="install-block">
+  <h2 class="install-h">ثبّت على جهازك</h2>
+  <p class="install-note">✓ يفتح فوراً بدون إنترنت بعد التثبيت.</p>
+  <div class="install-grid">
+    <div class="install-card">
+      <div class="picon"><svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+  <rect width="40" height="40" rx="10" fill="#3DDC84"/>
+  <circle cx="13" cy="27" r="2.5" fill="white"/>
+  <circle cx="27" cy="27" r="2.5" fill="white"/>
+  <path d="M9 23h22M12 14l3.5 6h9L28 14" stroke="white" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="14" cy="12" r="1.5" fill="white"/>
+  <circle cx="26" cy="12" r="1.5" fill="white"/>
+</svg></div>
+      <strong>Android</strong>
+      <ol><li>افتح في Chrome</li><li>القائمة ⋮ → إضافة إلى الشاشة الرئيسية</li><li>أضف</li></ol>
+    </div>
+    <div class="install-card">
+      <div class="picon"><svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+  <rect width="40" height="40" rx="10" fill="#000"/>
+  <circle cx="20" cy="15" r="5" fill="white"/>
+  <path d="M8 32c0-5.52 5.37-10 12-10s12 4.48 12 10" stroke="white" stroke-width="2" stroke-linecap="round"/>
+</svg></div>
+      <strong>iPhone / iPad</strong>
+      <ol><li>افتح في Safari</li><li>زر المشاركة ↑</li><li>إضافة إلى الشاشة الرئيسية</li></ol>
+    </div>
+    <div class="install-card">
+      <div class="picon"><svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+  <rect width="40" height="40" rx="10" fill="#0078D4"/>
+  <rect x="8" y="10" width="24" height="16" rx="2" stroke="white" stroke-width="2"/>
+  <path d="M14 30h12M20 26v4" stroke="white" stroke-width="2" stroke-linecap="round"/>
+</svg></div>
+      <strong>Windows / Mac</strong>
+      <ol><li>افتح في Chrome أو Edge</li><li>أيقونة ⊕ في شريط العنوان</li><li>ثبّت</li></ol>
+    </div>
+  </div>
+</div>
+  
+</div>
+<div class="ls" id="l-es" data-dir="ltr" data-title="sylambar — Almacén Local">
+  <div class="hero">
+    <h1 class="hero-title">sylambar — Almacén Local</h1>
+    <p class="hero-sub">Zlib-compressed JSON · CRUD · Thread-safe · Atomic Writes</p>
+    <div class="badges"><span class="badge">Open Source</span><span class="badge">MIT</span><span class="badge">Python</span><span class="badge">Offline</span></div>
+    <p class="hero-about">Almacén de datos local ligero con JSON Zlib. CRUD completo. Sin dependencias.</p>
+  </div>
+  <p class="sec-title">Features</p>
+  <div class="cards"><details class="card">
+  <summary>Zlib Compression<span class="arrow">▾</span></summary>
+  <div class="card-body">60-80% smaller than raw JSON. Transparent compress/decompress.</div>
+</details>
+<details class="card">
+  <summary>Full CRUD<span class="arrow">▾</span></summary>
+  <div class="card-body">set · get · update · delete · all · find · page</div>
+</details>
+<details class="card">
+  <summary>Atomic Writes<span class="arrow">▾</span></summary>
+  <div class="card-body">Temp file + rename = no partial writes on crash.</div>
+</details>
+<details class="card">
+  <summary>Thread-Safe<span class="arrow">▾</span></summary>
+  <div class="card-body">threading.RLock + OS file lock.</div>
+</details>
+<details class="card">
+  <summary>Zero Dependencies<span class="arrow">▾</span></summary>
+  <div class="card-body">Python stdlib only.</div>
+</details>
+<details class="card">
+  <summary>Storage<span class="arrow">▾</span></summary>
+  <div class="card-body">One .sylambar file per collection = {meta, records, indexes}</div>
+</details>
+</div>
+  <div class="install-block">
+  <h2 class="install-h">Instala en tu Dispositivo</h2>
+  <p class="install-note">✓ Una vez instalada, se abre sin internet.</p>
+  <div class="install-grid">
+    <div class="install-card">
+      <div class="picon"><svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+  <rect width="40" height="40" rx="10" fill="#3DDC84"/>
+  <circle cx="13" cy="27" r="2.5" fill="white"/>
+  <circle cx="27" cy="27" r="2.5" fill="white"/>
+  <path d="M9 23h22M12 14l3.5 6h9L28 14" stroke="white" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="14" cy="12" r="1.5" fill="white"/>
+  <circle cx="26" cy="12" r="1.5" fill="white"/>
+</svg></div>
+      <strong>Android</strong>
+      <ol><li>Abre en Chrome</li><li>Menú ⋮ → Añadir a pantalla de inicio</li><li>Añadir</li></ol>
+    </div>
+    <div class="install-card">
+      <div class="picon"><svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+  <rect width="40" height="40" rx="10" fill="#000"/>
+  <circle cx="20" cy="15" r="5" fill="white"/>
+  <path d="M8 32c0-5.52 5.37-10 12-10s12 4.48 12 10" stroke="white" stroke-width="2" stroke-linecap="round"/>
+</svg></div>
+      <strong>iPhone / iPad</strong>
+      <ol><li>Abre en Safari</li><li>Botón Compartir ↑</li><li>Añadir a pantalla de inicio</li></ol>
+    </div>
+    <div class="install-card">
+      <div class="picon"><svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+  <rect width="40" height="40" rx="10" fill="#0078D4"/>
+  <rect x="8" y="10" width="24" height="16" rx="2" stroke="white" stroke-width="2"/>
+  <path d="M14 30h12M20 26v4" stroke="white" stroke-width="2" stroke-linecap="round"/>
+</svg></div>
+      <strong>Windows / Mac</strong>
+      <ol><li>Abre en Chrome o Edge</li><li>Icono ⊕ en la barra</li><li>Instalar</li></ol>
+    </div>
+  </div>
+</div>
+  
+</div>
+<div class="ls" id="l-pt" data-dir="ltr" data-title="sylambar — Armazenamento Local">
+  <div class="hero">
+    <h1 class="hero-title">sylambar — Armazenamento Local</h1>
+    <p class="hero-sub">Zlib-compressed JSON · CRUD · Thread-safe · Atomic Writes</p>
+    <div class="badges"><span class="badge">Open Source</span><span class="badge">MIT</span><span class="badge">Python</span><span class="badge">Offline</span></div>
+    <p class="hero-about">Armazenamento local leve com JSON Zlib. CRUD completo. Sem dependências.</p>
+  </div>
+  <p class="sec-title">Features</p>
+  <div class="cards"><details class="card">
+  <summary>Zlib Compression<span class="arrow">▾</span></summary>
+  <div class="card-body">60-80% smaller than raw JSON. Transparent compress/decompress.</div>
+</details>
+<details class="card">
+  <summary>Full CRUD<span class="arrow">▾</span></summary>
+  <div class="card-body">set · get · update · delete · all · find · page</div>
+</details>
+<details class="card">
+  <summary>Atomic Writes<span class="arrow">▾</span></summary>
+  <div class="card-body">Temp file + rename = no partial writes on crash.</div>
+</details>
+<details class="card">
+  <summary>Thread-Safe<span class="arrow">▾</span></summary>
+  <div class="card-body">threading.RLock + OS file lock.</div>
+</details>
+<details class="card">
+  <summary>Zero Dependencies<span class="arrow">▾</span></summary>
+  <div class="card-body">Python stdlib only.</div>
+</details>
+<details class="card">
+  <summary>Storage<span class="arrow">▾</span></summary>
+  <div class="card-body">One .sylambar file per collection = {meta, records, indexes}</div>
+</details>
+</div>
+  <div class="install-block">
+  <h2 class="install-h">Instale no Seu Dispositivo</h2>
+  <p class="install-note">✓ Após instalar, abre sem internet.</p>
+  <div class="install-grid">
+    <div class="install-card">
+      <div class="picon"><svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+  <rect width="40" height="40" rx="10" fill="#3DDC84"/>
+  <circle cx="13" cy="27" r="2.5" fill="white"/>
+  <circle cx="27" cy="27" r="2.5" fill="white"/>
+  <path d="M9 23h22M12 14l3.5 6h9L28 14" stroke="white" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="14" cy="12" r="1.5" fill="white"/>
+  <circle cx="26" cy="12" r="1.5" fill="white"/>
+</svg></div>
+      <strong>Android</strong>
+      <ol><li>Abra no Chrome</li><li>Menu ⋮ → Adicionar à tela inicial</li><li>Adicionar</li></ol>
+    </div>
+    <div class="install-card">
+      <div class="picon"><svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+  <rect width="40" height="40" rx="10" fill="#000"/>
+  <circle cx="20" cy="15" r="5" fill="white"/>
+  <path d="M8 32c0-5.52 5.37-10 12-10s12 4.48 12 10" stroke="white" stroke-width="2" stroke-linecap="round"/>
+</svg></div>
+      <strong>iPhone / iPad</strong>
+      <ol><li>Abra no Safari</li><li>Botão Compartilhar ↑</li><li>Adicionar à tela inicial</li></ol>
+    </div>
+    <div class="install-card">
+      <div class="picon"><svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+  <rect width="40" height="40" rx="10" fill="#0078D4"/>
+  <rect x="8" y="10" width="24" height="16" rx="2" stroke="white" stroke-width="2"/>
+  <path d="M14 30h12M20 26v4" stroke="white" stroke-width="2" stroke-linecap="round"/>
+</svg></div>
+      <strong>Windows / Mac</strong>
+      <ol><li>Abra no Chrome ou Edge</li><li>Ícone ⊕ na barra</li><li>Instalar</li></ol>
+    </div>
+  </div>
+</div>
+  
+</div>
+<div class="ls" id="l-ru" data-dir="ltr" data-title="sylambar — Локальное Хранилище">
+  <div class="hero">
+    <h1 class="hero-title">sylambar — Локальное Хранилище</h1>
+    <p class="hero-sub">Zlib-compressed JSON · CRUD · Thread-safe · Atomic Writes</p>
+    <div class="badges"><span class="badge">Open Source</span><span class="badge">MIT</span><span class="badge">Python</span><span class="badge">Offline</span></div>
+    <p class="hero-about">Лёгкое локальное хранилище данных с JSON Zlib. Полный CRUD.</p>
+  </div>
+  <p class="sec-title">Features</p>
+  <div class="cards"><details class="card">
+  <summary>Zlib Compression<span class="arrow">▾</span></summary>
+  <div class="card-body">60-80% smaller than raw JSON. Transparent compress/decompress.</div>
+</details>
+<details class="card">
+  <summary>Full CRUD<span class="arrow">▾</span></summary>
+  <div class="card-body">set · get · update · delete · all · find · page</div>
+</details>
+<details class="card">
+  <summary>Atomic Writes<span class="arrow">▾</span></summary>
+  <div class="card-body">Temp file + rename = no partial writes on crash.</div>
+</details>
+<details class="card">
+  <summary>Thread-Safe<span class="arrow">▾</span></summary>
+  <div class="card-body">threading.RLock + OS file lock.</div>
+</details>
+<details class="card">
+  <summary>Zero Dependencies<span class="arrow">▾</span></summary>
+  <div class="card-body">Python stdlib only.</div>
+</details>
+<details class="card">
+  <summary>Storage<span class="arrow">▾</span></summary>
+  <div class="card-body">One .sylambar file per collection = {meta, records, indexes}</div>
+</details>
+</div>
+  <div class="install-block">
+  <h2 class="install-h">Установите на устройство</h2>
+  <p class="install-note">✓ После установки открывается без интернета.</p>
+  <div class="install-grid">
+    <div class="install-card">
+      <div class="picon"><svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+  <rect width="40" height="40" rx="10" fill="#3DDC84"/>
+  <circle cx="13" cy="27" r="2.5" fill="white"/>
+  <circle cx="27" cy="27" r="2.5" fill="white"/>
+  <path d="M9 23h22M12 14l3.5 6h9L28 14" stroke="white" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="14" cy="12" r="1.5" fill="white"/>
+  <circle cx="26" cy="12" r="1.5" fill="white"/>
+</svg></div>
+      <strong>Android</strong>
+      <ol><li>Откройте в Chrome</li><li>Меню ⋮ → На главный экран</li><li>Добавить</li></ol>
+    </div>
+    <div class="install-card">
+      <div class="picon"><svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+  <rect width="40" height="40" rx="10" fill="#000"/>
+  <circle cx="20" cy="15" r="5" fill="white"/>
+  <path d="M8 32c0-5.52 5.37-10 12-10s12 4.48 12 10" stroke="white" stroke-width="2" stroke-linecap="round"/>
+</svg></div>
+      <strong>iPhone / iPad</strong>
+      <ol><li>Откройте в Safari</li><li>Кнопка «Поделиться» ↑</li><li>На экран «Домой»</li></ol>
+    </div>
+    <div class="install-card">
+      <div class="picon"><svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+  <rect width="40" height="40" rx="10" fill="#0078D4"/>
+  <rect x="8" y="10" width="24" height="16" rx="2" stroke="white" stroke-width="2"/>
+  <path d="M14 30h12M20 26v4" stroke="white" stroke-width="2" stroke-linecap="round"/>
+</svg></div>
+      <strong>Windows / Mac</strong>
+      <ol><li>Откройте в Chrome или Edge</li><li>Значок ⊕ в адресной строке</li><li>Установить</li></ol>
+    </div>
+  </div>
+</div>
+  
+</div>
+<div class="ls" id="l-zh" data-dir="ltr" data-title="sylambar — 本地数据存储">
+  <div class="hero">
+    <h1 class="hero-title">sylambar — 本地数据存储</h1>
+    <p class="hero-sub">Zlib-compressed JSON · CRUD · Thread-safe · Atomic Writes</p>
+    <div class="badges"><span class="badge">Open Source</span><span class="badge">MIT</span><span class="badge">Python</span><span class="badge">Offline</span></div>
+    <p class="hero-about">使用Zlib压缩JSON的轻量级本地数据存储。完整CRUD。</p>
+  </div>
+  <p class="sec-title">Features</p>
+  <div class="cards"><details class="card">
+  <summary>Zlib Compression<span class="arrow">▾</span></summary>
+  <div class="card-body">60-80% smaller than raw JSON. Transparent compress/decompress.</div>
+</details>
+<details class="card">
+  <summary>Full CRUD<span class="arrow">▾</span></summary>
+  <div class="card-body">set · get · update · delete · all · find · page</div>
+</details>
+<details class="card">
+  <summary>Atomic Writes<span class="arrow">▾</span></summary>
+  <div class="card-body">Temp file + rename = no partial writes on crash.</div>
+</details>
+<details class="card">
+  <summary>Thread-Safe<span class="arrow">▾</span></summary>
+  <div class="card-body">threading.RLock + OS file lock.</div>
+</details>
+<details class="card">
+  <summary>Zero Dependencies<span class="arrow">▾</span></summary>
+  <div class="card-body">Python stdlib only.</div>
+</details>
+<details class="card">
+  <summary>Storage<span class="arrow">▾</span></summary>
+  <div class="card-body">One .sylambar file per collection = {meta, records, indexes}</div>
+</details>
+</div>
+  <div class="install-block">
+  <h2 class="install-h">安装到您的设备</h2>
+  <p class="install-note">✓ 安装后无网络即可打开。</p>
+  <div class="install-grid">
+    <div class="install-card">
+      <div class="picon"><svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+  <rect width="40" height="40" rx="10" fill="#3DDC84"/>
+  <circle cx="13" cy="27" r="2.5" fill="white"/>
+  <circle cx="27" cy="27" r="2.5" fill="white"/>
+  <path d="M9 23h22M12 14l3.5 6h9L28 14" stroke="white" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="14" cy="12" r="1.5" fill="white"/>
+  <circle cx="26" cy="12" r="1.5" fill="white"/>
+</svg></div>
+      <strong>Android</strong>
+      <ol><li>在Chrome中打开</li><li>菜单⋮ → 添加到主屏幕</li><li>添加</li></ol>
+    </div>
+    <div class="install-card">
+      <div class="picon"><svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+  <rect width="40" height="40" rx="10" fill="#000"/>
+  <circle cx="20" cy="15" r="5" fill="white"/>
+  <path d="M8 32c0-5.52 5.37-10 12-10s12 4.48 12 10" stroke="white" stroke-width="2" stroke-linecap="round"/>
+</svg></div>
+      <strong>iPhone / iPad</strong>
+      <ol><li>在Safari中打开</li><li>点击分享按钮↑</li><li>添加到主屏幕</li></ol>
+    </div>
+    <div class="install-card">
+      <div class="picon"><svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+  <rect width="40" height="40" rx="10" fill="#0078D4"/>
+  <rect x="8" y="10" width="24" height="16" rx="2" stroke="white" stroke-width="2"/>
+  <path d="M14 30h12M20 26v4" stroke="white" stroke-width="2" stroke-linecap="round"/>
+</svg></div>
+      <strong>Windows / Mac</strong>
+      <ol><li>在Chrome或Edge中打开</li><li>地址栏中的⊕图标</li><li>安装</li></ol>
+    </div>
+  </div>
+</div>
+  
+</div>
+<div class="ls" id="l-de" data-dir="ltr" data-title="sylambar — Lokaler Datenspeicher">
+  <div class="hero">
+    <h1 class="hero-title">sylambar — Lokaler Datenspeicher</h1>
+    <p class="hero-sub">Zlib-compressed JSON · CRUD · Thread-safe · Atomic Writes</p>
+    <div class="badges"><span class="badge">Open Source</span><span class="badge">MIT</span><span class="badge">Python</span><span class="badge">Offline</span></div>
+    <p class="hero-about">Leichter lokaler Datenspeicher mit Zlib JSON. Vollständiges CRUD.</p>
+  </div>
+  <p class="sec-title">Features</p>
+  <div class="cards"><details class="card">
+  <summary>Zlib Compression<span class="arrow">▾</span></summary>
+  <div class="card-body">60-80% smaller than raw JSON. Transparent compress/decompress.</div>
+</details>
+<details class="card">
+  <summary>Full CRUD<span class="arrow">▾</span></summary>
+  <div class="card-body">set · get · update · delete · all · find · page</div>
+</details>
+<details class="card">
+  <summary>Atomic Writes<span class="arrow">▾</span></summary>
+  <div class="card-body">Temp file + rename = no partial writes on crash.</div>
+</details>
+<details class="card">
+  <summary>Thread-Safe<span class="arrow">▾</span></summary>
+  <div class="card-body">threading.RLock + OS file lock.</div>
+</details>
+<details class="card">
+  <summary>Zero Dependencies<span class="arrow">▾</span></summary>
+  <div class="card-body">Python stdlib only.</div>
+</details>
+<details class="card">
+  <summary>Storage<span class="arrow">▾</span></summary>
+  <div class="card-body">One .sylambar file per collection = {meta, records, indexes}</div>
+</details>
+</div>
+  <div class="install-block">
+  <h2 class="install-h">Auf Gerät installieren</h2>
+  <p class="install-note">✓ Nach der Installation ohne Internet nutzbar.</p>
+  <div class="install-grid">
+    <div class="install-card">
+      <div class="picon"><svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+  <rect width="40" height="40" rx="10" fill="#3DDC84"/>
+  <circle cx="13" cy="27" r="2.5" fill="white"/>
+  <circle cx="27" cy="27" r="2.5" fill="white"/>
+  <path d="M9 23h22M12 14l3.5 6h9L28 14" stroke="white" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="14" cy="12" r="1.5" fill="white"/>
+  <circle cx="26" cy="12" r="1.5" fill="white"/>
+</svg></div>
+      <strong>Android</strong>
+      <ol><li>In Chrome öffnen</li><li>Menü ⋮ → Zum Startbildschirm</li><li>Hinzufügen</li></ol>
+    </div>
+    <div class="install-card">
+      <div class="picon"><svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+  <rect width="40" height="40" rx="10" fill="#000"/>
+  <circle cx="20" cy="15" r="5" fill="white"/>
+  <path d="M8 32c0-5.52 5.37-10 12-10s12 4.48 12 10" stroke="white" stroke-width="2" stroke-linecap="round"/>
+</svg></div>
+      <strong>iPhone / iPad</strong>
+      <ol><li>In Safari öffnen</li><li>Teilen-Schaltfläche ↑</li><li>Zum Startbildschirm</li></ol>
+    </div>
+    <div class="install-card">
+      <div class="picon"><svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+  <rect width="40" height="40" rx="10" fill="#0078D4"/>
+  <rect x="8" y="10" width="24" height="16" rx="2" stroke="white" stroke-width="2"/>
+  <path d="M14 30h12M20 26v4" stroke="white" stroke-width="2" stroke-linecap="round"/>
+</svg></div>
+      <strong>Windows / Mac</strong>
+      <ol><li>In Chrome oder Edge öffnen</li><li>Symbol ⊕ in der Adressleiste</li><li>Installieren</li></ol>
+    </div>
+  </div>
+</div>
+  
+</div>
+<div class="ls" id="l-fr" data-dir="ltr" data-title="sylambar — Stockage Local">
+  <div class="hero">
+    <h1 class="hero-title">sylambar — Stockage Local</h1>
+    <p class="hero-sub">Zlib-compressed JSON · CRUD · Thread-safe · Atomic Writes</p>
+    <div class="badges"><span class="badge">Open Source</span><span class="badge">MIT</span><span class="badge">Python</span><span class="badge">Offline</span></div>
+    <p class="hero-about">Stockage local léger avec JSON Zlib. CRUD complet.</p>
+  </div>
+  <p class="sec-title">Features</p>
+  <div class="cards"><details class="card">
+  <summary>Zlib Compression<span class="arrow">▾</span></summary>
+  <div class="card-body">60-80% smaller than raw JSON. Transparent compress/decompress.</div>
+</details>
+<details class="card">
+  <summary>Full CRUD<span class="arrow">▾</span></summary>
+  <div class="card-body">set · get · update · delete · all · find · page</div>
+</details>
+<details class="card">
+  <summary>Atomic Writes<span class="arrow">▾</span></summary>
+  <div class="card-body">Temp file + rename = no partial writes on crash.</div>
+</details>
+<details class="card">
+  <summary>Thread-Safe<span class="arrow">▾</span></summary>
+  <div class="card-body">threading.RLock + OS file lock.</div>
+</details>
+<details class="card">
+  <summary>Zero Dependencies<span class="arrow">▾</span></summary>
+  <div class="card-body">Python stdlib only.</div>
+</details>
+<details class="card">
+  <summary>Storage<span class="arrow">▾</span></summary>
+  <div class="card-body">One .sylambar file per collection = {meta, records, indexes}</div>
+</details>
+</div>
+  <div class="install-block">
+  <h2 class="install-h">Installer sur votre Appareil</h2>
+  <p class="install-note">✓ Après installation, s'ouvre sans internet.</p>
+  <div class="install-grid">
+    <div class="install-card">
+      <div class="picon"><svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+  <rect width="40" height="40" rx="10" fill="#3DDC84"/>
+  <circle cx="13" cy="27" r="2.5" fill="white"/>
+  <circle cx="27" cy="27" r="2.5" fill="white"/>
+  <path d="M9 23h22M12 14l3.5 6h9L28 14" stroke="white" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="14" cy="12" r="1.5" fill="white"/>
+  <circle cx="26" cy="12" r="1.5" fill="white"/>
+</svg></div>
+      <strong>Android</strong>
+      <ol><li>Ouvrir dans Chrome</li><li>Menu ⋮ → Ajouter à l'écran d'accueil</li><li>Ajouter</li></ol>
+    </div>
+    <div class="install-card">
+      <div class="picon"><svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+  <rect width="40" height="40" rx="10" fill="#000"/>
+  <circle cx="20" cy="15" r="5" fill="white"/>
+  <path d="M8 32c0-5.52 5.37-10 12-10s12 4.48 12 10" stroke="white" stroke-width="2" stroke-linecap="round"/>
+</svg></div>
+      <strong>iPhone / iPad</strong>
+      <ol><li>Ouvrir dans Safari</li><li>Bouton Partager ↑</li><li>Ajouter à l'écran d'accueil</li></ol>
+    </div>
+    <div class="install-card">
+      <div class="picon"><svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+  <rect width="40" height="40" rx="10" fill="#0078D4"/>
+  <rect x="8" y="10" width="24" height="16" rx="2" stroke="white" stroke-width="2"/>
+  <path d="M14 30h12M20 26v4" stroke="white" stroke-width="2" stroke-linecap="round"/>
+</svg></div>
+      <strong>Windows / Mac</strong>
+      <ol><li>Ouvrir dans Chrome ou Edge</li><li>Icône ⊕ dans la barre</li><li>Installer</li></ol>
+    </div>
+  </div>
+</div>
+  
+</div>
+<div class="ls" id="l-ja" data-dir="ltr" data-title="sylambar — ローカルデータストア">
+  <div class="hero">
+    <h1 class="hero-title">sylambar — ローカルデータストア</h1>
+    <p class="hero-sub">Zlib-compressed JSON · CRUD · Thread-safe · Atomic Writes</p>
+    <div class="badges"><span class="badge">Open Source</span><span class="badge">MIT</span><span class="badge">Python</span><span class="badge">Offline</span></div>
+    <p class="hero-about">Zlib圧縮JSONを使用した軽量ローカルデータストア。完全なCRUD。</p>
+  </div>
+  <p class="sec-title">Features</p>
+  <div class="cards"><details class="card">
+  <summary>Zlib Compression<span class="arrow">▾</span></summary>
+  <div class="card-body">60-80% smaller than raw JSON. Transparent compress/decompress.</div>
+</details>
+<details class="card">
+  <summary>Full CRUD<span class="arrow">▾</span></summary>
+  <div class="card-body">set · get · update · delete · all · find · page</div>
+</details>
+<details class="card">
+  <summary>Atomic Writes<span class="arrow">▾</span></summary>
+  <div class="card-body">Temp file + rename = no partial writes on crash.</div>
+</details>
+<details class="card">
+  <summary>Thread-Safe<span class="arrow">▾</span></summary>
+  <div class="card-body">threading.RLock + OS file lock.</div>
+</details>
+<details class="card">
+  <summary>Zero Dependencies<span class="arrow">▾</span></summary>
+  <div class="card-body">Python stdlib only.</div>
+</details>
+<details class="card">
+  <summary>Storage<span class="arrow">▾</span></summary>
+  <div class="card-body">One .sylambar file per collection = {meta, records, indexes}</div>
+</details>
+</div>
+  <div class="install-block">
+  <h2 class="install-h">デバイスにインストール</h2>
+  <p class="install-note">✓ インストール後はオフラインで即座に開きます。</p>
+  <div class="install-grid">
+    <div class="install-card">
+      <div class="picon"><svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+  <rect width="40" height="40" rx="10" fill="#3DDC84"/>
+  <circle cx="13" cy="27" r="2.5" fill="white"/>
+  <circle cx="27" cy="27" r="2.5" fill="white"/>
+  <path d="M9 23h22M12 14l3.5 6h9L28 14" stroke="white" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="14" cy="12" r="1.5" fill="white"/>
+  <circle cx="26" cy="12" r="1.5" fill="white"/>
+</svg></div>
+      <strong>Android</strong>
+      <ol><li>Chromeで開く</li><li>メニュー⋮ → ホーム画面に追加</li><li>追加</li></ol>
+    </div>
+    <div class="install-card">
+      <div class="picon"><svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+  <rect width="40" height="40" rx="10" fill="#000"/>
+  <circle cx="20" cy="15" r="5" fill="white"/>
+  <path d="M8 32c0-5.52 5.37-10 12-10s12 4.48 12 10" stroke="white" stroke-width="2" stroke-linecap="round"/>
+</svg></div>
+      <strong>iPhone / iPad</strong>
+      <ol><li>Safariで開く</li><li>共有ボタン↑をタップ</li><li>ホーム画面に追加</li></ol>
+    </div>
+    <div class="install-card">
+      <div class="picon"><svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+  <rect width="40" height="40" rx="10" fill="#0078D4"/>
+  <rect x="8" y="10" width="24" height="16" rx="2" stroke="white" stroke-width="2"/>
+  <path d="M14 30h12M20 26v4" stroke="white" stroke-width="2" stroke-linecap="round"/>
+</svg></div>
+      <strong>Windows / Mac</strong>
+      <ol><li>ChromeかEdgeで開く</li><li>アドレスバーの⊕アイコン</li><li>インストール</li></ol>
+    </div>
+  </div>
+</div>
+  
+</div>
+
+</div>
+<footer class="foot">
+  <div class="foot-wrap">
+    <p class="foot-dev">Developed by <strong>Mustafa SOYLU</strong> — built for humanity, free forever</p>
+    <div class="foot-links">
+      <a href="https://github.com/mustafa-soylu-full-stack-developer" target="_blank" rel="noopener" class="fl fl-gh"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"/></svg> GitHub</a>
+      <a href="https://www.linkedin.com/in/mustafa-soylu-full-stack-developer/" target="_blank" rel="noopener" class="fl fl-li"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg> LinkedIn</a>
+      <a href="https://x.com/mustafasoylu" target="_blank" rel="noopener" class="fl fl-x"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.746l7.73-8.835L1.254 2.25H8.08l4.253 5.622 5.911-5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg> X</a>
+      <a href="https://github.com/mustafa-soylu-full-stack-developer/sylambar" target="_blank" rel="noopener" class="fl fl-star"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg> Star</a>
+      <a href="https://github.com/mustafa-soylu-full-stack-developer/sylambar/issues/new?labels=suggestion&title=%5BSUGGESTION%5D+&assignees=mustafa-soylu-full-stack-developer" target="_blank" rel="noopener" class="fl fl-sug"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg> Suggest</a>
+    </div>
+    <p class="foot-note">No ads · No tracking · No data collection · MIT License · <a href="https://mustafa-soylu-full-stack-developer.github.io/sylambar/">Live site</a></p>
+  </div>
+</footer>
 <script>
-(()=>{
-"use strict";
-const LOCALES={"en": {"lang": "en", "dir": "ltr", "brand": "sylambar", "language": "Language", "heading": "sylambar — Local Datastore", "subheading": "Zlib · JSON · CRUD · Thread-safe · Atomic Writes", "intro": "A lightweight offline-first local datastore using zlib-compressed JSON. Full CRUD, thread-safe access, atomic writes. The live demo below runs entirely in your browser using localStorage.", "badge": "Python · MIT · Offline · Open Source", "tab_demo": "Live Demo", "tab_about": "About", "tab_ref": "Reference", "installTitle": "Install App", "installDesc": "Add sylambar to your home screen.", "installBtn": "Add to Home Screen", "installDismiss": "Not now", "demo_title": "Live CRUD Demo", "demo_desc": "This demo simulates sylambar's API using localStorage. All data is stored only in your browser — nothing is sent to any server.", "collection_label": "Collection name:", "collection_placeholder": "e.g. users", "key_label": "Record key:", "key_placeholder": "e.g. user:1", "value_label": "Record value (JSON):", "value_placeholder": "e.g. {{\"name\": \"Mustafa\", \"role\": \"developer\"}}", "btn_set": "Set", "btn_get": "Get", "btn_update": "Update", "btn_delete": "Delete", "btn_list_all": "List All", "btn_clear_all": "Clear All", "btn_clear": "Clear", "output_label": "Output:", "status_label": "Status:", "compression_title": "Compression Simulator", "compression_desc": "Paste JSON below to see simulated compression ratio (browser estimate based on character analysis).", "compression_input_label": "Paste JSON to analyze:", "compression_btn": "Analyze", "compression_original": "Original size:", "compression_estimated": "Estimated compressed:", "compression_ratio": "Compression ratio:", "compression_savings": "Space saved:", "about_title": "About sylambar", "about_body": "sylambar is a lightweight, offline-first local datastore that persists data as zlib-compressed JSON files. It provides full CRUD operations, thread-safe concurrent access, and atomic writes — using Python's standard library exclusively.", "api_title": "Quick API", "storage_title": "Storage Format", "storage_body": "Each collection is stored as a single .sylambar file containing zlib-compressed JSON. The decompressed structure contains meta, records, and indexes.", "tech_title": "Technical Reference", "author": "Developed by", "privacyNote": "No ads · No tracking · No data collection · Open source · MIT.", "offlineNote": "Works fully offline. Demo data stored only in your browser's localStorage.", "live": "Live site", "star": "Star on GitHub", "suggest": "Suggest an improvement"}, "tr": {"lang": "tr", "dir": "ltr", "brand": "sylambar", "language": "Dil", "heading": "sylambar — Yerel Veri Deposu", "subheading": "Zlib · JSON · CRUD · Thread Güvenli · Atomik Yazma", "intro": "Zlib sıkıştırmalı JSON kullanan hafif, çevrimdışı öncelikli yerel veri deposu. Tam CRUD, thread güvenli erişim, atomik yazma. Aşağıdaki canlı demo tamamen tarayıcınızda localStorage kullanarak çalışır.", "badge": "Python · MIT · Çevrimdışı · Açık Kaynak", "tab_demo": "Canlı Demo", "tab_about": "Hakkında", "tab_ref": "Referans", "installTitle": "Uygulamayı Kur", "installDesc": "sylambar'ı ana ekranınıza ekleyin.", "installBtn": "Ana Ekrana Ekle", "installDismiss": "Şimdi değil", "demo_title": "Canlı CRUD Demo", "demo_desc": "Bu demo sylambar'ın API'sini localStorage kullanarak simüle eder. Tüm veriler yalnızca tarayıcınızda saklanır — sunucuya hiçbir şey gönderilmez.", "collection_label": "Koleksiyon adı:", "collection_placeholder": "ör. kullanicilar", "key_label": "Kayıt anahtarı:", "key_placeholder": "ör. kullanici:1", "value_label": "Kayıt değeri (JSON):", "value_placeholder": "ör. {{\"ad\": \"Mustafa\", \"rol\": \"gelistirici\"}}", "btn_set": "Kaydet", "btn_get": "Getir", "btn_update": "Güncelle", "btn_delete": "Sil", "btn_list_all": "Tümünü Listele", "btn_clear_all": "Tümünü Temizle", "btn_clear": "Temizle", "output_label": "Çıktı:", "status_label": "Durum:", "compression_title": "Sıkıştırma Simülatörü", "compression_desc": "JSON yapıştırın ve tahmini sıkıştırma oranını görün.", "compression_input_label": "Analiz edilecek JSON:", "compression_btn": "Analiz Et", "compression_original": "Orijinal boyut:", "compression_estimated": "Tahmini sıkıştırılmış:", "compression_ratio": "Sıkıştırma oranı:", "compression_savings": "Kazanılan alan:", "about_title": "sylambar Hakkında", "about_body": "sylambar, verileri zlib sıkıştırmalı JSON dosyaları olarak kalıcı hale getiren hafif, çevrimdışı öncelikli yerel veri deposudur.", "api_title": "Hızlı API", "storage_title": "Depolama Formatı", "storage_body": "Her koleksiyon, zlib sıkıştırmalı JSON içeren tek bir .sylambar dosyasında saklanır.", "tech_title": "Teknik Referans", "author": "Hazırlayan", "privacyNote": "Reklam yok · Takip yok · Veri toplanmaz · MIT.", "offlineNote": "Tamamen çevrimdışı çalışır. Demo verileri yalnızca tarayıcınızın localStorage'ında saklanır.", "live": "Canlı site", "star": "Yıldızla", "suggest": "Öneri gönder"}, "ar": {"lang": "ar", "dir": "rtl", "brand": "sylambar", "language": "Language", "heading": "sylambar — مخزن البيانات المحلي", "subheading": "Zlib · JSON · CRUD", "intro": "مخزن بيانات محلي خفيف يستخدم JSON مضغوط بـ Zlib. العرض التوضيحي يعمل في المتصفح.", "badge": "Python · MIT · Offline", "tab_demo": "Live Demo", "tab_about": "About", "tab_ref": "Reference", "installTitle": "Install App", "installDesc": "Add to home screen.", "installBtn": "Add to Home Screen", "installDismiss": "Not now", "demo_title": "Live CRUD Demo", "demo_desc": "Browser-based CRUD demo using localStorage.", "collection_label": "Collection:", "collection_placeholder": "e.g. users", "key_label": "Key:", "key_placeholder": "e.g. user:1", "value_label": "Value (JSON):", "value_placeholder": "{\"name\":\"Mustafa\"}", "btn_set": "Set", "btn_get": "Get", "btn_update": "Update", "btn_delete": "Delete", "btn_list_all": "List All", "btn_clear_all": "Clear All", "btn_clear": "Clear", "output_label": "Output:", "status_label": "Status:", "compression_title": "Compression Simulator", "compression_desc": "Paste JSON to estimate compression ratio.", "compression_input_label": "Paste JSON:", "compression_btn": "Analyze", "compression_original": "Original:", "compression_estimated": "Estimated:", "compression_ratio": "Ratio:", "compression_savings": "Saved:", "about_title": "About sylambar", "about_body": "Lightweight offline-first datastore. Zlib JSON. Full CRUD. Thread-safe. MIT.", "api_title": "Quick API", "storage_title": "Storage", "storage_body": "One .sylambar file per collection = zlib-compressed JSON.", "tech_title": "Reference", "author": "Developed by", "privacyNote": "No ads · No tracking · MIT.", "offlineNote": "Works offline. Demo in localStorage.", "live": "Live site", "star": "Star on GitHub", "suggest": "Suggest improvement"}, "es": {"lang": "es", "dir": "ltr", "brand": "sylambar", "language": "Language", "heading": "sylambar — Almacén de Datos Local", "subheading": "Zlib · JSON · CRUD", "intro": "Almacén de datos local con JSON comprimido Zlib. Demo en el navegador.", "badge": "Python · MIT · Offline", "tab_demo": "Live Demo", "tab_about": "About", "tab_ref": "Reference", "installTitle": "Install App", "installDesc": "Add to home screen.", "installBtn": "Add to Home Screen", "installDismiss": "Not now", "demo_title": "Live CRUD Demo", "demo_desc": "Browser-based CRUD demo using localStorage.", "collection_label": "Collection:", "collection_placeholder": "e.g. users", "key_label": "Key:", "key_placeholder": "e.g. user:1", "value_label": "Value (JSON):", "value_placeholder": "{\"name\":\"Mustafa\"}", "btn_set": "Set", "btn_get": "Get", "btn_update": "Update", "btn_delete": "Delete", "btn_list_all": "List All", "btn_clear_all": "Clear All", "btn_clear": "Clear", "output_label": "Output:", "status_label": "Status:", "compression_title": "Compression Simulator", "compression_desc": "Paste JSON to estimate compression ratio.", "compression_input_label": "Paste JSON:", "compression_btn": "Analyze", "compression_original": "Original:", "compression_estimated": "Estimated:", "compression_ratio": "Ratio:", "compression_savings": "Saved:", "about_title": "About sylambar", "about_body": "Lightweight offline-first datastore. Zlib JSON. Full CRUD. Thread-safe. MIT.", "api_title": "Quick API", "storage_title": "Storage", "storage_body": "One .sylambar file per collection = zlib-compressed JSON.", "tech_title": "Reference", "author": "Developed by", "privacyNote": "No ads · No tracking · MIT.", "offlineNote": "Works offline. Demo in localStorage.", "live": "Live site", "star": "Star on GitHub", "suggest": "Suggest improvement"}, "pt": {"lang": "pt", "dir": "ltr", "brand": "sylambar", "language": "Language", "heading": "sylambar — Armazenamento de Dados Local", "subheading": "Zlib · JSON · CRUD", "intro": "Armazenamento de dados local com JSON comprimido Zlib. Demo no navegador.", "badge": "Python · MIT · Offline", "tab_demo": "Live Demo", "tab_about": "About", "tab_ref": "Reference", "installTitle": "Install App", "installDesc": "Add to home screen.", "installBtn": "Add to Home Screen", "installDismiss": "Not now", "demo_title": "Live CRUD Demo", "demo_desc": "Browser-based CRUD demo using localStorage.", "collection_label": "Collection:", "collection_placeholder": "e.g. users", "key_label": "Key:", "key_placeholder": "e.g. user:1", "value_label": "Value (JSON):", "value_placeholder": "{\"name\":\"Mustafa\"}", "btn_set": "Set", "btn_get": "Get", "btn_update": "Update", "btn_delete": "Delete", "btn_list_all": "List All", "btn_clear_all": "Clear All", "btn_clear": "Clear", "output_label": "Output:", "status_label": "Status:", "compression_title": "Compression Simulator", "compression_desc": "Paste JSON to estimate compression ratio.", "compression_input_label": "Paste JSON:", "compression_btn": "Analyze", "compression_original": "Original:", "compression_estimated": "Estimated:", "compression_ratio": "Ratio:", "compression_savings": "Saved:", "about_title": "About sylambar", "about_body": "Lightweight offline-first datastore. Zlib JSON. Full CRUD. Thread-safe. MIT.", "api_title": "Quick API", "storage_title": "Storage", "storage_body": "One .sylambar file per collection = zlib-compressed JSON.", "tech_title": "Reference", "author": "Developed by", "privacyNote": "No ads · No tracking · MIT.", "offlineNote": "Works offline. Demo in localStorage.", "live": "Live site", "star": "Star on GitHub", "suggest": "Suggest improvement"}, "ru": {"lang": "ru", "dir": "ltr", "brand": "sylambar", "language": "Language", "heading": "sylambar — Локальное Хранилище", "subheading": "Zlib · JSON · CRUD", "intro": "Локальное хранилище данных с Zlib-сжатым JSON. Демо работает в браузере.", "badge": "Python · MIT · Offline", "tab_demo": "Live Demo", "tab_about": "About", "tab_ref": "Reference", "installTitle": "Install App", "installDesc": "Add to home screen.", "installBtn": "Add to Home Screen", "installDismiss": "Not now", "demo_title": "Live CRUD Demo", "demo_desc": "Browser-based CRUD demo using localStorage.", "collection_label": "Collection:", "collection_placeholder": "e.g. users", "key_label": "Key:", "key_placeholder": "e.g. user:1", "value_label": "Value (JSON):", "value_placeholder": "{\"name\":\"Mustafa\"}", "btn_set": "Set", "btn_get": "Get", "btn_update": "Update", "btn_delete": "Delete", "btn_list_all": "List All", "btn_clear_all": "Clear All", "btn_clear": "Clear", "output_label": "Output:", "status_label": "Status:", "compression_title": "Compression Simulator", "compression_desc": "Paste JSON to estimate compression ratio.", "compression_input_label": "Paste JSON:", "compression_btn": "Analyze", "compression_original": "Original:", "compression_estimated": "Estimated:", "compression_ratio": "Ratio:", "compression_savings": "Saved:", "about_title": "About sylambar", "about_body": "Lightweight offline-first datastore. Zlib JSON. Full CRUD. Thread-safe. MIT.", "api_title": "Quick API", "storage_title": "Storage", "storage_body": "One .sylambar file per collection = zlib-compressed JSON.", "tech_title": "Reference", "author": "Developed by", "privacyNote": "No ads · No tracking · MIT.", "offlineNote": "Works offline. Demo in localStorage.", "live": "Live site", "star": "Star on GitHub", "suggest": "Suggest improvement"}, "zh": {"lang": "zh", "dir": "ltr", "brand": "sylambar", "language": "Language", "heading": "sylambar — 本地数据存储", "subheading": "Zlib · JSON · CRUD", "intro": "使用Zlib压缩JSON的轻量级本地数据存储。演示在浏览器中运行。", "badge": "Python · MIT · Offline", "tab_demo": "Live Demo", "tab_about": "About", "tab_ref": "Reference", "installTitle": "Install App", "installDesc": "Add to home screen.", "installBtn": "Add to Home Screen", "installDismiss": "Not now", "demo_title": "Live CRUD Demo", "demo_desc": "Browser-based CRUD demo using localStorage.", "collection_label": "Collection:", "collection_placeholder": "e.g. users", "key_label": "Key:", "key_placeholder": "e.g. user:1", "value_label": "Value (JSON):", "value_placeholder": "{\"name\":\"Mustafa\"}", "btn_set": "Set", "btn_get": "Get", "btn_update": "Update", "btn_delete": "Delete", "btn_list_all": "List All", "btn_clear_all": "Clear All", "btn_clear": "Clear", "output_label": "Output:", "status_label": "Status:", "compression_title": "Compression Simulator", "compression_desc": "Paste JSON to estimate compression ratio.", "compression_input_label": "Paste JSON:", "compression_btn": "Analyze", "compression_original": "Original:", "compression_estimated": "Estimated:", "compression_ratio": "Ratio:", "compression_savings": "Saved:", "about_title": "About sylambar", "about_body": "Lightweight offline-first datastore. Zlib JSON. Full CRUD. Thread-safe. MIT.", "api_title": "Quick API", "storage_title": "Storage", "storage_body": "One .sylambar file per collection = zlib-compressed JSON.", "tech_title": "Reference", "author": "Developed by", "privacyNote": "No ads · No tracking · MIT.", "offlineNote": "Works offline. Demo in localStorage.", "live": "Live site", "star": "Star on GitHub", "suggest": "Suggest improvement"}, "de": {"lang": "de", "dir": "ltr", "brand": "sylambar", "language": "Language", "heading": "sylambar — Lokaler Datenspeicher", "subheading": "Zlib · JSON · CRUD", "intro": "Lokaler Datenspeicher mit Zlib-komprimiertem JSON. Demo läuft im Browser.", "badge": "Python · MIT · Offline", "tab_demo": "Live Demo", "tab_about": "About", "tab_ref": "Reference", "installTitle": "Install App", "installDesc": "Add to home screen.", "installBtn": "Add to Home Screen", "installDismiss": "Not now", "demo_title": "Live CRUD Demo", "demo_desc": "Browser-based CRUD demo using localStorage.", "collection_label": "Collection:", "collection_placeholder": "e.g. users", "key_label": "Key:", "key_placeholder": "e.g. user:1", "value_label": "Value (JSON):", "value_placeholder": "{\"name\":\"Mustafa\"}", "btn_set": "Set", "btn_get": "Get", "btn_update": "Update", "btn_delete": "Delete", "btn_list_all": "List All", "btn_clear_all": "Clear All", "btn_clear": "Clear", "output_label": "Output:", "status_label": "Status:", "compression_title": "Compression Simulator", "compression_desc": "Paste JSON to estimate compression ratio.", "compression_input_label": "Paste JSON:", "compression_btn": "Analyze", "compression_original": "Original:", "compression_estimated": "Estimated:", "compression_ratio": "Ratio:", "compression_savings": "Saved:", "about_title": "About sylambar", "about_body": "Lightweight offline-first datastore. Zlib JSON. Full CRUD. Thread-safe. MIT.", "api_title": "Quick API", "storage_title": "Storage", "storage_body": "One .sylambar file per collection = zlib-compressed JSON.", "tech_title": "Reference", "author": "Developed by", "privacyNote": "No ads · No tracking · MIT.", "offlineNote": "Works offline. Demo in localStorage.", "live": "Live site", "star": "Star on GitHub", "suggest": "Suggest improvement"}, "fr": {"lang": "fr", "dir": "ltr", "brand": "sylambar", "language": "Language", "heading": "sylambar — Stockage de Données Local", "subheading": "Zlib · JSON · CRUD", "intro": "Stockage de données local avec JSON compressé Zlib. Démo dans le navigateur.", "badge": "Python · MIT · Offline", "tab_demo": "Live Demo", "tab_about": "About", "tab_ref": "Reference", "installTitle": "Install App", "installDesc": "Add to home screen.", "installBtn": "Add to Home Screen", "installDismiss": "Not now", "demo_title": "Live CRUD Demo", "demo_desc": "Browser-based CRUD demo using localStorage.", "collection_label": "Collection:", "collection_placeholder": "e.g. users", "key_label": "Key:", "key_placeholder": "e.g. user:1", "value_label": "Value (JSON):", "value_placeholder": "{\"name\":\"Mustafa\"}", "btn_set": "Set", "btn_get": "Get", "btn_update": "Update", "btn_delete": "Delete", "btn_list_all": "List All", "btn_clear_all": "Clear All", "btn_clear": "Clear", "output_label": "Output:", "status_label": "Status:", "compression_title": "Compression Simulator", "compression_desc": "Paste JSON to estimate compression ratio.", "compression_input_label": "Paste JSON:", "compression_btn": "Analyze", "compression_original": "Original:", "compression_estimated": "Estimated:", "compression_ratio": "Ratio:", "compression_savings": "Saved:", "about_title": "About sylambar", "about_body": "Lightweight offline-first datastore. Zlib JSON. Full CRUD. Thread-safe. MIT.", "api_title": "Quick API", "storage_title": "Storage", "storage_body": "One .sylambar file per collection = zlib-compressed JSON.", "tech_title": "Reference", "author": "Developed by", "privacyNote": "No ads · No tracking · MIT.", "offlineNote": "Works offline. Demo in localStorage.", "live": "Live site", "star": "Star on GitHub", "suggest": "Suggest improvement"}, "ja": {"lang": "ja", "dir": "ltr", "brand": "sylambar", "language": "Language", "heading": "sylambar — ローカルデータストア", "subheading": "Zlib · JSON · CRUD", "intro": "Zlib圧縮JSONを使用した軽量ローカルデータストア。デモはブラウザで動作。", "badge": "Python · MIT · Offline", "tab_demo": "Live Demo", "tab_about": "About", "tab_ref": "Reference", "installTitle": "Install App", "installDesc": "Add to home screen.", "installBtn": "Add to Home Screen", "installDismiss": "Not now", "demo_title": "Live CRUD Demo", "demo_desc": "Browser-based CRUD demo using localStorage.", "collection_label": "Collection:", "collection_placeholder": "e.g. users", "key_label": "Key:", "key_placeholder": "e.g. user:1", "value_label": "Value (JSON):", "value_placeholder": "{\"name\":\"Mustafa\"}", "btn_set": "Set", "btn_get": "Get", "btn_update": "Update", "btn_delete": "Delete", "btn_list_all": "List All", "btn_clear_all": "Clear All", "btn_clear": "Clear", "output_label": "Output:", "status_label": "Status:", "compression_title": "Compression Simulator", "compression_desc": "Paste JSON to estimate compression ratio.", "compression_input_label": "Paste JSON:", "compression_btn": "Analyze", "compression_original": "Original:", "compression_estimated": "Estimated:", "compression_ratio": "Ratio:", "compression_savings": "Saved:", "about_title": "About sylambar", "about_body": "Lightweight offline-first datastore. Zlib JSON. Full CRUD. Thread-safe. MIT.", "api_title": "Quick API", "storage_title": "Storage", "storage_body": "One .sylambar file per collection = zlib-compressed JSON.", "tech_title": "Reference", "author": "Developed by", "privacyNote": "No ads · No tracking · MIT.", "offlineNote": "Works offline. Demo in localStorage.", "live": "Live site", "star": "Star on GitHub", "suggest": "Suggest improvement"}};
-const RICH={en:{"about_items": [["Zlib Compression", "Data stored as zlib-compressed JSON — 60–80% smaller than raw JSON for typical data."], ["Full CRUD", "Create, Read, Update, Delete operations on any record. Schema-free — store any JSON-serializable Python object."], ["Atomic Writes", "Write to temp file first, then rename — prevents partial writes on crash or power loss."], ["Thread-Safe", "threading.RLock + file-level locking prevents data corruption under concurrent access."], ["Zero Dependencies", "json, zlib, threading, pathlib, tempfile — Python standard library only."]], "tech_rows": [["Language", "Python 3.10+"], ["Storage", "zlib-compressed JSON (.sylambar files)"], ["CRUD", "set · get · update · delete · all · find · page"], ["Concurrency", "threading.RLock + OS file lock"], ["Write safety", "Atomic temp-file + rename"], ["License", "MIT"], ["Repository", "github.com/mustafa-soylu-full-stack-developer/sylambar"]]},tr:{"about_items": [["Zlib Sıkıştırma", "Veri zlib sıkıştırmalı JSON olarak depolanır — tipik veriler için ham JSON'dan %60-80 daha küçük."], ["Tam CRUD", "Herhangi bir kayıt üzerinde Oluştur, Oku, Güncelle, Sil. Şemasız — herhangi bir JSON nesnesi saklanabilir."], ["Atomik Yazma", "Önce geçici dosyaya yaz, sonra yeniden adlandır — çökmede kısmi yazma olmaz."], ["Thread Güvenli", "threading.RLock + dosya kilitleme, eşzamanlı erişimde veri bozulmasını önler."], ["Sıfır Bağımlılık", "json, zlib, threading, pathlib, tempfile — yalnızca Python standart kütüphanesi."]], "tech_rows": [["Dil", "Python 3.10+"], ["Depolama", "zlib sıkıştırmalı JSON (.sylambar dosyaları)"], ["CRUD", "set · get · update · delete · all · find · page"], ["Eşzamanlılık", "threading.RLock + OS dosya kilidi"], ["Yazma güvenliği", "Atomik geçici dosya + yeniden adlandır"], ["Lisans", "MIT"], ["Depo", "github.com/mustafa-soylu-full-stack-developer/sylambar"]]}};
-function rich(k){return(RICH[lang]||RICH.en)[k]||RICH.en[k]||[];}
-let lang="en",deferredInstall=null;
-const $=id=>document.getElementById(id);
-function t(k){return(LOCALES[lang]||LOCALES.en)[k]||LOCALES.en[k]||k;}
-
-// PWA
-window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;const d=(()=>{try{return localStorage.getItem("sa-install-dismissed");}catch(e){return null;}})();if(!d)$("install-banner").classList.add("show");});
-$("install-btn").addEventListener("click",async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$("install-banner").classList.remove("show");});
-$("dismiss-btn").addEventListener("click",()=>{$("install-banner").classList.remove("show");try{localStorage.setItem("sa-install-dismissed","1");}catch(e){}});
-
-// Tabs
-document.querySelectorAll(".tab-btn[data-tab]").forEach(btn=>{
-  btn.addEventListener("click",()=>{
-    document.querySelectorAll(".tab-btn[data-tab]").forEach(b=>{b.classList.remove("active");b.setAttribute("aria-selected","false");});
-    document.querySelectorAll(".tab-pane").forEach(p=>p.classList.remove("active"));
-    btn.classList.add("active");btn.setAttribute("aria-selected","true");$("pane-"+btn.dataset.tab).classList.add("active");
-  });
-});
-$("hero-demo-btn").addEventListener("click",()=>{
-  document.querySelectorAll(".tab-btn[data-tab]").forEach(b=>{b.classList.remove("active");b.setAttribute("aria-selected","false");});
-  document.querySelectorAll(".tab-pane").forEach(p=>p.classList.remove("active"));
-  $("tab-demo").classList.add("active");$("tab-demo").setAttribute("aria-selected","true");$("pane-demo").classList.add("active");
-});
-
-// ── sylambar CRUD via localStorage ──────────────────────────────────────
-function getStore(col){
-  try{return JSON.parse(localStorage.getItem("sylambar:"+col)||"{}")}catch(e){return{};}
-}
-function saveStore(col,data){
-  try{localStorage.setItem("sylambar:"+col,JSON.stringify(data));}catch(e){status2("Storage error: "+e.message);}
-}
-function status2(msg){$("demo-status").textContent=msg;}
-function output(data){$("demo-output").value=typeof data==="string"?data:JSON.stringify(data,null,2);}
-
-$("btn-set").addEventListener("click",()=>{
-  const col=$("demo-col").value.trim(),key=$("demo-key").value.trim(),val=$("demo-val").value.trim();
-  if(!col||!key||!val){status2("Collection, key, and value required.");return;}
-  let parsed;try{parsed=JSON.parse(val);}catch(e){status2("Invalid JSON value.");return;}
-  const store=getStore(col);store[key]=parsed;saveStore(col,store);
-  status2("set("+JSON.stringify(key)+") → OK");output(parsed);
-});
-$("btn-get").addEventListener("click",()=>{
-  const col=$("demo-col").value.trim(),key=$("demo-key").value.trim();
-  if(!col||!key){status2("Collection and key required.");return;}
-  const store=getStore(col);
-  if(key in store){status2("get("+JSON.stringify(key)+") → found");output(store[key]);}
-  else{status2("get("+JSON.stringify(key)+") → null (not found)");output("null");}
-});
-$("btn-upd").addEventListener("click",()=>{
-  const col=$("demo-col").value.trim(),key=$("demo-key").value.trim(),val=$("demo-val").value.trim();
-  if(!col||!key||!val){status2("Collection, key, and value required.");return;}
-  let patch;try{patch=JSON.parse(val);}catch(e){status2("Invalid JSON.");return;}
-  const store=getStore(col);
-  if(!(key in store)){status2("update() → key not found.");return;}
-  store[key]=Object.assign({},store[key],patch);saveStore(col,store);
-  status2("update("+JSON.stringify(key)+") → OK");output(store[key]);
-});
-$("btn-del").addEventListener("click",()=>{
-  const col=$("demo-col").value.trim(),key=$("demo-key").value.trim();
-  if(!col||!key){status2("Collection and key required.");return;}
-  const store=getStore(col);
-  if(key in store){delete store[key];saveStore(col,store);status2("delete("+JSON.stringify(key)+") → OK");output("deleted");}
-  else{status2("delete() → key not found.");output("null");}
-});
-$("btn-all").addEventListener("click",()=>{
-  const col=$("demo-col").value.trim();if(!col){status2("Collection required.");return;}
-  const store=getStore(col);const count=Object.keys(store).length;
-  status2("all() → "+count+" record(s)");output(store);
-});
-$("btn-clearall").addEventListener("click",()=>{
-  const col=$("demo-col").value.trim();if(!col){status2("Collection required.");return;}
-  saveStore(col,{});status2("clear() → all records deleted from '"+col+"'");output({});
-});
-$("btn-clr").addEventListener("click",()=>{$("demo-output").value="";$("demo-status").textContent="";$("demo-val").value='{"name": "Mustafa", "role": "developer", "active": true}';});
-
-// ── Compression Simulator ─────────────────────────────────────────────────
-$("comp-btn").addEventListener("click",()=>{
-  const text=$("comp-input").value.trim();if(!text)return;
-  const original=new TextEncoder().encode(text).length;
-  // Simple estimate: zlib typically achieves 60-80% for JSON
-  // We estimate based on unique byte ratio
-  const bytes=new TextEncoder().encode(text);
-  const unique=new Set(bytes).size;
-  const ratio=Math.max(0.2,Math.min(0.9,unique/256*0.8+0.15));
-  const estimated=Math.round(original*ratio);
-  const saved=original-estimated;
-  const comp_ratio=(original/estimated).toFixed(2)+"x";
-  const pct=Math.round((saved/original)*100)+"%";
-  const res=$("comp-results");res.innerHTML="";
-  [[t("compression_original"),original+" bytes"],[t("compression_estimated"),estimated+" bytes"],[t("compression_ratio"),comp_ratio],[t("compression_savings"),pct+" ("+saved+" bytes)"]].forEach(([label,val])=>{
-    const div=document.createElement("div");div.className="comp-stat";
-    div.innerHTML=`<div class="comp-label">${label}</div><div class="comp-value">${val}</div>`;res.appendChild(div);
-  });
-});
-
-// ── Language ──────────────────────────────────────────────────────────────
-function applyLang(code){
-  const loc=LOCALES[code]||LOCALES.en;lang=code;
-  document.documentElement.lang=code;document.documentElement.dir=loc.dir||"ltr";
-  document.title="sylambar — Local Datastore";
-  $("skip-link").textContent=loc.skip||"Skip to content";
-  $("brand-text").textContent="sylambar";$("lang-label").textContent=loc.language;
-  $("hero-badge").textContent=loc.badge;$("heading-text").textContent=loc.heading;
-  $("sub-text").textContent=loc.subheading;$("intro-text").textContent=loc.intro;
-  $("install-title").textContent=loc.installTitle;$("install-desc").textContent=loc.installDesc;
-  $("install-btn").textContent=loc.installBtn;$("dismiss-btn").textContent=loc.installDismiss;
-  $("tab-demo").textContent=loc.tab_demo;$("tab-about").textContent=loc.tab_about;$("tab-ref").textContent=loc.tab_ref;
-  $("demo-title").textContent=loc.demo_title;$("demo-desc").textContent=loc.demo_desc;
-  $("col-label").textContent=loc.collection_label;$("demo-col").placeholder=loc.collection_placeholder;
-  $("key-label").textContent=loc.key_label;$("demo-key").placeholder=loc.key_placeholder;
-  $("val-label").textContent=loc.value_label;$("demo-val").placeholder=loc.value_placeholder;
-  $("btn-set").textContent=loc.btn_set;$("btn-get").textContent=loc.btn_get;$("btn-upd").textContent=loc.btn_update;
-  $("btn-del").textContent=loc.btn_delete;$("btn-all").textContent=loc.btn_list_all;$("btn-clearall").textContent=loc.btn_clear_all;$("btn-clr").textContent=loc.btn_clear;
-  $("out-label").textContent=loc.output_label;
-  $("comp-title").textContent=loc.compression_title;$("comp-desc").textContent=loc.compression_desc;
-  $("comp-input-label").textContent=loc.compression_input_label;$("comp-btn").textContent=loc.compression_btn;
-  $("about-title").textContent=loc.about_title;$("about-body").textContent=loc.about_body;
-  const items=rich("about_items");const ai=$("about-items");ai.innerHTML="";
-  items.forEach(([term,def])=>{const r=document.createElement("div");r.className="ab-row";r.innerHTML=`<div class="ab-term">${term}</div><div class="ab-def">${def}</div>`;ai.appendChild(r);});
-  $("api-title").textContent=loc.api_title;$("storage-title").textContent=loc.storage_title;$("storage-body").textContent=loc.storage_body;
-  $("tech-title").textContent=loc.tech_title;
-  const techRows=rich("tech_rows");const tb=$("tech-rows");tb.innerHTML="";
-  techRows.forEach(([k,v])=>{const tr=document.createElement("tr");tr.innerHTML=`<td class="rk">${k}</td><td class="rv">${v}</td>`;tb.appendChild(tr);});
-  $("footer-dev").innerHTML=loc.author+': <strong>Mustafa SOYLU</strong> &nbsp;&middot;&nbsp;<a href="https://github.com/mustafa-soylu-full-stack-developer" target="_blank" rel="noopener">GitHub</a> &nbsp;&middot;&nbsp;<a href="https://www.linkedin.com/in/mustafa-soylu-full-stack-developer/" target="_blank" rel="noopener">LinkedIn</a> &nbsp;&middot;&nbsp;<a href="https://x.com/mustafasoylu" target="_blank" rel="noopener">X</a>';
-  $("star-text").textContent=loc.star;$("suggest-text").textContent=loc.suggest;
-  $("privacy-note").textContent=loc.privacyNote;$("offline-note").textContent=loc.offlineNote;$("live-link").textContent=loc.live;
-  try{localStorage.setItem("sa-lang",code);}catch(e){}
-}
-$("lang-select").addEventListener("change",e=>applyLang(e.target.value));
-const sv=(()=>{try{return localStorage.getItem("sa-lang");}catch(e){return null;}})();
-const br=(navigator.language||"en").split("-")[0];
-const supported=Object.keys(LOCALES);
-const init=supported.includes(sv)?sv:(supported.includes(br)?br:"en");
-$("lang-select").value=init;applyLang(init);
-if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+(function(){
+  var btns=document.querySelectorAll('.lb');
+  var secs=document.querySelectorAll('.ls');
+  var LANGS=[["en", "tr", "ar", "es", "pt", "ru", "zh", "de", "fr", "ja"]];
+  var KEY='sylambar-lng';
+  function show(code){
+    secs.forEach(function(s){s.classList.remove('show')});
+    btns.forEach(function(b){b.classList.remove('on')});
+    var s=document.getElementById('l-'+code);
+    var b=document.querySelector('.lb[data-lang="'+code+'"]');
+    if(s){s.classList.add('show');document.documentElement.lang=code;document.documentElement.dir=s.dataset.dir||'ltr';}
+    if(b)b.classList.add('on');
+    var nt=document.getElementById('nav-t');
+    if(nt)nt.textContent=s?s.dataset.title:'';
+    try{localStorage.setItem(KEY,code);}catch(e){}
+  }
+  btns.forEach(function(b){b.addEventListener('click',function(){show(b.dataset.lang);});});
+  var sv=null;try{sv=localStorage.getItem(KEY);}catch(e){}
+  var br=(navigator.language||'en').split('-')[0];
+  show(LANGS.indexOf(sv)>-1?sv:LANGS.indexOf(br)>-1?br:'en');
+  if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){});});
 })();
 </script>
-</body></html>
-<!-- rebuild -->
+</body>
+</html>
