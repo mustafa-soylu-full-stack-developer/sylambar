@@ -1,0 +1,26 @@
+SITE_ADI SylAmbar — Bu Ne İşe Yarar?
+TEMA ambar
+ICON 🗄
+DILLER tr, en
+
+BASLIK SylAmbar — Basitçe Anlatım
+
+BOLUM Neden ayrı bir veritabanı modülü?
+
+LANG_BASLA tr
+METIN MySQL veya MongoDB kurmak için sunucu, para ve teknik bilgi gerekir. SylAmbar bunu tersine çeviriyor: tek bir .ambar dosyası, kurulum yok, sunucu yok. Ve şişmiyor — binlerce kayıt bile sistemi yavaşlatmaz.
+LANG_BITIS
+
+LANG_BASLA en
+METIN Setting up MySQL or MongoDB requires a server, money and technical knowledge. SylAmbar reverses this: a single .ambar file, no setup, no server. And it doesn't bloat — even thousands of records won't slow the system.
+LANG_BITIS
+
+KART_GRID_BASI
+KART Statik Sitede Veritabanı | GitHub Pages'ta bile kayıt ekle, ara, güncelle — sunucu yok | 🌐
+KART Şifreli Depolama | SylSir ile birleşince veriler AES-256-GCM ile korunur | 🔐
+KART Şişmiyor | Shard mimarisi — dosya boyutu kontrol altında, her zaman hızlı | ⚡
+KART Thread-Safe | Aynı anda birden fazla işlem — veri kaybı yok, bozulma yok | 🔒
+KART_GRID_SONU
+
+DUGME 🗄 CRUD Demosunu Dene | /sylambar/#demo | primary
+FOOTER
