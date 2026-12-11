@@ -3,630 +3,335 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-<meta name="description" content="SylAmbar — sıkıştırılmış, parçalı JSON belge veritabanı motoru. Tarayıcıda çalışan gerçek CRUD demo, sharding mimarisi, AES-256-GCM şifreleme desteği.">
-<meta name="keywords" content="JSON veritabanı, localStorage, sharding, CRUD, SYL, açık kaynak, Mustafa SOYLU, embedded database">
-<meta name="theme-color" content="#b45309">
+<meta name="description" content="Şişmeyen JSON Belge Veritabanı — SYL Ekosistemi">
+<meta name="theme-color" content="#f59e0b">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>SylAmbar — JSON Belge Veritabanı</title>
+<title>Şişmeyen JSON Belge Veritabanı</title>
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%231a0e00'/%3E%3Ctext x='50' y='68' font-size='44' text-anchor='middle' fill='%23f59e0b'%3E🗄%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🗄%3C/text%3E%3C/svg%3E">
 <style>
-:root{--bg:#0d0900;--bg2:#161000;--bg3:#1f1800;--fg:#fef3c7;--muted:#a07840;
-  --acc:#f59e0b;--acc2:#f97316;--ok:#22c55e;--err:#ef4444;--border:#2d1f00}
+:root {
+  --bg: #0d0900;
+  --bg2: #161000;
+  --bg3: #1f1800;
+  --fg: #fef3c7;
+  --muted: #a07840;
+  --acc: #f59e0b;
+  --acc2: #f97316;
+  --ok: #22c55e;
+  --err: #ef4444;
+  --border: #2d1f00;
+}
+
 *{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--fg);line-height:1.7}
-code,pre{font-family:'Cascadia Code',Consolas,monospace}
-.container{max-width:1180px;margin:0 auto;padding:0 24px}
-section{padding:72px 0}
-h2{font-size:clamp(1.5rem,3vw,2.2rem);margin-bottom:12px;font-weight:700}
-.accent{color:var(--acc)}
-.sub{color:var(--muted);max-width:720px;margin-bottom:34px;font-size:1.04rem}
-.topbar{position:sticky;top:0;z-index:100;background:rgba(13,9,0,.93);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
-.topbar-inner{display:flex;align-items:center;justify-content:space-between;height:64px;max-width:1180px;margin:0 auto;padding:0 24px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.15rem;text-decoration:none;color:var(--fg)}
-.brand-ic{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--acc),var(--acc2));display:flex;align-items:center;justify-content:center;font-size:1.1rem}
-nav a{color:var(--muted);text-decoration:none;font-size:.93rem;margin-left:24px;transition:color .2s}
-nav a:hover{color:var(--acc)}
-@media(max-width:860px){nav{display:none}}
-.langwrap{position:relative}
-.langbtn{display:flex;align-items:center;gap:7px;background:var(--bg3);border:1px solid var(--border);color:var(--fg);padding:7px 13px;border-radius:9px;cursor:pointer;font-size:.93rem}
-.langmenu{position:absolute;right:0;top:calc(100% + 6px);background:var(--bg2);border:1px solid var(--border);border-radius:11px;min-width:180px;overflow:hidden;box-shadow:0 12px 36px rgba(0,0,0,.55);display:none;z-index:200}
-.langmenu.open{display:block}
-.langmenu button{display:flex;align-items:center;gap:9px;width:100%;padding:10px 15px;background:none;border:none;color:var(--fg);cursor:pointer;font-size:.93rem;text-align:left}
-.langmenu button:hover{background:var(--bg3)}
-.langmenu button.sel{background:rgba(245,158,11,.12);color:var(--acc)}
-.hero{padding:100px 0 80px;background:radial-gradient(600px 300px at 20% 30%,rgba(245,158,11,.1),transparent),radial-gradient(500px 300px at 80% 70%,rgba(249,115,22,.07),transparent)}
-.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}
-@media(max-width:900px){.hero-grid{grid-template-columns:1fr}}
-.hero h1{font-size:clamp(2rem,5vw,3.3rem);font-weight:800;line-height:1.15;margin-bottom:16px}
-.grad{background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
-.lead{font-size:1.1rem;color:var(--muted);margin-bottom:26px;max-width:540px}
-.badge-row{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:24px}
-.pill{background:var(--bg3);border:1px solid var(--border);border-radius:99px;padding:4px 13px;font-size:.8rem;color:var(--muted)}
-.btnrow{display:flex;gap:12px;flex-wrap:wrap}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:11px;font-weight:600;font-size:.96rem;text-decoration:none;cursor:pointer;border:none;transition:transform .15s}
-.btn:hover{transform:translateY(-2px)}
-.btn-primary{background:linear-gradient(90deg,var(--acc),var(--acc2));color:#000;box-shadow:0 8px 28px rgba(245,158,11,.25)}
-.btn-ghost{background:transparent;color:var(--fg);border:1px solid var(--border)}
-.btn-install{background:var(--ok);color:#04140b;display:none}
-.btn-install.show{display:inline-flex}
-/* hero viz - DB schema */
-.hero-db{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:24px;font-family:monospace;font-size:.82rem;line-height:1.6}
-.db-file{background:var(--bg3);border:1px solid rgba(245,158,11,.3);border-radius:8px;padding:12px;margin-bottom:10px}
-.db-fname{color:var(--acc);font-weight:600;margin-bottom:6px}
-.db-rec{color:var(--ok);padding-left:12px}
-.db-rec span{color:var(--muted)}
-/* demo */
-.demo-card{background:var(--bg2);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:20px}
-.demo-head{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;background:var(--bg3);border-bottom:1px solid var(--border);flex-wrap:wrap;gap:10px}
-.demo-title{font-weight:700;font-size:.95rem}
-.demo-body{padding:22px}
-.form-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px}
-.field{display:flex;flex-direction:column;gap:4px}
-.field label{font-size:.8rem;color:var(--muted)}
-input[type=text]{background:var(--bg);border:1px solid var(--border);color:var(--fg);padding:9px 12px;border-radius:9px;font-size:.9rem;outline:none;transition:border-color .2s;width:100%}
-input:focus{border-color:var(--acc)}
-.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
-.ab{padding:9px 18px;border-radius:9px;font-weight:600;cursor:pointer;border:none;transition:transform .12s;font-size:.88rem}
-.ab:hover{transform:translateY(-1px)}
-.ab-ins{background:linear-gradient(90deg,var(--acc),var(--acc2));color:#000}
-.ab-find{background:var(--bg3);border:1px solid var(--border);color:var(--fg)}
-.ab-upd{background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.4);color:var(--acc)}
-.ab-del{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.4);color:var(--err)}
-.ab-clr{background:var(--bg3);border:1px solid var(--border);color:var(--muted)}
-.output-area{background:#070500;border:1px solid var(--border);border-radius:9px;padding:12px;min-height:52px;font-family:monospace;font-size:.83rem;white-space:pre-wrap;color:var(--ok);overflow-x:auto;max-height:280px;overflow-y:auto}
-.output-area.err{color:var(--err)}
-/* stats bar */
-.stats-bar{display:flex;gap:12px;flex-wrap:wrap;padding:14px 20px;background:var(--bg3);border-top:1px solid var(--border);font-size:.82rem}
-.stat-item{display:flex;gap:6px;align-items:center}
-.stat-label{color:var(--muted)}
-.stat-val{color:var(--acc);font-weight:700;font-family:monospace}
-/* tablo */
-.rec-table{width:100%;border-collapse:collapse;font-size:.84rem}
-.rec-table th{background:var(--bg3);padding:9px 12px;text-align:left;border-bottom:2px solid var(--border);color:var(--muted);font-size:.78rem;text-transform:uppercase}
-.rec-table td{padding:9px 12px;border-bottom:1px solid var(--border);vertical-align:middle}
-.rec-table tr:last-child td{border-bottom:none}
-.rec-table tr:hover td{background:var(--bg3)}
-.id-cell{color:var(--muted);font-size:.75rem;font-family:monospace}
-.del-btn{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);color:var(--err);padding:4px 10px;border-radius:6px;cursor:pointer;font-size:.75rem}
-/* feature / arch */
-.feat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
-.feat{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:24px;transition:border-color .2s,transform .2s}
-.feat:hover{border-color:rgba(245,158,11,.35);transform:translateY(-3px)}
-.feat .ic{font-size:1.8rem;margin-bottom:12px}
-.feat h3{font-size:1.05rem;margin-bottom:8px}
-.feat p{color:var(--muted);font-size:.93rem}
-/* shard viz */
-.shard-viz{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:20px}
-.shard-box{background:var(--bg3);border:1px solid rgba(245,158,11,.3);border-radius:10px;padding:14px;text-align:center}
-.shard-box .sname{color:var(--acc);font-weight:700;font-family:monospace;font-size:.88rem;margin-bottom:6px}
-.shard-box .sinfo{color:var(--muted);font-size:.78rem}
-/* share footer */
-.share-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(50px,1fr));gap:7px}
-.share-item{display:flex;align-items:center;justify-content:center;height:50px;background:var(--bg3);border:1px solid var(--border);border-radius:11px;transition:all .15s;text-decoration:none}
-.share-item:hover{border-color:var(--acc);transform:translateY(-3px)}
-.share-item svg{width:22px;height:22px;fill:var(--muted);transition:fill .15s}
-.share-item:hover svg{fill:var(--acc)}
-footer{border-top:1px solid var(--border);padding:48px 0 36px;background:var(--bg2)}
-.foot-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:36px;margin-bottom:32px}
-@media(max-width:780px){.foot-grid{grid-template-columns:1fr}}
-.foot-col h4{font-size:.93rem;margin-bottom:12px}
-.foot-col a{display:block;color:var(--muted);text-decoration:none;font-size:.88rem;padding:3px 0;transition:color .15s}
-.foot-col a:hover{color:var(--acc)}
-.devline{display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap;padding-top:24px;border-top:1px solid var(--border);font-size:.88rem;color:var(--muted)}
-.devline a{color:var(--muted);text-decoration:none;transition:color .15s}
-.devline a:hover{color:var(--acc)}
-.badge{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:7px;font-size:.78rem;border:1px solid var(--border)}
-.badge.gh{background:#000;color:#fff}.badge.li{background:#0077B5;color:#fff}.badge.x{background:#000;color:#fff}
-.lang-content{display:none}.lang-content.active{display:block}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+  background:var(--bg);color:var(--fg);line-height:1.75;min-height:100vh}
+code,pre{font-family:'Cascadia Code','Fira Code',Consolas,monospace}
+a{color:var(--acc);text-decoration:none}
+a:hover{text-decoration:underline}
+
+/* ---- Topbar ---- */
+.sg-topbar{position:sticky;top:0;z-index:100;
+  background:color-mix(in srgb,var(--bg) 92%,transparent);
+  backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+.sg-topbar-inner{display:flex;align-items:center;justify-content:space-between;
+  height:64px;max-width:1180px;margin:0 auto;padding:0 24px}
+.sg-brand{display:flex;align-items:center;gap:10px;font-weight:700;
+  font-size:1.1rem;color:var(--fg);text-decoration:none}
+.sg-brand:hover{text-decoration:none;color:var(--acc)}
+.sg-nav{display:flex;gap:24px}
+.sg-nav a{color:var(--muted);font-size:.93rem;transition:color .2s}
+.sg-nav a:hover{color:var(--acc);text-decoration:none}
+@media(max-width:860px){.sg-nav{display:none}}
+
+/* ---- Lang dropdown ---- */
+.sg-langwrap{position:relative}
+.sg-langbtn{display:flex;align-items:center;gap:7px;background:var(--bg3);
+  border:1px solid var(--border);color:var(--fg);padding:7px 13px;
+  border-radius:9px;cursor:pointer;font-size:.93rem}
+.sg-langbtn:hover{border-color:var(--acc)}
+.sg-langmenu{position:absolute;right:0;top:calc(100% + 6px);background:var(--bg2);
+  border:1px solid var(--border);border-radius:11px;min-width:170px;
+  overflow:hidden;box-shadow:0 12px 36px rgba(0,0,0,.55);display:none;z-index:200}
+.sg-langmenu.acik{display:block}
+.sg-langmenu button{display:flex;align-items:center;gap:9px;width:100%;
+  padding:10px 14px;background:none;border:none;color:var(--fg);
+  cursor:pointer;font-size:.93rem;text-align:left}
+.sg-langmenu button:hover{background:var(--bg3)}
+.sg-langmenu button.secili{background:color-mix(in srgb,var(--acc) 15%,transparent);color:var(--acc)}
+
+/* ---- Main & Container ---- */
+.sg-main{flex:1;padding:0}
+.sg-container{max-width:1180px;margin:0 auto;padding:48px 24px}
+
+/* ---- Lang içerik ---- */
+.lang-icerik{display:none}
+.lang-icerik.aktif{display:block}
 [dir="rtl"]{text-align:right}
-@media(max-width:620px){section{padding:52px 0}.hero{padding:68px 0 56px}}
+
+/* ---- Tipografi ---- */
+.sg-baslik{font-size:clamp(2rem,5vw,3.4rem);font-weight:800;
+  line-height:1.15;margin-bottom:18px;
+  background:linear-gradient(90deg,var(--acc),var(--acc2));
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.sg-alt-baslik{font-size:clamp(1.4rem,3vw,2.1rem);font-weight:700;
+  margin:36px 0 14px;color:var(--fg)}
+.sg-bolum{font-size:1.1rem;font-weight:700;color:var(--acc);
+  margin:28px 0 10px;padding-left:14px;
+  border-left:4px solid var(--acc)}
+.sg-metin{color:var(--muted);max-width:760px;margin-bottom:14px;font-size:1rem}
+.sg-alinti{background:var(--bg2);border-left:4px solid var(--acc);
+  padding:14px 20px;border-radius:0 10px 10px 0;margin:16px 0;
+  color:var(--muted);font-style:italic}
+.sg-uyari{background:color-mix(in srgb,var(--err) 12%,transparent);
+  border:1px solid color-mix(in srgb,var(--err) 40%,transparent);
+  border-radius:10px;padding:14px 18px;margin:16px 0;color:var(--fg)}
+.sg-bilgi{background:color-mix(in srgb,var(--acc) 10%,transparent);
+  border:1px solid color-mix(in srgb,var(--acc) 30%,transparent);
+  border-radius:10px;padding:14px 18px;margin:16px 0;color:var(--fg)}
+.sg-cizgi{border:none;border-top:1px solid var(--border);margin:32px 0}
+.sg-bosluk{height:24px}
+
+/* ---- Kod ---- */
+.sg-kod{background:var(--bg2);border:1px solid var(--border);border-radius:12px;
+  padding:18px 20px;overflow-x:auto;margin:16px 0;font-size:.88rem;
+  line-height:1.75;color:var(--ok)}
+.sg-kod-satir{background:var(--bg2);border:1px solid var(--border);
+  border-radius:5px;padding:2px 8px;font-size:.88em}
+
+/* ---- Liste ---- */
+.sg-liste{padding-left:22px;margin:12px 0;color:var(--muted)}
+.sg-liste li{margin-bottom:6px;line-height:1.65}
+
+/* ---- Tablo ---- */
+.sg-tablo-wrap{overflow-x:auto;margin:16px 0}
+.sg-tablo{width:100%;border-collapse:collapse;font-size:.9rem}
+.sg-tablo th{background:var(--bg3);padding:10px 14px;text-align:left;
+  border-bottom:2px solid var(--border);color:var(--muted);font-size:.8rem;text-transform:uppercase}
+.sg-tablo td{padding:10px 14px;border-bottom:1px solid var(--border)}
+.sg-tablo tr:last-child td{border-bottom:none}
+.sg-tablo tr:hover td{background:var(--bg3)}
+
+/* ---- Kart ---- */
+.sg-kart-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin:20px 0}
+.sg-kart{background:var(--bg2);border:1px solid var(--border);border-radius:16px;
+  padding:24px;transition:border-color .2s,transform .2s}
+.sg-kart:hover{border-color:color-mix(in srgb,var(--acc) 40%,transparent);transform:translateY(-3px)}
+.sg-kart-ic{font-size:2rem;margin-bottom:12px}
+.sg-kart h3{font-size:1.05rem;margin-bottom:8px}
+.sg-kart p{color:var(--muted);font-size:.93rem}
+
+/* ---- Özellik ---- */
+.sg-ozellik-grid{display:flex;flex-direction:column;gap:14px;margin:16px 0}
+.sg-ozellik{display:flex;gap:16px;padding:18px;background:var(--bg2);
+  border:1px solid var(--border);border-radius:12px;align-items:flex-start}
+.sg-ozellik-ic{font-size:1.5rem;flex-shrink:0}
+.sg-ozellik p{color:var(--muted);font-size:.9rem;margin-top:4px}
+
+/* ---- Stat ---- */
+.sg-stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:20px 0}
+.sg-stat{background:var(--bg2);border:1px solid var(--border);border-radius:12px;
+  padding:20px;text-align:center}
+.sg-stat-num{font-size:2rem;font-weight:800;color:var(--acc);font-family:monospace}
+.sg-stat-lbl{font-size:.8rem;color:var(--muted);margin-top:4px}
+
+/* ---- Kutu & Badge ---- */
+.sg-kutu{border-radius:8px;margin:12px 0;display:inline-block}
+.sg-badge{display:inline-flex;align-items:center;padding:4px 12px;
+  border-radius:99px;font-size:.8rem;font-weight:600;color:#000;margin:3px}
+
+/* ---- Button ---- */
+.sg-btn{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;
+  border-radius:11px;font-weight:600;font-size:.96rem;text-decoration:none;
+  cursor:pointer;border:none;transition:transform .15s,opacity .15s;margin:4px}
+.sg-btn:hover{transform:translateY(-2px);text-decoration:none;opacity:.92}
+.sg-btn-primary{background:linear-gradient(90deg,var(--acc),var(--acc2));color:#000}
+.sg-btn-secondary{background:var(--bg3);color:var(--fg);border:1px solid var(--border)}
+.sg-btn-ghost{background:transparent;color:var(--fg);border:1px solid var(--border)}
+.sg-btn-install{background:var(--ok);color:#04140b}
+.sg-link{color:var(--acc)}
+
+/* ---- PWA ---- */
+.sg-pwa-box{background:color-mix(in srgb,var(--ok) 8%,transparent);
+  border:1px solid color-mix(in srgb,var(--ok) 30%,transparent);
+  border-radius:16px;padding:32px;text-align:center;margin:24px 0}
+.sg-pwa-box h3{font-size:1.3rem;margin-bottom:8px}
+.sg-pwa-box p{color:var(--muted);margin-bottom:16px}
+.sg-dev-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+  gap:12px;margin-top:20px;text-align:left}
+.sg-dev-card{background:var(--bg2);border:1px solid var(--border);border-radius:11px;padding:16px}
+.sg-dev-card h4{margin-bottom:8px}
+.sg-dev-card ol{padding-left:18px;color:var(--muted);font-size:.88rem}
+
+/* ---- Share ---- */
+.sg-share-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(50px,1fr));gap:7px;margin:16px 0}
+.sg-share-item{display:flex;align-items:center;justify-content:center;
+  height:50px;background:var(--bg3);border:1px solid var(--border);
+  border-radius:11px;transition:all .15s}
+.sg-share-item:hover{border-color:var(--acc);transform:translateY(-3px)}
+.sg-share-item svg{width:22px;height:22px;fill:var(--muted)}
+.sg-share-item:hover svg{fill:var(--acc)}
+
+/* ---- Section ---- */
+.sg-section{padding:48px 0;border-bottom:1px solid var(--border)}
+.sg-section:last-child{border-bottom:none}
+
+/* ---- Footer ---- */
+.sg-footer{border-top:1px solid var(--border);padding:36px 0 28px;background:var(--bg2)}
+.sg-footer-row{display:flex;align-items:center;justify-content:center;
+  gap:16px;flex-wrap:wrap;font-size:.9rem;color:var(--muted)}
+.sg-footer-row a{color:var(--muted)}
+.sg-footer-row a:hover{color:var(--acc)}
+.sg-footer-note{text-align:center;color:var(--muted);font-size:.78rem;margin-top:10px}
+
+/* ---- Responsive ---- */
+@media(max-width:620px){
+  .sg-container{padding:36px 16px}
+  .sg-baslik{font-size:clamp(1.6rem,8vw,2.4rem)}
+}
+
 </style>
 </head>
 <body>
-
-<header class="topbar">
-  <div class="topbar-inner">
-    <a class="brand" href="https://mustafa-soylu-full-stack-developer.github.io/sylambar/"><span class="brand-ic">🗄</span> SylAmbar</a>
-    <nav>
-      <a href="#demo">Canlı Demo</a>
-      <a href="#mimari">Mimari</a>
-      <a href="#python">Python API</a>
-      <a href="#ozellikler">Özellikler</a>
+<header class="sg-topbar">
+  <div class="sg-topbar-inner">
+    <a class="sg-brand" href=".">🗄 SylAmbar — JSON Veritabanı</a>
+    <nav class="sg-nav">
+    <a href="#demo">Demo</a>
+    <a href="#mimari">Mimari</a>
+    <a href="#python">Python API</a>
     </nav>
-    <div class="langwrap">
-      <button class="langbtn" id="langbtn"><span id="curflag">🇹🇷</span> <span id="cur">Türkçe</span> ▾</button>
-      <div class="langmenu" id="langmenu">
-        <button data-lang-set="tr">🇹🇷 Türkçe</button>
-        <button data-lang-set="en">🇬🇧 English</button>
-        <button data-lang-set="de">🇩🇪 Deutsch</button>
-        <button data-lang-set="fr">🇫🇷 Français</button>
-        <button data-lang-set="ar">🇸🇦 العربية</button>
-        <button data-lang-set="ja">🇯🇵 日本語</button>
+    <div class="sg-langwrap">
+      <button class="sg-langbtn" id="langbtn">
+        <span id="curflag">🌐</span> <span id="cur">Dil</span> ▾
+      </button>
+      <div class="sg-langmenu" id="langmenu">
+        <button data-lang-set="tr">🇹🇷 TR</button>
+        <button data-lang-set="en">🇬🇧 EN</button>
+        <button data-lang-set="de">🇩🇪 DE</button>
+        <button data-lang-set="fr">🇫🇷 FR</button>
       </div>
     </div>
   </div>
 </header>
-
-<section class="hero">
-  <div class="container hero-grid">
-    <div>
-      <div class="lang-content active" data-lang-id="tr">
-        <h1>Tek Dosya <span class="grad">JSON Veritabanı</span></h1>
-        <p class="lead">SylAmbar, şişmeyen, shard tabanlı, atomik yazan, thread-safe bir JSON belge deposudur. SYL ekosisteminin kalıcı depolama katmanı. Sunucu gerekmez, kurulum yok.</p>
-      </div>
-      <div class="lang-content" data-lang-id="en">
-        <h1>Single-File <span class="grad">JSON Database</span></h1>
-        <p class="lead">SylAmbar is a non-bloating, shard-based, atomically-writing, thread-safe JSON document store. The persistent storage layer of the SYL ecosystem. No server, no setup.</p>
-      </div>
-      <div class="lang-content" data-lang-id="de">
-        <h1>Einzeldatei-<span class="grad">JSON-Datenbank</span></h1>
-        <p class="lead">SylAmbar ist ein nicht-aufblähender, shard-basierter, atomisch schreibender, thread-sicherer JSON-Dokumentenspeicher. Kein Server, keine Installation.</p>
-      </div>
-      <div class="lang-content" data-lang-id="fr">
-        <h1>Base de données <span class="grad">JSON monofichier</span></h1>
-        <p class="lead">SylAmbar est un stockage de documents JSON non-gonflant, basé sur des shards, atomique et thread-safe. Couche de stockage persistant de l'écosystème SYL.</p>
-      </div>
-      <div class="lang-content" data-lang-id="ar" dir="rtl">
-        <h1>قاعدة بيانات <span class="grad">JSON بملف واحد</span></h1>
-        <p class="lead">SylAmbar هو مخزن وثائق JSON آمن، قائم على الأجزاء، يكتب بشكل ذري. طبقة التخزين الدائم لمنظومة SYL.</p>
-      </div>
-      <div class="lang-content" data-lang-id="ja">
-        <h1>単一ファイル<span class="grad">JSONデータベース</span></h1>
-        <p class="lead">SylAmbarは膨張しない、シャードベース、原子的書き込み、スレッドセーフなJSONドキュメントストアです。</p>
-      </div>
-      <div class="badge-row">
-        <span class="pill">🗄 JSON Belge Deposu</span>
-        <span class="pill">⚡ Atomik Yazma</span>
-        <span class="pill">🔀 Shard Mimarisi</span>
-        <span class="pill">🔐 Şifreleme Kancaları</span>
-      </div>
-      <div class="btnrow">
-        <a class="btn btn-primary" href="#demo">🗄 Canlı Demo</a>
-        <a class="btn btn-ghost" href="https://github.com/mustafa-soylu-full-stack-developer/sylambar" target="_blank" rel="noopener">⌨ GitHub</a>
-        <button class="btn btn-install" id="installBtn">📱 Yükle</button>
-      </div>
-    </div>
-    <div class="hero-db">
-      <div class="db-file">
-        <div class="db-fname">📄 kullanicilar.ambar</div>
-        <div class="db-rec">{ <span>"_id"</span>: "u001", <span>"ad"</span>: "Mustafa", <span>"sehir"</span>: "İstanbul" }</div>
-        <div class="db-rec">{ <span>"_id"</span>: "u002", <span>"ad"</span>: "Ayşe", <span>"sehir"</span>: "Ankara" }</div>
-      </div>
-      <div class="db-file">
-        <div class="db-fname">📄 urunler.ambar</div>
-        <div class="db-rec">{ <span>"_id"</span>: "p001", <span>"ad"</span>: "SYL Motor", <span>"versiyon"</span>: "2.655" }</div>
-        <div class="db-rec">{ <span>"_id"</span>: "p002", <span>"ad"</span>: "SylAmbar", <span>"lisans"</span>: "MIT" }</div>
-      </div>
-      <div style="color:var(--muted);font-size:.78rem;margin-top:10px">
-        🔒 AES-256-GCM şifrelenmiş • 128MB limit • Atomik kayıt
-      </div>
-    </div>
+<main class="sg-main">
+<div class="sg-container">
+<section class="sg-section" id="hero">
+<h1 class="sg-baslik">Şişmeyen JSON Belge Veritabanı</h1>
+<!-- SYL: LANG_BASLA tr -->
+<p class="sg-metin">Tek dosya, atomik yazma, thread-safe, shard tabanlı JSON deposu. Sunucu gerekmez. AES-256-GCM şifreleme kancaları dahil.</p>
+<!-- SYL: LANG_BITIS  -->
+<!-- SYL: LANG_BASLA en -->
+<p class="sg-metin">Single-file, atomic-write, thread-safe, shard-based JSON store. No server required. AES-256-GCM encryption hooks included.</p>
+<!-- SYL: LANG_BITIS  -->
+<div class="sg-stat-grid">
+<div class="sg-stat"><div class="sg-stat-num">Atomik</div><div class="sg-stat-lbl">Yazma Modu</div></div>
+<div class="sg-stat"><div class="sg-stat-num">128MB</div><div class="sg-stat-lbl">Maksimum Boyut</div></div>
+<div class="sg-stat"><div class="sg-stat-num">Shard</div><div class="sg-stat-lbl">Mimari</div></div>
+<div class="sg-stat"><div class="sg-stat-num">MIT</div><div class="sg-stat-lbl">Lisans</div></div>
+</div>
+<a href="#demo" class="sg-btn sg-btn-primary">🗄 Canlı Demo</a>
+<a href="https://github.com/mustafa-soylu-full-stack-developer/sylambar" class="sg-btn sg-btn-ghost">⌨ GitHub</a>
+<div class="sg-pwa-box">
+  <h3>📱 Cihazına Yükle</h3>
+  <p>İnternetsiz çalışır · Reklam yok · Veri toplanmaz</p>
+  <button class="sg-btn sg-btn-install" id="pwaBtn" style="display:none">📱 Ana Sayfana Ekle</button>
+  <div class="sg-dev-grid">
+    <div class="sg-dev-card"><h4>🤖 Android</h4><ol><li>Chrome ile açın</li><li>⋮ → Ana ekrana ekle</li></ol></div>
+    <div class="sg-dev-card"><h4>🍎 iPhone</h4><ol><li>Safari ile açın</li><li>Paylaş ↑ → Ana Ekrana Ekle</li></ol></div>
+    <div class="sg-dev-card"><h4>💻 PC</h4><ol><li>Chrome/Edge ile açın</li><li>⊕ → Yükle</li></ol></div>
   </div>
+</div>
+<script>
+var dp=null;
+window.addEventListener('beforeinstallprompt',function(e){
+  e.preventDefault();dp=e;
+  var b=document.getElementById('pwaBtn');
+  if(b) b.style.display='inline-flex';
+});
+var pb=document.getElementById('pwaBtn');
+if(pb) pb.addEventListener('click',function(){if(dp){dp.prompt();dp=null;}});
+</script>
 </section>
-
-<!-- DEMO -->
-<section id="demo" style="background:var(--bg2)">
-  <div class="container">
-    <h2>🗄 <span class="accent">Canlı CRUD Demo</span></h2>
-    <div class="lang-content active" data-lang-id="tr"><p class="sub">SylAmbar'ın tarayıcı versiyonu localStorage ile çalışır. Kayıt ekleyin, arayın, güncelleyin, silin — tüm veriler gerçek zamanlı olarak depolanır. Sayfayı kapatsanız bile veri kalır.</p></div>
-    <div class="lang-content" data-lang-id="en"><p class="sub">The browser version of SylAmbar works with localStorage. Insert, find, update, delete — all data is stored in real time. Data persists even if you close the page.</p></div>
-    <div class="lang-content" data-lang-id="de"><p class="sub">Die Browser-Version von SylAmbar arbeitet mit localStorage. Einfügen, Suchen, Aktualisieren, Löschen — alle Daten werden in Echtzeit gespeichert.</p></div>
-    <div class="lang-content" data-lang-id="fr"><p class="sub">La version navigateur de SylAmbar fonctionne avec localStorage. Insérer, rechercher, mettre à jour, supprimer — toutes les données sont stockées en temps réel.</p></div>
-    <div class="lang-content" data-lang-id="ar" dir="rtl"><p class="sub">نسخة المتصفح من SylAmbar تعمل مع localStorage. أدخل، ابحث، عدّل، احذف — تُحفظ البيانات في الوقت الفعلي.</p></div>
-    <div class="lang-content" data-lang-id="ja"><p class="sub">SylAmbarのブラウザ版はlocalStorageで動作します。挿入、検索、更新、削除 — すべてのデータがリアルタイムで保存されます。</p></div>
-
-    <!-- Kayıt Ekleme -->
-    <div class="demo-card">
-      <div class="demo-head">
-        <span class="demo-title">➕ Kayıt Ekle (INSERT)</span>
-        <span style="font-size:.8rem;color:var(--muted)">Tablo: <code id="tableLabel" style="color:var(--acc)">musteriler</code></span>
-      </div>
-      <div class="demo-body">
-        <div class="form-row">
-          <div class="field"><label>Ad / Name</label><input type="text" id="f_ad" placeholder="Mustafa SOYLU" value="Mustafa SOYLU"></div>
-          <div class="field"><label>Şehir / City</label><input type="text" id="f_sehir" placeholder="İstanbul" value="İstanbul"></div>
-          <div class="field"><label>Kategori / Category</label><input type="text" id="f_kat" placeholder="geliştirici" value="geliştirici"></div>
-          <div class="field"><label>Puan / Score</label><input type="text" id="f_puan" placeholder="95" value="95"></div>
-        </div>
-        <div class="btn-row">
-          <button class="ab ab-ins" onclick="doInsert()">➕ Ekle / Insert</button>
-          <button class="ab ab-clr" onclick="clearForm()">✕ Temizle</button>
-        </div>
-        <div class="output-area" id="insertOut">Kayıt eklemek için formu doldurun ve Ekle'ye basın.</div>
-      </div>
-    </div>
-
-    <!-- Sorgulama -->
-    <div class="demo-card">
-      <div class="demo-head">
-        <span class="demo-title">🔍 Sorgula (FIND / FILTER)</span>
-      </div>
-      <div class="demo-body">
-        <div class="form-row" style="margin-bottom:12px">
-          <div class="field"><label>Filtre — Alan / Field</label><input type="text" id="q_field" placeholder="sehir" value=""></div>
-          <div class="field"><label>Filtre — Değer / Value</label><input type="text" id="q_val" placeholder="İstanbul" value=""></div>
-        </div>
-        <div class="btn-row">
-          <button class="ab ab-find" onclick="doFind()">🔍 Tümünü Getir</button>
-          <button class="ab ab-find" onclick="doFindFilter()">🔍 Filtreli Getir</button>
-          <button class="ab ab-clr" onclick="clearDB()">🗑 Tüm Veriyi Sil</button>
-        </div>
-        <div style="overflow-x:auto;margin-top:14px">
-          <table class="rec-table" id="recTable">
-            <thead><tr><th>_id</th><th>ad</th><th>şehir</th><th>kategori</th><th>puan</th><th>_zaman</th><th></th></tr></thead>
-            <tbody id="recBody"></tbody>
-          </table>
-        </div>
-      </div>
-      <div class="stats-bar">
-        <span class="stat-item"><span class="stat-label">Kayıt:</span><span class="stat-val" id="statCount">0</span></span>
-        <span class="stat-item"><span class="stat-label">Depolama:</span><span class="stat-val" id="statSize">0 B</span></span>
-        <span class="stat-item"><span class="stat-label">Tablo:</span><span class="stat-val">musteriler</span></span>
-        <span class="stat-item"><span class="stat-label">Motor:</span><span class="stat-val">SylAmbar Browser v1</span></span>
-      </div>
-    </div>
-
-    <!-- Güvenlik testi -->
-    <div class="demo-card">
-      <div class="demo-head"><span class="demo-title">🛡 Güvenlik Testleri</span></div>
-      <div class="demo-body">
-        <p style="color:var(--muted);font-size:.88rem;margin-bottom:14px">SylAmbar, güvensiz erişim girişimlerini otomatik reddeder. Aşağıdaki testleri deneyin:</p>
-        <div class="btn-row">
-          <button class="ab ab-del" onclick="secTest('../evil.ambar')">✗ Yol çıkışı dene</button>
-          <button class="ab ab-del" onclick="secTest('data.json')">✗ .json uzantısı</button>
-          <button class="ab ab-del" onclick="secTest('')">✗ Boş dosya adı</button>
-          <button class="ab ab-ins" onclick="secTest('guvenli.ambar')">✓ Geçerli dosya</button>
-        </div>
-        <div class="output-area" id="secOut">Güvenlik testi için butona basın.</div>
-      </div>
-    </div>
-  </div>
+<section class="sg-section" id="mimari">
+<h2 class="sg-alt-baslik">Shard Mimarisi — Neden Şişmez?</h2>
+<div class="sg-tablo-wrap"><table class="sg-tablo"><thead><tr><th>Özellik</th><th>Klasik Yaklaşım</th><th>SylAmbar</th></tr></thead><tbody>
+<tr><td>Veri depolama</td><td>Tek büyük dosya</td><td>Shard parçaları</td></tr>
+<tr><td>Yavaşlama</td><td>Kayıt arttıkça yavaşlar</td><td>Sabit hız</td></tr>
+<tr><td>Bellek</td><td>Tüm dosya RAM'e yüklenir</td><td>Lazy Loading</td></tr>
+<tr><td>Güvenlik</td><td>Şifreleme ayrı</td><td>Dahili kancalar</td></tr>
+</tbody></table></div>
+<pre class="sg-kod"><code># Temel kullanım</code></pre>
+<p class="sg-metin">from syl.ambar import SylAmbarMotoru</p>
+<p class="sg-metin">db = SylAmbarMotoru(&quot;veri.ambar&quot;, root=Path.cwd())</p>
+<p class="sg-metin">db.insert(&quot;kullanicilar&quot;, {&quot;ad&quot;: &quot;Mustafa&quot;, &quot;sehir&quot;: &quot;Istanbul&quot;})</p>
+<p class="sg-metin">sonuc = db.find(&quot;kullanicilar&quot;, {&quot;sehir&quot;: &quot;Istanbul&quot;})</p>
+<p class="sg-metin">db.update(&quot;kullanicilar&quot;, {&quot;ad&quot;: &quot;Mustafa&quot;}, {&quot;puan&quot;: 100})</p>
+<p class="sg-metin">db.delete(&quot;kullanicilar&quot;, {&quot;ad&quot;: &quot;Test&quot;})</p>
+<p class="sg-metin">from syl.sylsir import SylsirMotoru</p>
+<p class="sg-metin">sir = SylsirMotoru(os.urandom(32))</p>
+<p class="sg-metin">db_sifr = SylAmbarMotoru(&quot;gizli.ambar&quot;, root=Path.cwd(),</p>
+<p class="sg-metin">encrypt_hook=sir.encrypt,</p>
+<p class="sg-metin">decrypt_hook=sir.decrypt)</p>
 </section>
-
-<!-- MİMARİ -->
-<section id="mimari">
-  <div class="container">
-    <h2>🏗 <span class="accent">Shard Mimarisi</span></h2>
-    <div class="lang-content active" data-lang-id="tr">
-      <p class="sub">Binlerce kayıt tek dosyada şişmek yerine, SylAmbar veriyi tarihe, kategoriye ve ID aralığına göre küçük parçalara böler. Sadece ihtiyaç duyulan parça okunur (Lazy Loading).</p>
-    </div>
-    <div class="lang-content" data-lang-id="en">
-      <p class="sub">Instead of bloating a single file with thousands of records, SylAmbar splits data into small chunks by date, category and ID range. Only the needed chunk is read (Lazy Loading).</p>
-    </div>
-    <div class="lang-content" data-lang-id="de"><p class="sub">Anstatt eine einzige Datei mit Tausenden von Datensätzen aufzublähen, teilt SylAmbar Daten in kleine Teile auf. Nur der benötigte Teil wird gelesen (Lazy Loading).</p></div>
-    <div class="lang-content" data-lang-id="fr"><p class="sub">Au lieu de gonfler un seul fichier, SylAmbar divise les données en petits morceaux. Seul le morceau nécessaire est lu (Lazy Loading).</p></div>
-    <div class="lang-content" data-lang-id="ar" dir="rtl"><p class="sub">بدلاً من تضخيم ملف واحد، يقسّم SylAmbar البيانات إلى أجزاء صغيرة. يُقرأ الجزء المطلوب فقط.</p></div>
-    <div class="lang-content" data-lang-id="ja"><p class="sub">単一ファイルを膨張させる代わりに、SylAmbarはデータを小さなチャンクに分割します。必要なチャンクのみが読み込まれます。</p></div>
-    <div class="shard-viz">
-      <div class="shard-box"><div class="sname">shard_2024_01.ambar</div><div class="sinfo">Ocak 2024<br>~500 kayıt<br>128 KB</div></div>
-      <div class="shard-box"><div class="sname">shard_2024_06.ambar</div><div class="sinfo">Haziran 2024<br>~800 kayıt<br>210 KB</div></div>
-      <div class="shard-box"><div class="sname">shard_users_a.ambar</div><div class="sname" style="font-size:.7rem">ID: a000-a999</div><div class="sinfo">Alfabe: A<br>~300 kayıt</div></div>
-      <div class="shard-box"><div class="sname">shard_hot.ambar</div><div class="sinfo">Son 24 saat<br>Sık erişilen<br>Önbellekte</div></div>
-      <div class="shard-box"><div class="sname">shard_archive.ambar</div><div class="sinfo">Eski veriler<br>Sıkıştırılmış<br>Nadiren okunan</div></div>
-    </div>
-    <div style="margin-top:28px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px">
-      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:18px">
-        <h4 style="margin-bottom:8px;color:var(--acc)">Neden Şişmez?</h4>
-        <ul style="color:var(--muted);padding-left:18px;font-size:.88rem;line-height:1.9">
-          <li>Her shard maksimum boyut sınırı</li>
-          <li>Dolu shard → yeni shard otomatik</li>
-          <li>Silinen kayıtlar sıkıştırılır</li>
-          <li>Orphan temizleme (GC)</li>
-        </ul>
-      </div>
-      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:18px">
-        <h4 style="margin-bottom:8px;color:var(--acc)">Atomik Yazma</h4>
-        <ul style="color:var(--muted);padding-left:18px;font-size:.88rem;line-height:1.9">
-          <li>Geçici dosyaya yaz</li>
-          <li>Doğrula (checksum)</li>
-          <li>Rename ile atomik koy</li>
-          <li>Yarım yazma imkânsız</li>
-        </ul>
-      </div>
-      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:18px">
-        <h4 style="margin-bottom:8px;color:var(--acc)">Thread Safety</h4>
-        <ul style="color:var(--muted);padding-left:18px;font-size:.88rem;line-height:1.9">
-          <li>Dosya başına threading.Lock</li>
-          <li>Eşzamanlı okuma ✓</li>
-          <li>Eşzamanlı yazma güvenli</li>
-          <li>Deadlock önleme</li>
-        </ul>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- PYTHON API -->
-<section id="python" style="background:var(--bg2)">
-  <div class="container">
-    <h2>🐍 <span class="accent">Python API</span></h2>
-    <div style="background:var(--bg);border:1px solid var(--border);border-radius:14px;overflow:hidden">
-      <div style="display:flex;justify-content:space-between;padding:10px 16px;background:var(--bg3);border-bottom:1px solid var(--border)">
-        <span style="color:var(--muted);font-size:.82rem">sylambar_ornek.py</span>
-        <button onclick="copyPyCode()" style="background:none;border:1px solid var(--border);color:var(--muted);border-radius:7px;padding:4px 11px;cursor:pointer;font-size:.78rem" id="cpyBtn">⧉ Kopyala</button>
-      </div>
-      <pre style="padding:20px;font-size:.85rem;line-height:1.75;overflow-x:auto;color:var(--fg)" id="pyCode"><span style="color:#a07840">from</span> <span style="color:var(--acc2)">syl.ambar</span> <span style="color:#a07840">import</span> SylAmbarMotoru, AmbarError
-<span style="color:#a07840">from</span> <span style="color:var(--acc2)">pathlib</span> <span style="color:#a07840">import</span> Path
-
-<span style="color:#a07840"># Veritabanı aç (proje dizininde)</span>
-db = SylAmbarMotoru("kullanicilar.ambar", root=Path.cwd())
-
-<span style="color:#a07840"># INSERT — kayıt ekle</span>
-db.insert("musteriler", {
-    "ad": "Mustafa SOYLU",
-    "sehir": "İstanbul",
-    "etiket": ["kurucu", "geliştirici"]
-})
-
-<span style="color:#a07840"># FIND — tümünü getir</span>
-hepsi = db.find("musteriler", {})
-print(f"{len(hepsi)} kayıt bulundu")
-
-<span style="color:#a07840"># FIND — filtreli</span>
-istanbul = db.find("musteriler", {"sehir": "İstanbul"})
-print(istanbul)
-
-<span style="color:#a07840"># UPDATE — güncelle</span>
-db.update(
-    "musteriler",
-    {"ad": "Mustafa SOYLU"},
-    {"puan": 100}
-)
-
-<span style="color:#a07840"># DELETE — sil</span>
-db.delete("musteriler", {"ad": "Silinecek"})
-
-<span style="color:#a07840"># GÜVENLİK: yol çıkışı reddedilir</span>
-<span style="color:#a07840">try</span>:
-    SylAmbarMotoru("../etc/passwd", root=Path.cwd())
-<span style="color:#a07840">except</span> AmbarError <span style="color:#a07840">as</span> e:
-    print(f"Reddedildi: {e}")
-
-<span style="color:#a07840"># ŞİFRELEME kancaları</span>
-<span style="color:#a07840">from</span> <span style="color:var(--acc2)">syl.sylsir</span> <span style="color:#a07840">import</span> SylsirMotoru
-<span style="color:#a07840">import</span> os
-key = os.urandom(32)
-sir = SylsirMotoru(key)
-db_encrypted = SylAmbarMotoru(
-    "sifreli.ambar", root=Path.cwd(),
-    encrypt_hook=sir.encrypt,
-    decrypt_hook=sir.decrypt
-)</pre>
-    </div>
-  </div>
-</section>
-
-<!-- ÖZELLİKLER -->
-<section id="ozellikler">
-  <div class="container">
-    <h2><span class="accent">Özellikler</span> / Features</h2>
-    <div class="feat-grid">
-      <div class="feat"><div class="ic">🗄</div><h3>JSON Belge Deposu</h3><p>Her kayıt bağımsız JSON nesnesi. İlişkisel şema gerekmez. Esnek, dinamik yapı.</p></div>
-      <div class="feat"><div class="ic">⚡</div><h3>Atomik Yazma</h3><p>Geçici dosya + rename = sıfır veri kaybı. Yarım yazma mümkün değil.</p></div>
-      <div class="feat"><div class="ic">🔀</div><h3>Shard Mimarisi</h3><p>Veriler küçük parçalara bölünür. Binlerce kayıt, küçük bellek ayak izi.</p></div>
-      <div class="feat"><div class="ic">🔒</div><h3>Şifreleme Kancaları</h3><p>SylSir ile AES-256-GCM. Encrypt/decrypt hook olarak geçilir. Sıfır ek çaba.</p></div>
-      <div class="feat"><div class="ic">🛡</div><h3>Yol Güvenliği</h3><p>Path traversal reddedilir. Sadece .ambar uzantısı. Proje dizini dışı yasak.</p></div>
-      <div class="feat"><div class="ic">🔓</div><h3>Açık Kaynak</h3><p>MIT lisansı. Kaynak kodu tamamen denetlenebilir. Katkıya açık.</p></div>
-    </div>
-  </div>
-</section>
-
-<!-- PAYLAŞIM -->
-<section id="paylas" style="background:var(--bg2)">
-  <div class="container">
-    <h2><span class="accent">Paylaş</span> / Share</h2>
-    <div class="share-grid" id="sharegrid"></div>
-  </div>
-</section>
-
-<!-- PWA -->
-<section id="install">
-  <div class="container">
-    <div style="background:linear-gradient(135deg,rgba(245,158,11,.09),rgba(249,115,22,.06));border:1px solid rgba(245,158,11,.3);border-radius:16px;padding:36px;text-align:center">
-      <h3 style="font-size:1.4rem;margin-bottom:10px">📱 Cihazına Yükle / Install</h3>
-      <p style="color:var(--muted);max-width:580px;margin:0 auto 20px">İnternetsiz çalışır · Reklam yok · Veri toplanmaz</p>
-      <button class="btn btn-primary" id="installBtn2" style="display:none">📱 Ana Sayfana Ekle</button>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:24px;text-align:left">
-        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:11px;padding:16px"><h4 style="margin-bottom:8px">🤖 Android</h4><ol style="padding-left:18px;color:var(--muted);font-size:.88rem"><li>Chrome ile açın</li><li>⋮ → Ana ekrana ekle</li><li>Ekle'ye basın</li></ol></div>
-        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:11px;padding:16px"><h4 style="margin-bottom:8px">🍎 iPhone/iPad</h4><ol style="padding-left:18px;color:var(--muted);font-size:.88rem"><li>Safari ile açın</li><li>Paylaş ↑ → Ana Ekrana</li><li>Ekle'ye basın</li></ol></div>
-        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:11px;padding:16px"><h4 style="margin-bottom:8px">💻 Windows/Mac</h4><ol style="padding-left:18px;color:var(--muted);font-size:.88rem"><li>Chrome/Edge ile açın</li><li>⊕ simgesine tıklayın</li><li>Yükle'ye basın</li></ol></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<footer>
-  <div class="container">
-    <div class="foot-grid">
-      <div class="foot-col">
-        <h4>SylAmbar</h4>
-        <p style="color:var(--muted);font-size:.88rem;line-height:1.8;margin-bottom:14px">Mustafa SOYLU tarafından insanlık adına ücretsiz geliştirilmiştir. MIT lisansı.</p>
-        <div style="display:flex;gap:9px;flex-wrap:wrap">
-          <a class="badge gh" href="https://github.com/mustafa-soylu-full-stack-developer" target="_blank" rel="noopener">⌨ GitHub</a>
-          <a class="badge li" href="https://www.linkedin.com/in/mustafa-soylu-full-stack-developer/" target="_blank" rel="noopener">in LinkedIn</a>
-          <a class="badge x" href="https://x.com/mustafasoylu" target="_blank" rel="noopener">𝕏 X</a>
-        </div>
-      </div>
-      <div class="foot-col">
-        <h4>Ekosistem</h4>
-        <a href="https://mustafa-soylu-full-stack-developer.github.io/syl/" target="_blank" rel="noopener">SYL — Ana Dil</a>
-        <a href="https://mustafa-soylu-full-stack-developer.github.io/sylsir/" target="_blank" rel="noopener">SylSir — Şifreleme</a>
-        <a href="https://mustafa-soylu-full-stack-developer.github.io/syldamga/" target="_blank" rel="noopener">SylDamga — QR & İmza</a>
-      </div>
-      <div class="foot-col">
-        <h4>Kaynak</h4>
-        <a href="https://github.com/mustafa-soylu-full-stack-developer/sylambar" target="_blank" rel="noopener">GitHub Deposu</a>
-        <a href="https://github.com/mustafa-soylu-full-stack-developer/sylambar/issues/new?template=suggestion.md" target="_blank" rel="noopener">💡 Öneri Gönder</a>
-        <a href="https://github.com/mustafa-soylu-full-stack-developer/sylambar/issues" target="_blank" rel="noopener">Issue Tracker</a>
-      </div>
-    </div>
-    <div class="devline">
+<div class="sg-share-grid"><a href="https://wa.me/?text=SylAmbar — JSON Veritabanı%20https://mustafa-soylu-full-stack-developer.github.io/sylambar/" class="sg-share-item" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.5 15.2L2 22l4.9-1.4A10 10 0 1 0 12 2zm4.5 13.7c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1-.1.2-.5.8-.7.9-.1.2-.3.2-.5.1-1.5-.7-2.7-1.9-3.3-3.3-.1-.2 0-.4.1-.5.2-.2.4-.5.6-.8.1-.2.1-.3 0-.5-.1-.1-.7-1.3-.8-1.6-.2-.5-.5-.4-.7-.4h-.5c-.2 0-.5.1-.7.3-.8.8-1.2 1.7-1 2.8.3 1.7 1.5 3.3 2.8 4.4 1.4 1.2 3 1.9 4.7 1.8 1.1 0 2.1-.6 2.6-1.5.2-.4.2-.9.1-1.3 0-.1-.1-.2-.3-.3z"/></svg></a><a href="https://t.me/share/url?url=https://mustafa-soylu-full-stack-developer.github.io/sylambar/" class="sg-share-item" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M21.9 4.6c.3-1.1-.9-2-1.9-1.6L2.7 9.7c-1.2.5-1.1 2.2.1 2.6l4.4 1.4 1.7 5.4c.4 1.1 1.9 1.4 2.6.5l2.4-2.8 4.5 3.3c1 .7 2.4.2 2.7-1L21.9 4.6z"/></svg></a><a href="https://twitter.com/intent/tweet?text=SylAmbar — JSON Veritabanı&url=https://mustafa-soylu-full-stack-developer.github.io/sylambar/" class="sg-share-item" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M18.9 2H22l-7.1 8.1L23 22h-6.8l-5.3-6.9L4.7 22H1.6l7.6-8.7L1 2h7l4.8 6.3L18.9 2zm-1.2 18h1.7L7.4 3.8H5.6L17.7 20z"/></svg></a><a href="https://www.linkedin.com/sharing/share-offsite/?url=https://mustafa-soylu-full-stack-developer.github.io/sylambar/" class="sg-share-item" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M20.4 20.5h-3.6v-5.6c0-1.3 0-3-1.9-3s-2.1 1.4-2.1 2.9v5.7H9.3V9h3.4v1.6c.5-.9 1.6-1.9 3.4-1.9 3.6 0 4.3 2.4 4.3 5.5v6.3zM5.3 7.4a2.1 2.1 0 1 1 0-4.2 2.1 2.1 0 0 1 0 4.2zM7.1 20.5H3.5V9h3.6v11.5z"/></svg></a><a href="mailto:?subject=SylAmbar — JSON Veritabanı&body=https://mustafa-soylu-full-stack-developer.github.io/sylambar/" class="sg-share-item" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg></a><a href="https://www.reddit.com/submit?url=https://mustafa-soylu-full-stack-developer.github.io/sylambar/" class="sg-share-item" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M22 11.8c0-1.2-1.3-2.2-3.1-2.4-.6-1.9-3.3-3.3-6.9-3.3-3.9 0-6.8 1.6-7.1 3.7C3 10.2 2 11.2 2 12.5c0 1 .7 1.9 1.9 2.5z"/></svg></a></div>
+</div>
+</main>
+<footer class="sg-footer">
+  <div class="sg-container">
+    <div class="sg-footer-row">
       <span>Geliştirici: <a href="https://www.linkedin.com/in/mustafa-soylu-full-stack-developer/" target="_blank" rel="noopener">Mustafa SOYLU</a></span>
-      <span>·</span><a href="https://github.com/mustafa-soylu-full-stack-developer/sylambar" target="_blank" rel="noopener">⭐ Star on GitHub</a>
-      <span>·</span><a href="https://github.com/mustafa-soylu-full-stack-developer/sylambar/issues/new?template=suggestion.md" target="_blank" rel="noopener">💬 Suggest</a>
+      <span>·</span>
+      <a href="https://github.com/mustafa-soylu-full-stack-developer/sylambar" target="_blank" rel="noopener">⭐ Star on GitHub</a>
+      <span>·</span>
+      <a href="https://github.com/mustafa-soylu-full-stack-developer/sylambar/issues/new?template=suggestion.md" target="_blank" rel="noopener">💬 Öneri Gönder</a>
+    </div>
+    <div class="sg-footer-note">
+      İnsanlık adına ücretsiz · Reklam yok · Veri toplanmaz · MIT Lisansı
     </div>
   </div>
 </footer>
-
 <script>
-/* ===== DİL ===== */
-var LANG={tr:{flag:'🇹🇷',name:'Türkçe'},en:{flag:'🇬🇧',name:'English'},de:{flag:'🇩🇪',name:'Deutsch'},fr:{flag:'🇫🇷',name:'Français'},ar:{flag:'🇸🇦',name:'العربية'},ja:{flag:'🇯🇵',name:'日本語'}};
-function applyLang(code){
-  var d=LANG[code]||LANG.tr;
-  document.documentElement.lang=code;document.documentElement.dir=(code==='ar')?'rtl':'ltr';
-  document.querySelectorAll('.lang-content').forEach(function(el){el.classList.toggle('active',el.getAttribute('data-lang-id')===code);});
-  document.getElementById('curflag').textContent=d.flag;document.getElementById('cur').textContent=d.name;
-  document.querySelectorAll('#langmenu button').forEach(function(b){b.classList.toggle('sel',b.getAttribute('data-lang-set')===code);});
-  localStorage.setItem('sylambarlang',code);
-}
-document.getElementById('langbtn').addEventListener('click',function(e){e.stopPropagation();document.getElementById('langmenu').classList.toggle('open');});
-document.addEventListener('click',function(){document.getElementById('langmenu').classList.remove('open');});
-document.querySelectorAll('#langmenu button').forEach(function(b){b.addEventListener('click',function(){applyLang(b.getAttribute('data-lang-set'));document.getElementById('langmenu').classList.remove('open');});});
-(function(){var s=localStorage.getItem('sylambarlang');if(s&&LANG[s]){applyLang(s);return;}var bl=(navigator.language||'').slice(0,2);applyLang(LANG[bl]?bl:'en');})();
-
-/* ===== SYLAMBAR BROWSER ENGINE ===== */
-var AMBAR_KEY = 'sylambar_demo_musteriler';
-
-function loadDB(){
-  try{ return JSON.parse(localStorage.getItem(AMBAR_KEY)||'[]'); }catch(e){return [];}
-}
-function saveDB(recs){ localStorage.setItem(AMBAR_KEY, JSON.stringify(recs)); }
-
-function genID(){
-  return Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,6);
-}
-
-function doInsert(){
-  var ad=document.getElementById('f_ad').value.trim();
-  var sehir=document.getElementById('f_sehir').value.trim();
-  var kat=document.getElementById('f_kat').value.trim();
-  var puan=document.getElementById('f_puan').value.trim();
-  var out=document.getElementById('insertOut');
-  if(!ad){out.textContent='HATA: "ad" alanı zorunludur.';out.className='output-area err';return;}
-  var rec={_id:genID(), ad:ad, sehir:sehir, kategori:kat, puan:isNaN(puan)?puan:Number(puan), _zaman:new Date().toISOString()};
-  var recs=loadDB(); recs.push(rec); saveDB(recs);
-  out.textContent='✓ Kayıt eklendi\n\n'+JSON.stringify(rec,null,2);
-  out.className='output-area';
-  refreshTable(recs);
-}
-
-function clearForm(){
-  ['f_ad','f_sehir','f_kat','f_puan'].forEach(function(id){document.getElementById(id).value='';});
-  document.getElementById('insertOut').textContent='Form temizlendi.';
-  document.getElementById('insertOut').className='output-area';
-}
-
-function doFind(){
-  var recs=loadDB(); refreshTable(recs);
-  document.getElementById('insertOut').textContent='✓ '+recs.length+' kayıt getirildi.';
-}
-
-function doFindFilter(){
-  var field=document.getElementById('q_field').value.trim();
-  var val=document.getElementById('q_val').value.trim();
-  if(!field){doFind();return;}
-  var recs=loadDB().filter(function(r){
-    var rv=r[field];
-    if(rv===undefined) return false;
-    return String(rv).toLowerCase().indexOf(val.toLowerCase())>=0;
+var DILLER={tr:{flag:'🇹🇷',ad:'Türkçe'},en:{flag:'🇬🇧',ad:'English'},
+  de:{flag:'🇩🇪',ad:'Deutsch'},fr:{flag:'🇫🇷',ad:'Français'},
+  ar:{flag:'🇸🇦',ad:'العربية'},ja:{flag:'🇯🇵',ad:'日本語'}};
+function dilUygula(k){
+  var d=DILLER[k]||DILLER['en'];
+  document.documentElement.lang=k;
+  document.documentElement.dir=(k==='ar')?'rtl':'ltr';
+  document.querySelectorAll('.lang-icerik').forEach(function(el){
+    el.classList.toggle('aktif',el.getAttribute('data-dil')===k);
   });
-  refreshTable(recs);
-  document.getElementById('insertOut').textContent='✓ Filtre: '+field+'="'+val+'" → '+recs.length+' sonuç';
-}
-
-function deleteRec(id){
-  var recs=loadDB().filter(function(r){return r._id!==id;});
-  saveDB(recs); refreshTable(recs);
-  document.getElementById('insertOut').textContent='✓ Kayıt silindi: '+id;
-}
-
-function clearDB(){
-  if(!confirm('Tüm veriler silinecek. Emin misiniz?')) return;
-  saveDB([]);refreshTable([]);
-  document.getElementById('insertOut').textContent='✓ Tüm veriler silindi.';
-}
-
-function refreshTable(recs){
-  var tb=document.getElementById('recBody');
-  tb.innerHTML='';
-  recs.forEach(function(r){
-    var tr=document.createElement('tr');
-    tr.innerHTML='<td class="id-cell">'+r._id+'</td>'
-      +'<td>'+(r.ad||'—')+'</td>'
-      +'<td>'+(r.sehir||'—')+'</td>'
-      +'<td>'+(r.kategori||'—')+'</td>'
-      +'<td>'+(r.puan!==undefined?r.puan:'—')+'</td>'
-      +'<td class="id-cell">'+(r._zaman?r._zaman.slice(0,16).replace('T',' '):'—')+'</td>'
-      +'<td><button class="del-btn" onclick="deleteRec(\''+r._id+'\')">🗑</button></td>';
-    tb.appendChild(tr);
+  var f=document.getElementById('curflag');
+  var c=document.getElementById('cur');
+  if(f) f.textContent=d.flag;
+  if(c) c.textContent=d.ad;
+  document.querySelectorAll('#langmenu button').forEach(function(b){
+    b.classList.toggle('secili',b.getAttribute('data-lang-set')===k);
   });
-  document.getElementById('statCount').textContent=recs.length;
-  var raw=localStorage.getItem(AMBAR_KEY)||'';
-  var bytes=new Blob([raw]).size;
-  document.getElementById('statSize').textContent=bytes>1024?(bytes/1024).toFixed(1)+' KB':bytes+' B';
+  localStorage.setItem('syl_dil',k);
 }
-
-/* ilk yükleme */
-refreshTable(loadDB());
-
-/* Güvenlik test */
-function secTest(name){
-  var out=document.getElementById('secOut');
-  if(!name){out.textContent='✗ REDDEDİLDİ: Dosya adı boş olamaz\nAmbarError: "file_name must not be empty"';out.className='output-area err';return;}
-  if(name.indexOf('../')>=0||name.indexOf('..\\'>=0)){out.textContent='✗ REDDEDİLDİ: Yol çıkışı engellendi\nAmbarError: "Database path must remain inside the project directory"';out.className='output-area err';return;}
-  if(!name.endsWith('.ambar')){out.textContent='✗ REDDEDİLDİ: Sadece .ambar uzantısı kabul edilir\nAmbarError: "Database filename must use the .ambar extension"';out.className='output-area err';return;}
-  out.textContent='✓ GEÇERLİ: "'+name+'" açılabilir\nAmbarError fırlatılmadı — dosya erişimi onaylandı.';
-  out.className='output-area';
-}
-
-/* KOD KOPYALA */
-function copyPyCode(){
-  var pre=document.getElementById('pyCode');
-  navigator.clipboard.writeText(pre.innerText).then(function(){
-    var b=document.getElementById('cpyBtn');b.textContent='✓ Kopyalandı';setTimeout(function(){b.textContent='⧉ Kopyala';},1500);
-  }).catch(function(){});
-}
-
-/* ===== PAYLAŞIM ===== */
+var lb=document.getElementById('langbtn');
+var lm=document.getElementById('langmenu');
+if(lb) lb.addEventListener('click',function(e){e.stopPropagation();if(lm)lm.classList.toggle('acik');});
+document.addEventListener('click',function(){if(lm)lm.classList.remove('acik');});
+document.querySelectorAll('#langmenu button').forEach(function(b){
+  b.addEventListener('click',function(){
+    dilUygula(b.getAttribute('data-lang-set'));
+    if(lm)lm.classList.remove('acik');
+  });
+});
 (function(){
-var U=encodeURIComponent('https://mustafa-soylu-full-stack-developer.github.io/sylambar/');
-var T=encodeURIComponent('SylAmbar — JSON Belge Veritabanı');
-var P={
-  wa:{n:'WhatsApp',u:'https://wa.me/?text='+T+'%20'+U},tg:{n:'Telegram',u:'https://t.me/share/url?url='+U+'&text='+T},
-  x:{n:'X',u:'https://twitter.com/intent/tweet?text='+T+'&url='+U},fb:{n:'Facebook',u:'https://www.facebook.com/sharer/sharer.php?u='+U},
-  li:{n:'LinkedIn',u:'https://www.linkedin.com/sharing/share-offsite/?url='+U},rd:{n:'Reddit',u:'https://www.reddit.com/submit?url='+U+'&title='+T},
-  em:{n:'Email',u:'mailto:?subject='+T+'&body='+U},ms:{n:'Mastodon',u:'https://mastodon.social/share?text='+T+'%20'+U},
-  bs:{n:'Bluesky',u:'https://bsky.app/intent/compose?text='+T+'%20'+U},dc:{n:'Discord',u:'https://discord.com/'}
-};
-var SVGS={
-  wa:'M12 2a10 10 0 0 0-8.5 15.2L2 22l4.9-1.4A10 10 0 1 0 12 2zm4.5 13.7c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1-.2.2-.5.8-.7.9-.1.2-.3.2-.5.1-1.5-.7-2.7-1.9-3.3-3.3-.1-.2 0-.4.1-.5.2-.2.4-.5.6-.8.1-.2.1-.3 0-.5-.1-.1-.7-1.3-.8-1.6-.2-.5-.5-.4-.7-.4h-.5c-.2 0-.5.1-.7.3-.8.8-1.2 1.7-1 2.8.3 1.7 1.5 3.3 2.8 4.4 1.4 1.2 3 1.9 4.7 1.8 1.1 0 2.1-.6 2.6-1.5.2-.4.2-.9.1-1.3 0-.1-.1-.2-.3-.3z',
-  tg:'M21.9 4.6c.3-1.1-.9-2-1.9-1.6L2.7 9.7c-1.2.5-1.1 2.2.1 2.6l4.4 1.4 1.7 5.4c.4 1.1 1.9 1.4 2.6.5l2.4-2.8 4.5 3.3c1 .7 2.4.2 2.7-1L21.9 4.6z',
-  x:'M18.9 2H22l-7.1 8.1L23 22h-6.8l-5.3-6.9L4.7 22H1.6l7.6-8.7L1 2h7l4.8 6.3L18.9 2zm-1.2 18h1.7L7.4 3.8H5.6L17.7 20z',
-  fb:'M22 12a10 10 0 1 0-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.4v7A10 10 0 0 0 22 12z',
-  li:'M20.4 20.5h-3.6v-5.6c0-1.3 0-3-1.9-3s-2.1 1.4-2.1 2.9v5.7H9.3V9h3.4v1.6c.5-.9 1.6-1.9 3.4-1.9 3.6 0 4.3 2.4 4.3 5.5v6.3zM5.3 7.4a2.1 2.1 0 1 1 0-4.2 2.1 2.1 0 0 1 0 4.2zM7.1 20.5H3.5V9h3.6v11.5z',
-  rd:'M22 11.8c0-1.2-1.3-2.2-3.1-2.4-.6-1.9-3.3-3.3-6.9-3.3-3.9 0-6.8 1.6-7.1 3.7C3 10.2 2 11.2 2 12.5c0 1 .7 1.9 1.9 2.5z',
-  em:'M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z',
-  ms:'M20.9 5.5c-.6.3-1.2.5-1.9.5a3.3 3.3 0 0 0 1.4-1.8c-.6.4-1.3.7-2 .8a3.3 3.3 0 0 0-5.6 3A9.3 9.3 0 0 1 3.9 4.6a3.3 3.3 0 0 0 1 4.4c-.5 0-1.1-.2-1.5-.4a3.3 3.3 0 0 0 2.6 3.2c-.5.1-1 .1-1.5 0a3.3 3.3 0 0 0 3 2.3A9.3 9.3 0 0 1 2 15.6a13.1 13.1 0 0 0 7.1 2.1c8.5 0 13.2-7.1 12.9-13.4z',
-  bs:'M17.3 3.3c.5 1.3.3 2.7-.4 3.8 1.1 1 1.8 2.5 1.8 4 0 3.6-2.6 6.1-6.3 6.1h-1.8v3.3H8.2l-.9-3.4c-1.5-.5-2.8-1.5-3.6-2.7l2.2-2.2c.8 1 1.9 1.6 3.1 1.6z',
-  dc:'M20.3 4.4A19.8 19.8 0 0 0 15.9 3l-.3.6a14.7 14.7 0 0 1 4 1.8c-2.4-1.2-5.2-1.8-8-1.8s-5.6.6-8 1.8c1.2-.8 2.6-1.4 4-1.8L7.3 3a19.8 19.8 0 0 0-4.4 1.4C.6 8.7-.2 13.3.3 17.8a20 20 0 0 0 6 3l.7-1.2c-1.2-.4-2.3-1-3.4-1.7l.8-.6c3.5 1.7 7.6 1.7 11 0l.8.6c-1 .7-2.2 1.3-3.4 1.7l.7 1.2c2.2-.6 4.3-1.6 6-3 .6-5.2-.4-9.7-3.2-13.4z'
-};
-var grid=document.getElementById('sharegrid');
-for(var k in P){
-  var a=document.createElement('a');a.href=P[k].u;a.target='_blank';a.rel='noopener';a.className='share-item';a.title=P[k].n;
-  var svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');
-  var path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d',SVGS[k]);svg.appendChild(path);a.appendChild(svg);grid.appendChild(a);
-}
+  var k=localStorage.getItem('syl_dil');
+  if(!k){var bl=(navigator.language||'').slice(0,2);k=DILLER[bl]?bl:'tr';}
+  dilUygula(k);
 })();
-
-/* ===== PWA ===== */
-var deferredPrompt=null;
-window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredPrompt=e;document.getElementById('installBtn').classList.add('show');document.getElementById('installBtn2').style.display='inline-flex';});
-function doInstall(){if(deferredPrompt){deferredPrompt.prompt();deferredPrompt=null;}}
-document.getElementById('installBtn').addEventListener('click',doInstall);
-document.getElementById('installBtn2').addEventListener('click',doInstall);
-if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function(){});
+</script>
+<script>
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').catch(function(){});
+}
 </script>
 </body>
 </html>
