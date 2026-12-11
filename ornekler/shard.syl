@@ -1,0 +1,4 @@
+# Shard mimarisi ornegi
+YAZDIR("Shard 1: 2024_01 - Ocak verileri");
+YAZDIR("Shard 2: 2024_06 - Haziran verileri");
+YAZDIR("Lazy loading aktif");
