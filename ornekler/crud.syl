@@ -1,0 +1,4 @@
+# SylAmbar CRUD ornegi
+# from syl.ambar import SylAmbarMotoru
+YAZDIR("Veritabani aciliyor...");
+YAZDIR("Insert, Find, Update, Delete hazir");
