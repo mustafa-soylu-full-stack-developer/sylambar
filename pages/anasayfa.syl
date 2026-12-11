@@ -1,0 +1,63 @@
+SITE_ADI SylAmbar — JSON Veritabanı
+TEMA ambar
+ICON 🗄
+DILLER tr, en, de, fr
+REPO_URL https://github.com/mustafa-soylu-full-stack-developer/sylambar
+
+NAV_ITEM Demo | #demo
+NAV_ITEM Mimari | #mimari
+NAV_ITEM Python API | #python
+
+BOLUM_BASI hero
+BASLIK Şişmeyen JSON Belge Veritabanı
+
+LANG_BASLA tr
+METIN Tek dosya, atomik yazma, thread-safe, shard tabanlı JSON deposu. Sunucu gerekmez. AES-256-GCM şifreleme kancaları dahil.
+LANG_BITIS
+
+LANG_BASLA en
+METIN Single-file, atomic-write, thread-safe, shard-based JSON store. No server required. AES-256-GCM encryption hooks included.
+LANG_BITIS
+
+STAT_GRID_BASI
+STAT Atomik | Yazma Modu
+STAT 128MB | Maksimum Boyut
+STAT Shard | Mimari
+STAT MIT | Lisans
+STAT_GRID_SONU
+
+DUGME 🗄 Canlı Demo | #demo | primary
+DUGME ⌨ GitHub | https://github.com/mustafa-soylu-full-stack-developer/sylambar | ghost
+PWA_YUKLE Cihazına Yükle
+
+BOLUM_SONU
+
+BOLUM_BASI mimari
+ALT_BASLIK Shard Mimarisi — Neden Şişmez?
+
+TABLO Özellik | Klasik Yaklaşım | SylAmbar
+SATIR Veri depolama | Tek büyük dosya | Shard parçaları
+SATIR Yavaşlama | Kayıt arttıkça yavaşlar | Sabit hız
+SATIR Bellek | Tüm dosya RAM'e yüklenir | Lazy Loading
+SATIR Güvenlik | Şifreleme ayrı | Dahili kancalar
+
+KOD # Temel kullanım
+from syl.ambar import SylAmbarMotoru
+db = SylAmbarMotoru("veri.ambar", root=Path.cwd())
+
+db.insert("kullanicilar", {"ad": "Mustafa", "sehir": "Istanbul"})
+sonuc = db.find("kullanicilar", {"sehir": "Istanbul"})
+db.update("kullanicilar", {"ad": "Mustafa"}, {"puan": 100})
+db.delete("kullanicilar", {"ad": "Test"})
+
+# Şifreli veritabanı
+from syl.sylsir import SylsirMotoru
+sir = SylsirMotoru(os.urandom(32))
+db_sifr = SylAmbarMotoru("gizli.ambar", root=Path.cwd(),
+    encrypt_hook=sir.encrypt,
+    decrypt_hook=sir.decrypt)
+
+BOLUM_SONU
+
+PAYLAS https://mustafa-soylu-full-stack-developer.github.io/sylambar/
+FOOTER
