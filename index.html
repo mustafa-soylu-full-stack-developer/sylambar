@@ -1,563 +1,632 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#000000">
-<meta name="description" content="sylambar — zlib-compressed JSON local datastore. CRUD, thread-safe, atomic. Python. MIT.">
-<meta name="keywords" content="sylambar,datastore,json,zlib,compression,CRUD,thread-safe,python,MIT">
-<meta name="author" content="Mustafa SOYLU">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="description" content="SylAmbar — sıkıştırılmış, parçalı JSON belge veritabanı motoru. Tarayıcıda çalışan gerçek CRUD demo, sharding mimarisi, AES-256-GCM şifreleme desteği.">
+<meta name="keywords" content="JSON veritabanı, localStorage, sharding, CRUD, SYL, açık kaynak, Mustafa SOYLU, embedded database">
+<meta name="theme-color" content="#b45309">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="apple-mobile-web-app-title" content="sylambar — Local Datastore">
-<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%231a1000'/%3E%3Ccircle cx='256' cy='200' rx='140' ry='50' fill='none' stroke='%23fbbf24' stroke-width='20'/%3E%3Crect x='116' y='200' width='280' height='120' fill='none' stroke='%23fbbf24' stroke-width='20'/%3E%3Ccircle cx='256' cy='320' rx='140' ry='50' fill='none' stroke='%23fbbf24' stroke-width='20'/%3E%3C/svg%3E">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://mustafa-soylu-full-stack-developer.github.io/sylambar/">
-<meta property="og:title" content="sylambar — Local Datastore">
-<meta property="og:description" content="sylambar — zlib-compressed JSON local datastore. CRUD, thread-safe, atomic. Python. MIT.">
-<meta name="twitter:card" content="summary">
-<meta name="twitter:site" content="@mustafasoylu">
-<meta name="twitter:title" content="sylambar — Local Datastore">
-<meta name="twitter:description" content="sylambar — zlib-compressed JSON local datastore. CRUD, thread-safe, atomic. Python. MIT.">
-<link rel="canonical" href="https://mustafa-soylu-full-stack-developer.github.io/sylambar/">
-  <link rel="alternate" hreflang="en" href="https://mustafa-soylu-full-stack-developer.github.io/sylambar/">
-  <link rel="alternate" hreflang="tr" href="https://mustafa-soylu-full-stack-developer.github.io/sylambar/">
-  <link rel="alternate" hreflang="ar" href="https://mustafa-soylu-full-stack-developer.github.io/sylambar/">
-  <link rel="alternate" hreflang="es" href="https://mustafa-soylu-full-stack-developer.github.io/sylambar/">
-  <link rel="alternate" hreflang="pt" href="https://mustafa-soylu-full-stack-developer.github.io/sylambar/">
-  <link rel="alternate" hreflang="ru" href="https://mustafa-soylu-full-stack-developer.github.io/sylambar/">
-  <link rel="alternate" hreflang="zh" href="https://mustafa-soylu-full-stack-developer.github.io/sylambar/">
-  <link rel="alternate" hreflang="de" href="https://mustafa-soylu-full-stack-developer.github.io/sylambar/">
-  <link rel="alternate" hreflang="fr" href="https://mustafa-soylu-full-stack-developer.github.io/sylambar/">
-  <link rel="alternate" hreflang="ja" href="https://mustafa-soylu-full-stack-developer.github.io/sylambar/">
-  <link rel="alternate" hreflang="x-default" href="https://mustafa-soylu-full-stack-developer.github.io/sylambar/">
-<link rel="manifest" href="./manifest.json">
-<title>sylambar — Local Datastore</title>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "sylambar — Local Datastore", "url": "https://mustafa-soylu-full-stack-developer.github.io/sylambar/", "inLanguage": ["en", "tr", "ar", "es", "pt", "ru", "zh", "de", "fr", "ja"], "author": {"@type": "Person", "name": "Mustafa SOYLU", "url": "https://github.com/mustafa-soylu-full-stack-developer"}, "description": "sylambar — zlib-compressed JSON local datastore. CRUD, thread-safe, atomic. Python. MIT.", "license": "https://opensource.org/licenses/MIT"}</script>
-<style>:root{--acc:#fbbf24}:root{
-  --bg:#000;--sur:#0d0d0d;--sur2:#111;
-  --brd:#1a1a1a;--brd2:#252525;
-  --txt:#e8e8e8;--mut:#777;--mut2:#444;
-  --radius:10px;--max:880px;
-  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;
-  color-scheme:dark;
-}
-*{box-sizing:border-box;margin:0;padding:0}
-html{background:var(--bg);scroll-behavior:smooth}
-body{background:var(--bg);color:var(--txt);font-size:16px;line-height:1.75;min-height:100vh}
-a{color:var(--acc,#ffd400);text-decoration:none}
-a:hover{text-decoration:underline}
-button{font:inherit}
-:focus-visible{outline:3px solid var(--acc,#ffd400);outline-offset:3px}
-.nav{position:sticky;top:0;z-index:200;background:rgba(0,0,0,.93);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--brd);padding:.65rem max(1rem,env(safe-area-inset-left));display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap}
-.nav-brand{font-size:.95rem;font-weight:800;color:var(--acc,#ffd400)}
-.nav-right{display:flex;align-items:center;gap:.6rem}
-.nav-pill{font-size:.7rem;font-weight:700;border:1px solid var(--acc,#ffd400);color:var(--acc,#ffd400);padding:3px 10px;border-radius:20px;white-space:nowrap}
-.ldrop{position:relative;display:inline-block}
-.ldrop-btn{display:inline-flex;align-items:center;gap:.4rem;background:var(--sur2);border:1px solid var(--brd2);color:var(--txt);padding:.38rem .8rem;border-radius:.45rem;cursor:pointer;font-size:.8rem;font-weight:600;white-space:nowrap;transition:all .15s;min-height:36px}
-.ldrop-btn:hover{border-color:var(--acc,#ffd400)}
-.ldrop-btn .arr{font-size:.6rem;color:var(--mut);transition:transform .2s}
-.ldrop-btn.open{border-color:var(--acc,#ffd400)}.ldrop-btn.open .arr{transform:rotate(180deg)}
-.ldrop-menu{position:absolute;top:calc(100% + 5px);right:0;background:var(--sur2);border:1px solid var(--brd2);border-radius:.6rem;box-shadow:0 12px 40px rgba(0,0,0,.85);min-width:168px;z-index:9999;display:none;overflow:hidden;animation:dropIn .15s ease}
-@keyframes dropIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
-.ldrop-menu.open{display:block}
-.ldrop-item{display:flex;align-items:center;gap:.55rem;padding:.52rem .95rem;cursor:pointer;font-size:.8rem;font-weight:500;color:var(--mut);transition:background .12s;white-space:nowrap}
-.ldrop-item:hover{background:var(--sur);color:var(--txt)}
-.ldrop-item.active{color:var(--acc,#ffd400);font-weight:700;background:var(--sur)}
-.ldrop-item .if{font-size:1.05rem;width:20px;text-align:center;flex-shrink:0}
-.ls{display:none}.ls.show{display:block}
-.wrap{max-width:var(--max);margin:0 auto;padding:0 1rem 5rem}
-.hero{padding:2.5rem 0 2rem;border-bottom:1px solid var(--brd);margin-bottom:2rem}
-.hero-title{font-size:clamp(1.75rem,5vw,2.75rem);font-weight:800;line-height:1.15;color:var(--acc,#ffd400);margin-bottom:.5rem;letter-spacing:-.02em}
-.hero-sub{font-size:1rem;font-weight:600;color:var(--txt);margin-bottom:.85rem}
-.badges{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.85rem}
-.badge{font-size:.75rem;font-weight:600;background:var(--sur2);border:1px solid var(--brd2);padding:.28rem .7rem;border-radius:20px;color:var(--mut)}
-.hero-about{font-size:.92rem;color:var(--mut);max-width:62ch;line-height:1.8}
-.sec-h{font-size:1.1rem;font-weight:800;color:var(--txt);margin:2rem 0 .75rem}
-.cards{display:flex;flex-direction:column;gap:.5rem;margin-bottom:2rem}
-details.card{background:var(--sur);border:1px solid var(--brd);border-radius:var(--radius);overflow:hidden}
-details.card summary{display:flex;align-items:center;justify-content:space-between;padding:.82rem 1.1rem;cursor:pointer;font-size:.92rem;font-weight:700;color:var(--txt);list-style:none;gap:.5rem;transition:background .15s}
-details.card summary:hover{background:var(--sur2)}
-details.card summary::-webkit-details-marker{display:none}
-details.card summary::marker{display:none}
-.c-arr{color:var(--mut);font-size:.78rem;transition:transform .2s;flex-shrink:0}
-details.card[open] summary{background:var(--sur2)}
-details.card[open] .c-arr{transform:rotate(180deg)}
-.card-body{padding:.75rem 1.1rem 1rem;font-size:.87rem;color:var(--mut);line-height:1.75;border-top:1px solid var(--brd)}
-.card-body strong{color:var(--txt)}
-@media(min-width:580px){.cards{display:grid;grid-template-columns:repeat(2,1fr)}}
-.ib{background:var(--sur);border:1px solid var(--brd);border-radius:var(--radius);padding:1.4rem;margin-bottom:2rem}
-.ib-h{font-size:1.05rem;font-weight:800;color:var(--txt);margin-bottom:.35rem}
-.ib-note{font-size:.83rem;font-weight:600;color:#22c55e;margin-bottom:1.2rem}
-.ib-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:.85rem}
-.ib-card{background:var(--sur2);border:1px solid var(--brd2);border-radius:var(--radius);padding:.95rem}
-.ib-icon{width:44px;height:44px;margin-bottom:.6rem}
-.ib-icon svg{width:100%;height:100%}
-.ib-card strong{display:block;font-size:.88rem;color:var(--txt);margin-bottom:.5rem}
-.ib-card ol{padding-left:1.1rem;display:flex;flex-direction:column;gap:.28rem}
-.ib-card li{font-size:.79rem;color:var(--mut);line-height:1.6}
-.pwa-btn{display:block;width:100%;margin-top:.7rem;padding:.6rem .9rem;font-size:.82rem;font-weight:800;border:none;border-radius:.5rem;cursor:pointer;text-align:center;transition:all .15s;letter-spacing:.02em}
-.pwa-btn-and{background:#3DDC84;color:#000}.pwa-btn-and:hover{background:#2fc870}
-.pwa-btn-pc{background:#0078D4;color:#fff}.pwa-btn-pc:hover{background:#006cbd}
-.pwa-btn:disabled{background:#222!important;color:#555!important;cursor:default!important}
-.ios-hint{margin-top:.7rem;background:#0a0a0a;border:1px solid var(--brd);border-radius:.45rem;padding:.45rem .7rem;font-size:.76rem;color:#888;text-align:center;line-height:1.55}
-.disc{font-size:.81rem;color:var(--mut);border-left:3px solid #ef4444;padding:.7rem 1rem;background:var(--sur);border-radius:0 var(--radius) var(--radius) 0;line-height:1.65;margin-bottom:1.5rem}
-.foot{border-top:1px solid var(--brd);margin-top:1rem}
-.foot-wrap{max-width:var(--max);margin:0 auto;padding:1.4rem 1rem 2rem}
-.foot-dev{font-size:.82rem;margin-bottom:.4rem}.foot-dev strong{color:var(--txt)}
-.foot-links{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.5rem}
-.fl{display:inline-flex;align-items:center;gap:.3rem;padding:.28rem .65rem;border-radius:999px;border:1px solid;font-size:.73rem;font-weight:600;text-decoration:none;transition:all .15s}
-.fl-gh{border-color:var(--brd2);color:var(--mut)}.fl-gh:hover{border-color:#aaa;color:var(--txt);text-decoration:none}
-.fl-li{border-color:#0077B5;color:#0077B5}.fl-li:hover{background:#0077B510;text-decoration:none}
-.fl-x{border-color:var(--brd2);color:var(--mut)}.fl-x:hover{border-color:#aaa;color:var(--txt);text-decoration:none}
-.fl-star{border-color:#f0b429;color:#f0b429}.fl-star:hover{background:#f0b42910;text-decoration:none}
-.fl-sug{border-color:#3b82f6;color:#3b82f6}.fl-sug:hover{background:#3b82f610;text-decoration:none}
-.foot-note{margin-top:.6rem;font-size:.73rem;color:var(--mut2)}
-.foot-note a{color:var(--mut)}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-
-/* ═══ SHARE SECTION ═══════════════════════════════════════════ */
-.share-section{
-  background:var(--sur,#0d0d0d);
-  border:1px solid var(--brd,#1a1a1a);
-  border-radius:var(--radius,10px);
-  padding:1.25rem;
-  margin-bottom:2rem;
-}
-.share-label{
-  font-size:.72rem;font-weight:700;
-  letter-spacing:.09em;text-transform:uppercase;
-  color:var(--mut,#777);margin-bottom:.75rem;
-  text-align:center;
-}
-.share-grid{
-  display:grid;
-  grid-template-columns:repeat(auto-fill,minmax(72px,1fr));
-  gap:.45rem;
-  justify-items:center;
-}
-.sh{
-  display:flex;flex-direction:column;align-items:center;
-  gap:.28rem;text-decoration:none;
-  background:var(--sur2,#111);
-  border:1px solid var(--brd2,#252525);
-  border-radius:.55rem;
-  padding:.55rem .3rem .45rem;
-  cursor:pointer;
-  font-size:.6rem;font-weight:600;
-  color:var(--mut,#777);
-  text-align:center;line-height:1.3;
-  min-width:0;
-  transition:all .15s;
-}
-.sh:hover{background:#1a1a1a;text-decoration:none}
-.sh svg{width:18px;height:18px;flex-shrink:0}
-
-/* Platform colors */
-.sh-wa:hover{border-color:#25D366;color:#25D366}
-.sh-tg:hover{border-color:#2CA5E0;color:#2CA5E0}
-.sh-tw:hover{border-color:#1DA1F2;color:#1DA1F2}
-.sh-li:hover{border-color:#0077B5;color:#0077B5}
-.sh-fb:hover{border-color:#1877F2;color:#1877F2}
-.sh-rd:hover{border-color:#FF4500;color:#FF4500}
-.sh-em:hover{border-color:#ea4335;color:#ea4335}
-.sh-sms:hover{border-color:#2DB400;color:#2DB400}
-.sh-ms:hover{border-color:#00AFF0;color:#00AFF0}
-.sh-dc:hover{border-color:#5865F2;color:#5865F2}
-.sh-sl:hover{border-color:#4A154B;color:#a855f7}
-.sh-vi:hover{border-color:#E32954;color:#E32954}
-.sh-line:hover{border-color:#06C755;color:#06C755}
-.sh-vk:hover{border-color:#4C75A3;color:#4C75A3}
-.sh-tt:hover{border-color:#010101;color:#fff}
-.sh-pin:hover{border-color:#E60023;color:#E60023}
-.sh-gh:hover{border-color:#aaa;color:#fff}
-.sh-na:hover{border-color:var(--acc,#ffd400);color:var(--acc,#ffd400)}
-.sh-cp:hover{border-color:#aaa;color:#fff}
-.sh.copied{border-color:#22c55e!important;color:#22c55e!important}
+<title>SylAmbar — JSON Belge Veritabanı</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%231a0e00'/%3E%3Ctext x='50' y='68' font-size='44' text-anchor='middle' fill='%23f59e0b'%3E🗄%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#0d0900;--bg2:#161000;--bg3:#1f1800;--fg:#fef3c7;--muted:#a07840;
+  --acc:#f59e0b;--acc2:#f97316;--ok:#22c55e;--err:#ef4444;--border:#2d1f00}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--fg);line-height:1.7}
+code,pre{font-family:'Cascadia Code',Consolas,monospace}
+.container{max-width:1180px;margin:0 auto;padding:0 24px}
+section{padding:72px 0}
+h2{font-size:clamp(1.5rem,3vw,2.2rem);margin-bottom:12px;font-weight:700}
+.accent{color:var(--acc)}
+.sub{color:var(--muted);max-width:720px;margin-bottom:34px;font-size:1.04rem}
+.topbar{position:sticky;top:0;z-index:100;background:rgba(13,9,0,.93);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+.topbar-inner{display:flex;align-items:center;justify-content:space-between;height:64px;max-width:1180px;margin:0 auto;padding:0 24px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.15rem;text-decoration:none;color:var(--fg)}
+.brand-ic{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--acc),var(--acc2));display:flex;align-items:center;justify-content:center;font-size:1.1rem}
+nav a{color:var(--muted);text-decoration:none;font-size:.93rem;margin-left:24px;transition:color .2s}
+nav a:hover{color:var(--acc)}
+@media(max-width:860px){nav{display:none}}
+.langwrap{position:relative}
+.langbtn{display:flex;align-items:center;gap:7px;background:var(--bg3);border:1px solid var(--border);color:var(--fg);padding:7px 13px;border-radius:9px;cursor:pointer;font-size:.93rem}
+.langmenu{position:absolute;right:0;top:calc(100% + 6px);background:var(--bg2);border:1px solid var(--border);border-radius:11px;min-width:180px;overflow:hidden;box-shadow:0 12px 36px rgba(0,0,0,.55);display:none;z-index:200}
+.langmenu.open{display:block}
+.langmenu button{display:flex;align-items:center;gap:9px;width:100%;padding:10px 15px;background:none;border:none;color:var(--fg);cursor:pointer;font-size:.93rem;text-align:left}
+.langmenu button:hover{background:var(--bg3)}
+.langmenu button.sel{background:rgba(245,158,11,.12);color:var(--acc)}
+.hero{padding:100px 0 80px;background:radial-gradient(600px 300px at 20% 30%,rgba(245,158,11,.1),transparent),radial-gradient(500px 300px at 80% 70%,rgba(249,115,22,.07),transparent)}
+.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}
+@media(max-width:900px){.hero-grid{grid-template-columns:1fr}}
+.hero h1{font-size:clamp(2rem,5vw,3.3rem);font-weight:800;line-height:1.15;margin-bottom:16px}
+.grad{background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:1.1rem;color:var(--muted);margin-bottom:26px;max-width:540px}
+.badge-row{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:24px}
+.pill{background:var(--bg3);border:1px solid var(--border);border-radius:99px;padding:4px 13px;font-size:.8rem;color:var(--muted)}
+.btnrow{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:11px;font-weight:600;font-size:.96rem;text-decoration:none;cursor:pointer;border:none;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn-primary{background:linear-gradient(90deg,var(--acc),var(--acc2));color:#000;box-shadow:0 8px 28px rgba(245,158,11,.25)}
+.btn-ghost{background:transparent;color:var(--fg);border:1px solid var(--border)}
+.btn-install{background:var(--ok);color:#04140b;display:none}
+.btn-install.show{display:inline-flex}
+/* hero viz - DB schema */
+.hero-db{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:24px;font-family:monospace;font-size:.82rem;line-height:1.6}
+.db-file{background:var(--bg3);border:1px solid rgba(245,158,11,.3);border-radius:8px;padding:12px;margin-bottom:10px}
+.db-fname{color:var(--acc);font-weight:600;margin-bottom:6px}
+.db-rec{color:var(--ok);padding-left:12px}
+.db-rec span{color:var(--muted)}
+/* demo */
+.demo-card{background:var(--bg2);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:20px}
+.demo-head{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;background:var(--bg3);border-bottom:1px solid var(--border);flex-wrap:wrap;gap:10px}
+.demo-title{font-weight:700;font-size:.95rem}
+.demo-body{padding:22px}
+.form-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:.8rem;color:var(--muted)}
+input[type=text]{background:var(--bg);border:1px solid var(--border);color:var(--fg);padding:9px 12px;border-radius:9px;font-size:.9rem;outline:none;transition:border-color .2s;width:100%}
+input:focus{border-color:var(--acc)}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.ab{padding:9px 18px;border-radius:9px;font-weight:600;cursor:pointer;border:none;transition:transform .12s;font-size:.88rem}
+.ab:hover{transform:translateY(-1px)}
+.ab-ins{background:linear-gradient(90deg,var(--acc),var(--acc2));color:#000}
+.ab-find{background:var(--bg3);border:1px solid var(--border);color:var(--fg)}
+.ab-upd{background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.4);color:var(--acc)}
+.ab-del{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.4);color:var(--err)}
+.ab-clr{background:var(--bg3);border:1px solid var(--border);color:var(--muted)}
+.output-area{background:#070500;border:1px solid var(--border);border-radius:9px;padding:12px;min-height:52px;font-family:monospace;font-size:.83rem;white-space:pre-wrap;color:var(--ok);overflow-x:auto;max-height:280px;overflow-y:auto}
+.output-area.err{color:var(--err)}
+/* stats bar */
+.stats-bar{display:flex;gap:12px;flex-wrap:wrap;padding:14px 20px;background:var(--bg3);border-top:1px solid var(--border);font-size:.82rem}
+.stat-item{display:flex;gap:6px;align-items:center}
+.stat-label{color:var(--muted)}
+.stat-val{color:var(--acc);font-weight:700;font-family:monospace}
+/* tablo */
+.rec-table{width:100%;border-collapse:collapse;font-size:.84rem}
+.rec-table th{background:var(--bg3);padding:9px 12px;text-align:left;border-bottom:2px solid var(--border);color:var(--muted);font-size:.78rem;text-transform:uppercase}
+.rec-table td{padding:9px 12px;border-bottom:1px solid var(--border);vertical-align:middle}
+.rec-table tr:last-child td{border-bottom:none}
+.rec-table tr:hover td{background:var(--bg3)}
+.id-cell{color:var(--muted);font-size:.75rem;font-family:monospace}
+.del-btn{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);color:var(--err);padding:4px 10px;border-radius:6px;cursor:pointer;font-size:.75rem}
+/* feature / arch */
+.feat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+.feat{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:24px;transition:border-color .2s,transform .2s}
+.feat:hover{border-color:rgba(245,158,11,.35);transform:translateY(-3px)}
+.feat .ic{font-size:1.8rem;margin-bottom:12px}
+.feat h3{font-size:1.05rem;margin-bottom:8px}
+.feat p{color:var(--muted);font-size:.93rem}
+/* shard viz */
+.shard-viz{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:20px}
+.shard-box{background:var(--bg3);border:1px solid rgba(245,158,11,.3);border-radius:10px;padding:14px;text-align:center}
+.shard-box .sname{color:var(--acc);font-weight:700;font-family:monospace;font-size:.88rem;margin-bottom:6px}
+.shard-box .sinfo{color:var(--muted);font-size:.78rem}
+/* share footer */
+.share-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(50px,1fr));gap:7px}
+.share-item{display:flex;align-items:center;justify-content:center;height:50px;background:var(--bg3);border:1px solid var(--border);border-radius:11px;transition:all .15s;text-decoration:none}
+.share-item:hover{border-color:var(--acc);transform:translateY(-3px)}
+.share-item svg{width:22px;height:22px;fill:var(--muted);transition:fill .15s}
+.share-item:hover svg{fill:var(--acc)}
+footer{border-top:1px solid var(--border);padding:48px 0 36px;background:var(--bg2)}
+.foot-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:36px;margin-bottom:32px}
+@media(max-width:780px){.foot-grid{grid-template-columns:1fr}}
+.foot-col h4{font-size:.93rem;margin-bottom:12px}
+.foot-col a{display:block;color:var(--muted);text-decoration:none;font-size:.88rem;padding:3px 0;transition:color .15s}
+.foot-col a:hover{color:var(--acc)}
+.devline{display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap;padding-top:24px;border-top:1px solid var(--border);font-size:.88rem;color:var(--muted)}
+.devline a{color:var(--muted);text-decoration:none;transition:color .15s}
+.devline a:hover{color:var(--acc)}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:7px;font-size:.78rem;border:1px solid var(--border)}
+.badge.gh{background:#000;color:#fff}.badge.li{background:#0077B5;color:#fff}.badge.x{background:#000;color:#fff}
+.lang-content{display:none}.lang-content.active{display:block}
+[dir="rtl"]{text-align:right}
+@media(max-width:620px){section{padding:52px 0}.hero{padding:68px 0 56px}}
 </style>
 </head>
 <body>
-<nav class="nav">
-  <span class="nav-brand" id="nav-t">sylambar — Local Datastore</span>
-  <div class="nav-right">
-    <div class="ldrop" id="ldrop-sylambar">
-  <button class="ldrop-btn" id="ldrop-btn-sylambar" type="button"
-          aria-haspopup="listbox" aria-expanded="false">
-    <span id="ldrop-flag-sylambar">&#127468;&#127463;</span>
-    <span id="ldrop-name-sylambar">English</span>
-    <span class="arr">&#9662;</span>
-  </button>
-  <div class="ldrop-menu" id="ldrop-menu-sylambar" role="listbox"><div class="ldrop-item" data-lang="en" role="option"><span class="if">🇬🇧</span><span>English</span></div><div class="ldrop-item" data-lang="tr" role="option"><span class="if">🇹🇷</span><span>Türkçe</span></div><div class="ldrop-item" data-lang="ar" role="option"><span class="if">🇸🇦</span><span>العربية</span></div><div class="ldrop-item" data-lang="es" role="option"><span class="if">🇪🇸</span><span>Español</span></div><div class="ldrop-item" data-lang="pt" role="option"><span class="if">🇧🇷</span><span>Português</span></div><div class="ldrop-item" data-lang="ru" role="option"><span class="if">🇷🇺</span><span>Русский</span></div><div class="ldrop-item" data-lang="zh" role="option"><span class="if">🇨🇳</span><span>中文</span></div><div class="ldrop-item" data-lang="de" role="option"><span class="if">🇩🇪</span><span>Deutsch</span></div><div class="ldrop-item" data-lang="fr" role="option"><span class="if">🇫🇷</span><span>Français</span></div><div class="ldrop-item" data-lang="ja" role="option"><span class="if">🇯🇵</span><span>日本語</span></div></div>
-</div>
-    <span class="nav-pill">&#10003; Offline &#183; Free &#183; No Ads</span>
-  </div>
-</nav>
-<div class="wrap">
-<div class="ls" id="l-en" data-dir="ltr" data-title="sylambar — Local Datastore">
-<div class="hero"><h1 class="hero-title">sylambar — Local Datastore</h1><p class="hero-sub">Zlib-compressed JSON · CRUD · Thread-safe · Atomic Writes</p><div class="badges"><span class="badge">Open Source</span><span class="badge">MIT</span><span class="badge">Python</span><span class="badge">Offline</span></div><p class="hero-about">Lightweight offline-first local datastore using zlib-compressed JSON files. Provides full CRUD operations, thread-safe concurrent access, and atomic writes — using only Python's standard library. 60-80% smaller than raw JSON.</p></div>
-<p class="sec-h">Features</p>
-<div class="cards"><details class="card"><summary><span>Zlib Compression</span><span class="c-arr">&#9662;</span></summary><div class="card-body">Data is stored as zlib-compressed JSON — 60-80% smaller than raw JSON for typical data.<br><br>Compression is transparent: automatically applied on write, automatically reversed on read. The compression ratio depends on data entropy — text-heavy JSON achieves 3-5x compression.</div></details><details class="card"><summary><span>Full CRUD API</span><span class="c-arr">&#9662;</span></summary><div class="card-body"><strong>store = Store('collection_name')</strong><br><br><strong>store.set(key, value)</strong> — create or replace<br><strong>store.get(key)</strong> → value or None<br><strong>store.update(key, patch)</strong> — merge patch into existing record<br><strong>store.delete(key)</strong> → True/False<br><strong>store.all()</strong> → list of all records<br><strong>store.find(filter_dict)</strong> → list of matching records<br><strong>store.page(limit, skip)</strong> → paginated results<br><br>Schema-free: store any JSON-serializable Python object.</div></details><details class="card"><summary><span>Atomic Writes — Zero Data Loss</span><span class="c-arr">&#9662;</span></summary><div class="card-body">Write to temporary file first, then atomically rename to final path. This guarantees that a crash, power loss, or OS error during write cannot produce a partially-written or corrupted file.<br><br>The final file is either fully updated or entirely unchanged. No intermediate state is ever visible.</div></details><details class="card"><summary><span>Thread-Safe Concurrent Access</span><span class="c-arr">&#9662;</span></summary><div class="card-body">Uses two layers of protection:<br>1. <strong>threading.RLock</strong> — in-process mutual exclusion<br>2. <strong>OS-level file lock</strong> — prevents corruption from multiple processes<br><br>Safe for multi-thread, single-process use. For multi-process use, the OS file lock provides protection.</div></details><details class="card"><summary><span>Zero External Dependencies</span><span class="c-arr">&#9662;</span></summary><div class="card-body">json · zlib · threading · pathlib · tempfile — Python standard library only. No pip install required. No network calls. Works fully offline.</div></details><details class="card"><summary><span>Storage Format</span><span class="c-arr">&#9662;</span></summary><div class="card-body">Each collection is a single <code>.sylambar</code> file containing zlib-compressed JSON:<br><br><code>{</code><br><code>  'meta': {'version': 1, 'created': timestamp, 'count': N},</code><br><code>  'records': {'key1': {...}, 'key2': {...}},</code><br><code>  'indexes': {'field': {'value': ['key1', ...]}}</code><br><code>}</code></div></details></div>
-</div>
-<div class="ls" id="l-tr" data-dir="ltr" data-title="sylambar — Yerel Veri Deposu">
-<div class="hero"><h1 class="hero-title">sylambar — Yerel Veri Deposu</h1><p class="hero-sub">Zlib Sıkıştırmalı JSON · CRUD · Thread Güvenli · Atomik Yazma</p><div class="badges"><span class="badge">Açık Kaynak</span><span class="badge">MIT</span><span class="badge">Python</span><span class="badge">Çevrimdışı</span></div><p class="hero-about">Zlib sıkıştırmalı JSON dosyaları kullanan hafif yerel veri deposu. Tam CRUD, thread güvenli eşzamanlı erişim ve atomik yazma — yalnızca Python stdlib.</p></div>
-<p class="sec-h">Özellikler</p>
-<div class="cards"><details class="card"><summary><span>Zlib Sıkıştırma</span><span class="c-arr">&#9662;</span></summary><div class="card-body">Veri zlib sıkıştırmalı JSON olarak saklanır — %60-80 daha küçük. Şeffaf: yazışta otomatik sıkıştır, okumada otomatik aç.</div></details><details class="card"><summary><span>Tam CRUD API</span><span class="c-arr">&#9662;</span></summary><div class="card-body">store.set(key, value) · store.get(key) · store.update(key, patch) · store.delete(key) · store.all() · store.find(filter) · store.page(limit, skip)</div></details><details class="card"><summary><span>Atomik Yazma</span><span class="c-arr">&#9662;</span></summary><div class="card-body">Önce geçici dosyaya yaz, sonra atomik olarak yeniden adlandır. Çökmede asla kısmi yazma olmaz.</div></details><details class="card"><summary><span>Thread Güvenli</span><span class="c-arr">&#9662;</span></summary><div class="card-body">threading.RLock + OS dosya kilidi. Çok iş parçacıklı güvenli erişim.</div></details><details class="card"><summary><span>Sıfır Bağımlılık</span><span class="c-arr">&#9662;</span></summary><div class="card-body">json · zlib · threading · pathlib · tempfile — yalnızca stdlib.</div></details><details class="card"><summary><span>Depolama Formatı</span><span class="c-arr">&#9662;</span></summary><div class="card-body">Koleksiyon başına tek .sylambar dosyası: {meta, records, indexes}</div></details></div>
-</div>
-<div class="ls" id="l-ar" data-dir="rtl" data-title="sylambar — مخزن البيانات المحلي">
-<div class="hero"><h1 class="hero-title">sylambar — مخزن البيانات المحلي</h1><p class="hero-sub">Zlib-compressed JSON · CRUD · Thread-safe · Atomic Writes</p><div class="badges"><span class="badge">Open Source</span><span class="badge">MIT</span><span class="badge">Python</span><span class="badge">Offline</span></div><p class="hero-about">مخزن بيانات محلي خفيف بـ JSON مضغوط Zlib. CRUD الكامل. بدون تبعيات.</p></div>
-<p class="sec-h">Features</p>
-<div class="cards"><details class="card"><summary><span>Zlib Compression</span><span class="c-arr">&#9662;</span></summary><div class="card-body">60-80% smaller than raw JSON. Transparent compress/decompress.</div></details><details class="card"><summary><span>Full CRUD</span><span class="c-arr">&#9662;</span></summary><div class="card-body">set · get · update · delete · all · find · page</div></details><details class="card"><summary><span>Atomic Writes</span><span class="c-arr">&#9662;</span></summary><div class="card-body">Temp file + rename = no partial writes on crash.</div></details><details class="card"><summary><span>Thread-Safe</span><span class="c-arr">&#9662;</span></summary><div class="card-body">threading.RLock + OS file lock.</div></details><details class="card"><summary><span>Zero Dependencies</span><span class="c-arr">&#9662;</span></summary><div class="card-body">Python stdlib only.</div></details><details class="card"><summary><span>Storage</span><span class="c-arr">&#9662;</span></summary><div class="card-body">One .sylambar file per collection = {meta, records, indexes}</div></details></div>
-</div>
-<div class="ls" id="l-es" data-dir="ltr" data-title="sylambar — Almacén Local">
-<div class="hero"><h1 class="hero-title">sylambar — Almacén Local</h1><p class="hero-sub">Zlib-compressed JSON · CRUD · Thread-safe · Atomic Writes</p><div class="badges"><span class="badge">Open Source</span><span class="badge">MIT</span><span class="badge">Python</span><span class="badge">Offline</span></div><p class="hero-about">Almacén de datos local ligero con JSON Zlib. CRUD completo. Sin dependencias.</p></div>
-<p class="sec-h">Features</p>
-<div class="cards"><details class="card"><summary><span>Zlib Compression</span><span class="c-arr">&#9662;</span></summary><div class="card-body">60-80% smaller than raw JSON. Transparent compress/decompress.</div></details><details class="card"><summary><span>Full CRUD</span><span class="c-arr">&#9662;</span></summary><div class="card-body">set · get · update · delete · all · find · page</div></details><details class="card"><summary><span>Atomic Writes</span><span class="c-arr">&#9662;</span></summary><div class="card-body">Temp file + rename = no partial writes on crash.</div></details><details class="card"><summary><span>Thread-Safe</span><span class="c-arr">&#9662;</span></summary><div class="card-body">threading.RLock + OS file lock.</div></details><details class="card"><summary><span>Zero Dependencies</span><span class="c-arr">&#9662;</span></summary><div class="card-body">Python stdlib only.</div></details><details class="card"><summary><span>Storage</span><span class="c-arr">&#9662;</span></summary><div class="card-body">One .sylambar file per collection = {meta, records, indexes}</div></details></div>
-</div>
-<div class="ls" id="l-pt" data-dir="ltr" data-title="sylambar — Armazenamento Local">
-<div class="hero"><h1 class="hero-title">sylambar — Armazenamento Local</h1><p class="hero-sub">Zlib-compressed JSON · CRUD · Thread-safe · Atomic Writes</p><div class="badges"><span class="badge">Open Source</span><span class="badge">MIT</span><span class="badge">Python</span><span class="badge">Offline</span></div><p class="hero-about">Armazenamento local leve com JSON Zlib. CRUD completo. Sem dependências.</p></div>
-<p class="sec-h">Features</p>
-<div class="cards"><details class="card"><summary><span>Zlib Compression</span><span class="c-arr">&#9662;</span></summary><div class="card-body">60-80% smaller than raw JSON. Transparent compress/decompress.</div></details><details class="card"><summary><span>Full CRUD</span><span class="c-arr">&#9662;</span></summary><div class="card-body">set · get · update · delete · all · find · page</div></details><details class="card"><summary><span>Atomic Writes</span><span class="c-arr">&#9662;</span></summary><div class="card-body">Temp file + rename = no partial writes on crash.</div></details><details class="card"><summary><span>Thread-Safe</span><span class="c-arr">&#9662;</span></summary><div class="card-body">threading.RLock + OS file lock.</div></details><details class="card"><summary><span>Zero Dependencies</span><span class="c-arr">&#9662;</span></summary><div class="card-body">Python stdlib only.</div></details><details class="card"><summary><span>Storage</span><span class="c-arr">&#9662;</span></summary><div class="card-body">One .sylambar file per collection = {meta, records, indexes}</div></details></div>
-</div>
-<div class="ls" id="l-ru" data-dir="ltr" data-title="sylambar — Локальное Хранилище">
-<div class="hero"><h1 class="hero-title">sylambar — Локальное Хранилище</h1><p class="hero-sub">Zlib-compressed JSON · CRUD · Thread-safe · Atomic Writes</p><div class="badges"><span class="badge">Open Source</span><span class="badge">MIT</span><span class="badge">Python</span><span class="badge">Offline</span></div><p class="hero-about">Лёгкое локальное хранилище данных с JSON Zlib. Полный CRUD.</p></div>
-<p class="sec-h">Features</p>
-<div class="cards"><details class="card"><summary><span>Zlib Compression</span><span class="c-arr">&#9662;</span></summary><div class="card-body">60-80% smaller than raw JSON. Transparent compress/decompress.</div></details><details class="card"><summary><span>Full CRUD</span><span class="c-arr">&#9662;</span></summary><div class="card-body">set · get · update · delete · all · find · page</div></details><details class="card"><summary><span>Atomic Writes</span><span class="c-arr">&#9662;</span></summary><div class="card-body">Temp file + rename = no partial writes on crash.</div></details><details class="card"><summary><span>Thread-Safe</span><span class="c-arr">&#9662;</span></summary><div class="card-body">threading.RLock + OS file lock.</div></details><details class="card"><summary><span>Zero Dependencies</span><span class="c-arr">&#9662;</span></summary><div class="card-body">Python stdlib only.</div></details><details class="card"><summary><span>Storage</span><span class="c-arr">&#9662;</span></summary><div class="card-body">One .sylambar file per collection = {meta, records, indexes}</div></details></div>
-</div>
-<div class="ls" id="l-zh" data-dir="ltr" data-title="sylambar — 本地数据存储">
-<div class="hero"><h1 class="hero-title">sylambar — 本地数据存储</h1><p class="hero-sub">Zlib-compressed JSON · CRUD · Thread-safe · Atomic Writes</p><div class="badges"><span class="badge">Open Source</span><span class="badge">MIT</span><span class="badge">Python</span><span class="badge">Offline</span></div><p class="hero-about">使用Zlib压缩JSON的轻量级本地数据存储。完整CRUD。</p></div>
-<p class="sec-h">Features</p>
-<div class="cards"><details class="card"><summary><span>Zlib Compression</span><span class="c-arr">&#9662;</span></summary><div class="card-body">60-80% smaller than raw JSON. Transparent compress/decompress.</div></details><details class="card"><summary><span>Full CRUD</span><span class="c-arr">&#9662;</span></summary><div class="card-body">set · get · update · delete · all · find · page</div></details><details class="card"><summary><span>Atomic Writes</span><span class="c-arr">&#9662;</span></summary><div class="card-body">Temp file + rename = no partial writes on crash.</div></details><details class="card"><summary><span>Thread-Safe</span><span class="c-arr">&#9662;</span></summary><div class="card-body">threading.RLock + OS file lock.</div></details><details class="card"><summary><span>Zero Dependencies</span><span class="c-arr">&#9662;</span></summary><div class="card-body">Python stdlib only.</div></details><details class="card"><summary><span>Storage</span><span class="c-arr">&#9662;</span></summary><div class="card-body">One .sylambar file per collection = {meta, records, indexes}</div></details></div>
-</div>
-<div class="ls" id="l-de" data-dir="ltr" data-title="sylambar — Lokaler Datenspeicher">
-<div class="hero"><h1 class="hero-title">sylambar — Lokaler Datenspeicher</h1><p class="hero-sub">Zlib-compressed JSON · CRUD · Thread-safe · Atomic Writes</p><div class="badges"><span class="badge">Open Source</span><span class="badge">MIT</span><span class="badge">Python</span><span class="badge">Offline</span></div><p class="hero-about">Leichter lokaler Datenspeicher mit Zlib JSON. Vollständiges CRUD.</p></div>
-<p class="sec-h">Features</p>
-<div class="cards"><details class="card"><summary><span>Zlib Compression</span><span class="c-arr">&#9662;</span></summary><div class="card-body">60-80% smaller than raw JSON. Transparent compress/decompress.</div></details><details class="card"><summary><span>Full CRUD</span><span class="c-arr">&#9662;</span></summary><div class="card-body">set · get · update · delete · all · find · page</div></details><details class="card"><summary><span>Atomic Writes</span><span class="c-arr">&#9662;</span></summary><div class="card-body">Temp file + rename = no partial writes on crash.</div></details><details class="card"><summary><span>Thread-Safe</span><span class="c-arr">&#9662;</span></summary><div class="card-body">threading.RLock + OS file lock.</div></details><details class="card"><summary><span>Zero Dependencies</span><span class="c-arr">&#9662;</span></summary><div class="card-body">Python stdlib only.</div></details><details class="card"><summary><span>Storage</span><span class="c-arr">&#9662;</span></summary><div class="card-body">One .sylambar file per collection = {meta, records, indexes}</div></details></div>
-</div>
-<div class="ls" id="l-fr" data-dir="ltr" data-title="sylambar — Stockage Local">
-<div class="hero"><h1 class="hero-title">sylambar — Stockage Local</h1><p class="hero-sub">Zlib-compressed JSON · CRUD · Thread-safe · Atomic Writes</p><div class="badges"><span class="badge">Open Source</span><span class="badge">MIT</span><span class="badge">Python</span><span class="badge">Offline</span></div><p class="hero-about">Stockage local léger avec JSON Zlib. CRUD complet.</p></div>
-<p class="sec-h">Features</p>
-<div class="cards"><details class="card"><summary><span>Zlib Compression</span><span class="c-arr">&#9662;</span></summary><div class="card-body">60-80% smaller than raw JSON. Transparent compress/decompress.</div></details><details class="card"><summary><span>Full CRUD</span><span class="c-arr">&#9662;</span></summary><div class="card-body">set · get · update · delete · all · find · page</div></details><details class="card"><summary><span>Atomic Writes</span><span class="c-arr">&#9662;</span></summary><div class="card-body">Temp file + rename = no partial writes on crash.</div></details><details class="card"><summary><span>Thread-Safe</span><span class="c-arr">&#9662;</span></summary><div class="card-body">threading.RLock + OS file lock.</div></details><details class="card"><summary><span>Zero Dependencies</span><span class="c-arr">&#9662;</span></summary><div class="card-body">Python stdlib only.</div></details><details class="card"><summary><span>Storage</span><span class="c-arr">&#9662;</span></summary><div class="card-body">One .sylambar file per collection = {meta, records, indexes}</div></details></div>
-</div>
-<div class="ls" id="l-ja" data-dir="ltr" data-title="sylambar — ローカルデータストア">
-<div class="hero"><h1 class="hero-title">sylambar — ローカルデータストア</h1><p class="hero-sub">Zlib-compressed JSON · CRUD · Thread-safe · Atomic Writes</p><div class="badges"><span class="badge">Open Source</span><span class="badge">MIT</span><span class="badge">Python</span><span class="badge">Offline</span></div><p class="hero-about">Zlib圧縮JSONを使用した軽量ローカルデータストア。完全なCRUD。</p></div>
-<p class="sec-h">Features</p>
-<div class="cards"><details class="card"><summary><span>Zlib Compression</span><span class="c-arr">&#9662;</span></summary><div class="card-body">60-80% smaller than raw JSON. Transparent compress/decompress.</div></details><details class="card"><summary><span>Full CRUD</span><span class="c-arr">&#9662;</span></summary><div class="card-body">set · get · update · delete · all · find · page</div></details><details class="card"><summary><span>Atomic Writes</span><span class="c-arr">&#9662;</span></summary><div class="card-body">Temp file + rename = no partial writes on crash.</div></details><details class="card"><summary><span>Thread-Safe</span><span class="c-arr">&#9662;</span></summary><div class="card-body">threading.RLock + OS file lock.</div></details><details class="card"><summary><span>Zero Dependencies</span><span class="c-arr">&#9662;</span></summary><div class="card-body">Python stdlib only.</div></details><details class="card"><summary><span>Storage</span><span class="c-arr">&#9662;</span></summary><div class="card-body">One .sylambar file per collection = {meta, records, indexes}</div></details></div>
-</div>
 
-<div class="share-section" id="share-section">
-  <p class="share-label" id="share-label">Share</p>
-  <div class="share-grid" id="share-grid">
-    <!-- share buttons injected by JS -->
-  </div>
-</div>
-</div>
-<footer class="foot">
-  <div class="foot-wrap">
-    <p class="foot-dev">Developed by <strong>Mustafa SOYLU</strong> &#8212; built for humanity, free forever</p>
-    <div class="foot-links">
-      <a class="fl fl-gh" href="https://github.com/mustafa-soylu-full-stack-developer" target="_blank" rel="noopener"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"/></svg> GitHub</a>
-      <a class="fl fl-li" href="https://www.linkedin.com/in/mustafa-soylu-full-stack-developer/" target="_blank" rel="noopener"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg> LinkedIn</a>
-      <a class="fl fl-x" href="https://x.com/mustafasoylu" target="_blank" rel="noopener"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.746l7.73-8.835L1.254 2.25H8.08l4.253 5.622 5.911-5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg> X</a>
-      <a class="fl fl-star" href="https://github.com/mustafa-soylu-full-stack-developer/sylambar" target="_blank" rel="noopener"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg> Star</a>
-      <a class="fl fl-sug" href="https://github.com/mustafa-soylu-full-stack-developer/sylambar/issues/new?labels=suggestion&title=%5BSUGGESTION%5D+&assignees=mustafa-soylu-full-stack-developer" target="_blank" rel="noopener"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg> Suggest</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="https://mustafa-soylu-full-stack-developer.github.io/sylambar/"><span class="brand-ic">🗄</span> SylAmbar</a>
+    <nav>
+      <a href="#demo">Canlı Demo</a>
+      <a href="#mimari">Mimari</a>
+      <a href="#python">Python API</a>
+      <a href="#ozellikler">Özellikler</a>
+    </nav>
+    <div class="langwrap">
+      <button class="langbtn" id="langbtn"><span id="curflag">🇹🇷</span> <span id="cur">Türkçe</span> ▾</button>
+      <div class="langmenu" id="langmenu">
+        <button data-lang-set="tr">🇹🇷 Türkçe</button>
+        <button data-lang-set="en">🇬🇧 English</button>
+        <button data-lang-set="de">🇩🇪 Deutsch</button>
+        <button data-lang-set="fr">🇫🇷 Français</button>
+        <button data-lang-set="ar">🇸🇦 العربية</button>
+        <button data-lang-set="ja">🇯🇵 日本語</button>
+      </div>
     </div>
-    <p class="foot-note">No ads &#183; No tracking &#183; No data collection &#183; MIT License &#183; <a href="https://mustafa-soylu-full-stack-developer.github.io/sylambar/">Live site</a></p>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <div class="lang-content active" data-lang-id="tr">
+        <h1>Tek Dosya <span class="grad">JSON Veritabanı</span></h1>
+        <p class="lead">SylAmbar, şişmeyen, shard tabanlı, atomik yazan, thread-safe bir JSON belge deposudur. SYL ekosisteminin kalıcı depolama katmanı. Sunucu gerekmez, kurulum yok.</p>
+      </div>
+      <div class="lang-content" data-lang-id="en">
+        <h1>Single-File <span class="grad">JSON Database</span></h1>
+        <p class="lead">SylAmbar is a non-bloating, shard-based, atomically-writing, thread-safe JSON document store. The persistent storage layer of the SYL ecosystem. No server, no setup.</p>
+      </div>
+      <div class="lang-content" data-lang-id="de">
+        <h1>Einzeldatei-<span class="grad">JSON-Datenbank</span></h1>
+        <p class="lead">SylAmbar ist ein nicht-aufblähender, shard-basierter, atomisch schreibender, thread-sicherer JSON-Dokumentenspeicher. Kein Server, keine Installation.</p>
+      </div>
+      <div class="lang-content" data-lang-id="fr">
+        <h1>Base de données <span class="grad">JSON monofichier</span></h1>
+        <p class="lead">SylAmbar est un stockage de documents JSON non-gonflant, basé sur des shards, atomique et thread-safe. Couche de stockage persistant de l'écosystème SYL.</p>
+      </div>
+      <div class="lang-content" data-lang-id="ar" dir="rtl">
+        <h1>قاعدة بيانات <span class="grad">JSON بملف واحد</span></h1>
+        <p class="lead">SylAmbar هو مخزن وثائق JSON آمن، قائم على الأجزاء، يكتب بشكل ذري. طبقة التخزين الدائم لمنظومة SYL.</p>
+      </div>
+      <div class="lang-content" data-lang-id="ja">
+        <h1>単一ファイル<span class="grad">JSONデータベース</span></h1>
+        <p class="lead">SylAmbarは膨張しない、シャードベース、原子的書き込み、スレッドセーフなJSONドキュメントストアです。</p>
+      </div>
+      <div class="badge-row">
+        <span class="pill">🗄 JSON Belge Deposu</span>
+        <span class="pill">⚡ Atomik Yazma</span>
+        <span class="pill">🔀 Shard Mimarisi</span>
+        <span class="pill">🔐 Şifreleme Kancaları</span>
+      </div>
+      <div class="btnrow">
+        <a class="btn btn-primary" href="#demo">🗄 Canlı Demo</a>
+        <a class="btn btn-ghost" href="https://github.com/mustafa-soylu-full-stack-developer/sylambar" target="_blank" rel="noopener">⌨ GitHub</a>
+        <button class="btn btn-install" id="installBtn">📱 Yükle</button>
+      </div>
+    </div>
+    <div class="hero-db">
+      <div class="db-file">
+        <div class="db-fname">📄 kullanicilar.ambar</div>
+        <div class="db-rec">{ <span>"_id"</span>: "u001", <span>"ad"</span>: "Mustafa", <span>"sehir"</span>: "İstanbul" }</div>
+        <div class="db-rec">{ <span>"_id"</span>: "u002", <span>"ad"</span>: "Ayşe", <span>"sehir"</span>: "Ankara" }</div>
+      </div>
+      <div class="db-file">
+        <div class="db-fname">📄 urunler.ambar</div>
+        <div class="db-rec">{ <span>"_id"</span>: "p001", <span>"ad"</span>: "SYL Motor", <span>"versiyon"</span>: "2.655" }</div>
+        <div class="db-rec">{ <span>"_id"</span>: "p002", <span>"ad"</span>: "SylAmbar", <span>"lisans"</span>: "MIT" }</div>
+      </div>
+      <div style="color:var(--muted);font-size:.78rem;margin-top:10px">
+        🔒 AES-256-GCM şifrelenmiş • 128MB limit • Atomik kayıt
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DEMO -->
+<section id="demo" style="background:var(--bg2)">
+  <div class="container">
+    <h2>🗄 <span class="accent">Canlı CRUD Demo</span></h2>
+    <div class="lang-content active" data-lang-id="tr"><p class="sub">SylAmbar'ın tarayıcı versiyonu localStorage ile çalışır. Kayıt ekleyin, arayın, güncelleyin, silin — tüm veriler gerçek zamanlı olarak depolanır. Sayfayı kapatsanız bile veri kalır.</p></div>
+    <div class="lang-content" data-lang-id="en"><p class="sub">The browser version of SylAmbar works with localStorage. Insert, find, update, delete — all data is stored in real time. Data persists even if you close the page.</p></div>
+    <div class="lang-content" data-lang-id="de"><p class="sub">Die Browser-Version von SylAmbar arbeitet mit localStorage. Einfügen, Suchen, Aktualisieren, Löschen — alle Daten werden in Echtzeit gespeichert.</p></div>
+    <div class="lang-content" data-lang-id="fr"><p class="sub">La version navigateur de SylAmbar fonctionne avec localStorage. Insérer, rechercher, mettre à jour, supprimer — toutes les données sont stockées en temps réel.</p></div>
+    <div class="lang-content" data-lang-id="ar" dir="rtl"><p class="sub">نسخة المتصفح من SylAmbar تعمل مع localStorage. أدخل، ابحث، عدّل، احذف — تُحفظ البيانات في الوقت الفعلي.</p></div>
+    <div class="lang-content" data-lang-id="ja"><p class="sub">SylAmbarのブラウザ版はlocalStorageで動作します。挿入、検索、更新、削除 — すべてのデータがリアルタイムで保存されます。</p></div>
+
+    <!-- Kayıt Ekleme -->
+    <div class="demo-card">
+      <div class="demo-head">
+        <span class="demo-title">➕ Kayıt Ekle (INSERT)</span>
+        <span style="font-size:.8rem;color:var(--muted)">Tablo: <code id="tableLabel" style="color:var(--acc)">musteriler</code></span>
+      </div>
+      <div class="demo-body">
+        <div class="form-row">
+          <div class="field"><label>Ad / Name</label><input type="text" id="f_ad" placeholder="Mustafa SOYLU" value="Mustafa SOYLU"></div>
+          <div class="field"><label>Şehir / City</label><input type="text" id="f_sehir" placeholder="İstanbul" value="İstanbul"></div>
+          <div class="field"><label>Kategori / Category</label><input type="text" id="f_kat" placeholder="geliştirici" value="geliştirici"></div>
+          <div class="field"><label>Puan / Score</label><input type="text" id="f_puan" placeholder="95" value="95"></div>
+        </div>
+        <div class="btn-row">
+          <button class="ab ab-ins" onclick="doInsert()">➕ Ekle / Insert</button>
+          <button class="ab ab-clr" onclick="clearForm()">✕ Temizle</button>
+        </div>
+        <div class="output-area" id="insertOut">Kayıt eklemek için formu doldurun ve Ekle'ye basın.</div>
+      </div>
+    </div>
+
+    <!-- Sorgulama -->
+    <div class="demo-card">
+      <div class="demo-head">
+        <span class="demo-title">🔍 Sorgula (FIND / FILTER)</span>
+      </div>
+      <div class="demo-body">
+        <div class="form-row" style="margin-bottom:12px">
+          <div class="field"><label>Filtre — Alan / Field</label><input type="text" id="q_field" placeholder="sehir" value=""></div>
+          <div class="field"><label>Filtre — Değer / Value</label><input type="text" id="q_val" placeholder="İstanbul" value=""></div>
+        </div>
+        <div class="btn-row">
+          <button class="ab ab-find" onclick="doFind()">🔍 Tümünü Getir</button>
+          <button class="ab ab-find" onclick="doFindFilter()">🔍 Filtreli Getir</button>
+          <button class="ab ab-clr" onclick="clearDB()">🗑 Tüm Veriyi Sil</button>
+        </div>
+        <div style="overflow-x:auto;margin-top:14px">
+          <table class="rec-table" id="recTable">
+            <thead><tr><th>_id</th><th>ad</th><th>şehir</th><th>kategori</th><th>puan</th><th>_zaman</th><th></th></tr></thead>
+            <tbody id="recBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="stats-bar">
+        <span class="stat-item"><span class="stat-label">Kayıt:</span><span class="stat-val" id="statCount">0</span></span>
+        <span class="stat-item"><span class="stat-label">Depolama:</span><span class="stat-val" id="statSize">0 B</span></span>
+        <span class="stat-item"><span class="stat-label">Tablo:</span><span class="stat-val">musteriler</span></span>
+        <span class="stat-item"><span class="stat-label">Motor:</span><span class="stat-val">SylAmbar Browser v1</span></span>
+      </div>
+    </div>
+
+    <!-- Güvenlik testi -->
+    <div class="demo-card">
+      <div class="demo-head"><span class="demo-title">🛡 Güvenlik Testleri</span></div>
+      <div class="demo-body">
+        <p style="color:var(--muted);font-size:.88rem;margin-bottom:14px">SylAmbar, güvensiz erişim girişimlerini otomatik reddeder. Aşağıdaki testleri deneyin:</p>
+        <div class="btn-row">
+          <button class="ab ab-del" onclick="secTest('../evil.ambar')">✗ Yol çıkışı dene</button>
+          <button class="ab ab-del" onclick="secTest('data.json')">✗ .json uzantısı</button>
+          <button class="ab ab-del" onclick="secTest('')">✗ Boş dosya adı</button>
+          <button class="ab ab-ins" onclick="secTest('guvenli.ambar')">✓ Geçerli dosya</button>
+        </div>
+        <div class="output-area" id="secOut">Güvenlik testi için butona basın.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MİMARİ -->
+<section id="mimari">
+  <div class="container">
+    <h2>🏗 <span class="accent">Shard Mimarisi</span></h2>
+    <div class="lang-content active" data-lang-id="tr">
+      <p class="sub">Binlerce kayıt tek dosyada şişmek yerine, SylAmbar veriyi tarihe, kategoriye ve ID aralığına göre küçük parçalara böler. Sadece ihtiyaç duyulan parça okunur (Lazy Loading).</p>
+    </div>
+    <div class="lang-content" data-lang-id="en">
+      <p class="sub">Instead of bloating a single file with thousands of records, SylAmbar splits data into small chunks by date, category and ID range. Only the needed chunk is read (Lazy Loading).</p>
+    </div>
+    <div class="lang-content" data-lang-id="de"><p class="sub">Anstatt eine einzige Datei mit Tausenden von Datensätzen aufzublähen, teilt SylAmbar Daten in kleine Teile auf. Nur der benötigte Teil wird gelesen (Lazy Loading).</p></div>
+    <div class="lang-content" data-lang-id="fr"><p class="sub">Au lieu de gonfler un seul fichier, SylAmbar divise les données en petits morceaux. Seul le morceau nécessaire est lu (Lazy Loading).</p></div>
+    <div class="lang-content" data-lang-id="ar" dir="rtl"><p class="sub">بدلاً من تضخيم ملف واحد، يقسّم SylAmbar البيانات إلى أجزاء صغيرة. يُقرأ الجزء المطلوب فقط.</p></div>
+    <div class="lang-content" data-lang-id="ja"><p class="sub">単一ファイルを膨張させる代わりに、SylAmbarはデータを小さなチャンクに分割します。必要なチャンクのみが読み込まれます。</p></div>
+    <div class="shard-viz">
+      <div class="shard-box"><div class="sname">shard_2024_01.ambar</div><div class="sinfo">Ocak 2024<br>~500 kayıt<br>128 KB</div></div>
+      <div class="shard-box"><div class="sname">shard_2024_06.ambar</div><div class="sinfo">Haziran 2024<br>~800 kayıt<br>210 KB</div></div>
+      <div class="shard-box"><div class="sname">shard_users_a.ambar</div><div class="sname" style="font-size:.7rem">ID: a000-a999</div><div class="sinfo">Alfabe: A<br>~300 kayıt</div></div>
+      <div class="shard-box"><div class="sname">shard_hot.ambar</div><div class="sinfo">Son 24 saat<br>Sık erişilen<br>Önbellekte</div></div>
+      <div class="shard-box"><div class="sname">shard_archive.ambar</div><div class="sinfo">Eski veriler<br>Sıkıştırılmış<br>Nadiren okunan</div></div>
+    </div>
+    <div style="margin-top:28px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px">
+      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:18px">
+        <h4 style="margin-bottom:8px;color:var(--acc)">Neden Şişmez?</h4>
+        <ul style="color:var(--muted);padding-left:18px;font-size:.88rem;line-height:1.9">
+          <li>Her shard maksimum boyut sınırı</li>
+          <li>Dolu shard → yeni shard otomatik</li>
+          <li>Silinen kayıtlar sıkıştırılır</li>
+          <li>Orphan temizleme (GC)</li>
+        </ul>
+      </div>
+      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:18px">
+        <h4 style="margin-bottom:8px;color:var(--acc)">Atomik Yazma</h4>
+        <ul style="color:var(--muted);padding-left:18px;font-size:.88rem;line-height:1.9">
+          <li>Geçici dosyaya yaz</li>
+          <li>Doğrula (checksum)</li>
+          <li>Rename ile atomik koy</li>
+          <li>Yarım yazma imkânsız</li>
+        </ul>
+      </div>
+      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:18px">
+        <h4 style="margin-bottom:8px;color:var(--acc)">Thread Safety</h4>
+        <ul style="color:var(--muted);padding-left:18px;font-size:.88rem;line-height:1.9">
+          <li>Dosya başına threading.Lock</li>
+          <li>Eşzamanlı okuma ✓</li>
+          <li>Eşzamanlı yazma güvenli</li>
+          <li>Deadlock önleme</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PYTHON API -->
+<section id="python" style="background:var(--bg2)">
+  <div class="container">
+    <h2>🐍 <span class="accent">Python API</span></h2>
+    <div style="background:var(--bg);border:1px solid var(--border);border-radius:14px;overflow:hidden">
+      <div style="display:flex;justify-content:space-between;padding:10px 16px;background:var(--bg3);border-bottom:1px solid var(--border)">
+        <span style="color:var(--muted);font-size:.82rem">sylambar_ornek.py</span>
+        <button onclick="copyPyCode()" style="background:none;border:1px solid var(--border);color:var(--muted);border-radius:7px;padding:4px 11px;cursor:pointer;font-size:.78rem" id="cpyBtn">⧉ Kopyala</button>
+      </div>
+      <pre style="padding:20px;font-size:.85rem;line-height:1.75;overflow-x:auto;color:var(--fg)" id="pyCode"><span style="color:#a07840">from</span> <span style="color:var(--acc2)">syl.ambar</span> <span style="color:#a07840">import</span> SylAmbarMotoru, AmbarError
+<span style="color:#a07840">from</span> <span style="color:var(--acc2)">pathlib</span> <span style="color:#a07840">import</span> Path
+
+<span style="color:#a07840"># Veritabanı aç (proje dizininde)</span>
+db = SylAmbarMotoru("kullanicilar.ambar", root=Path.cwd())
+
+<span style="color:#a07840"># INSERT — kayıt ekle</span>
+db.insert("musteriler", {
+    "ad": "Mustafa SOYLU",
+    "sehir": "İstanbul",
+    "etiket": ["kurucu", "geliştirici"]
+})
+
+<span style="color:#a07840"># FIND — tümünü getir</span>
+hepsi = db.find("musteriler", {})
+print(f"{len(hepsi)} kayıt bulundu")
+
+<span style="color:#a07840"># FIND — filtreli</span>
+istanbul = db.find("musteriler", {"sehir": "İstanbul"})
+print(istanbul)
+
+<span style="color:#a07840"># UPDATE — güncelle</span>
+db.update(
+    "musteriler",
+    {"ad": "Mustafa SOYLU"},
+    {"puan": 100}
+)
+
+<span style="color:#a07840"># DELETE — sil</span>
+db.delete("musteriler", {"ad": "Silinecek"})
+
+<span style="color:#a07840"># GÜVENLİK: yol çıkışı reddedilir</span>
+<span style="color:#a07840">try</span>:
+    SylAmbarMotoru("../etc/passwd", root=Path.cwd())
+<span style="color:#a07840">except</span> AmbarError <span style="color:#a07840">as</span> e:
+    print(f"Reddedildi: {e}")
+
+<span style="color:#a07840"># ŞİFRELEME kancaları</span>
+<span style="color:#a07840">from</span> <span style="color:var(--acc2)">syl.sylsir</span> <span style="color:#a07840">import</span> SylsirMotoru
+<span style="color:#a07840">import</span> os
+key = os.urandom(32)
+sir = SylsirMotoru(key)
+db_encrypted = SylAmbarMotoru(
+    "sifreli.ambar", root=Path.cwd(),
+    encrypt_hook=sir.encrypt,
+    decrypt_hook=sir.decrypt
+)</pre>
+    </div>
+  </div>
+</section>
+
+<!-- ÖZELLİKLER -->
+<section id="ozellikler">
+  <div class="container">
+    <h2><span class="accent">Özellikler</span> / Features</h2>
+    <div class="feat-grid">
+      <div class="feat"><div class="ic">🗄</div><h3>JSON Belge Deposu</h3><p>Her kayıt bağımsız JSON nesnesi. İlişkisel şema gerekmez. Esnek, dinamik yapı.</p></div>
+      <div class="feat"><div class="ic">⚡</div><h3>Atomik Yazma</h3><p>Geçici dosya + rename = sıfır veri kaybı. Yarım yazma mümkün değil.</p></div>
+      <div class="feat"><div class="ic">🔀</div><h3>Shard Mimarisi</h3><p>Veriler küçük parçalara bölünür. Binlerce kayıt, küçük bellek ayak izi.</p></div>
+      <div class="feat"><div class="ic">🔒</div><h3>Şifreleme Kancaları</h3><p>SylSir ile AES-256-GCM. Encrypt/decrypt hook olarak geçilir. Sıfır ek çaba.</p></div>
+      <div class="feat"><div class="ic">🛡</div><h3>Yol Güvenliği</h3><p>Path traversal reddedilir. Sadece .ambar uzantısı. Proje dizini dışı yasak.</p></div>
+      <div class="feat"><div class="ic">🔓</div><h3>Açık Kaynak</h3><p>MIT lisansı. Kaynak kodu tamamen denetlenebilir. Katkıya açık.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- PAYLAŞIM -->
+<section id="paylas" style="background:var(--bg2)">
+  <div class="container">
+    <h2><span class="accent">Paylaş</span> / Share</h2>
+    <div class="share-grid" id="sharegrid"></div>
+  </div>
+</section>
+
+<!-- PWA -->
+<section id="install">
+  <div class="container">
+    <div style="background:linear-gradient(135deg,rgba(245,158,11,.09),rgba(249,115,22,.06));border:1px solid rgba(245,158,11,.3);border-radius:16px;padding:36px;text-align:center">
+      <h3 style="font-size:1.4rem;margin-bottom:10px">📱 Cihazına Yükle / Install</h3>
+      <p style="color:var(--muted);max-width:580px;margin:0 auto 20px">İnternetsiz çalışır · Reklam yok · Veri toplanmaz</p>
+      <button class="btn btn-primary" id="installBtn2" style="display:none">📱 Ana Sayfana Ekle</button>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:24px;text-align:left">
+        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:11px;padding:16px"><h4 style="margin-bottom:8px">🤖 Android</h4><ol style="padding-left:18px;color:var(--muted);font-size:.88rem"><li>Chrome ile açın</li><li>⋮ → Ana ekrana ekle</li><li>Ekle'ye basın</li></ol></div>
+        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:11px;padding:16px"><h4 style="margin-bottom:8px">🍎 iPhone/iPad</h4><ol style="padding-left:18px;color:var(--muted);font-size:.88rem"><li>Safari ile açın</li><li>Paylaş ↑ → Ana Ekrana</li><li>Ekle'ye basın</li></ol></div>
+        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:11px;padding:16px"><h4 style="margin-bottom:8px">💻 Windows/Mac</h4><ol style="padding-left:18px;color:var(--muted);font-size:.88rem"><li>Chrome/Edge ile açın</li><li>⊕ simgesine tıklayın</li><li>Yükle'ye basın</li></ol></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="foot-grid">
+      <div class="foot-col">
+        <h4>SylAmbar</h4>
+        <p style="color:var(--muted);font-size:.88rem;line-height:1.8;margin-bottom:14px">Mustafa SOYLU tarafından insanlık adına ücretsiz geliştirilmiştir. MIT lisansı.</p>
+        <div style="display:flex;gap:9px;flex-wrap:wrap">
+          <a class="badge gh" href="https://github.com/mustafa-soylu-full-stack-developer" target="_blank" rel="noopener">⌨ GitHub</a>
+          <a class="badge li" href="https://www.linkedin.com/in/mustafa-soylu-full-stack-developer/" target="_blank" rel="noopener">in LinkedIn</a>
+          <a class="badge x" href="https://x.com/mustafasoylu" target="_blank" rel="noopener">𝕏 X</a>
+        </div>
+      </div>
+      <div class="foot-col">
+        <h4>Ekosistem</h4>
+        <a href="https://mustafa-soylu-full-stack-developer.github.io/syl/" target="_blank" rel="noopener">SYL — Ana Dil</a>
+        <a href="https://mustafa-soylu-full-stack-developer.github.io/sylsir/" target="_blank" rel="noopener">SylSir — Şifreleme</a>
+        <a href="https://mustafa-soylu-full-stack-developer.github.io/syldamga/" target="_blank" rel="noopener">SylDamga — QR & İmza</a>
+      </div>
+      <div class="foot-col">
+        <h4>Kaynak</h4>
+        <a href="https://github.com/mustafa-soylu-full-stack-developer/sylambar" target="_blank" rel="noopener">GitHub Deposu</a>
+        <a href="https://github.com/mustafa-soylu-full-stack-developer/sylambar/issues/new?template=suggestion.md" target="_blank" rel="noopener">💡 Öneri Gönder</a>
+        <a href="https://github.com/mustafa-soylu-full-stack-developer/sylambar/issues" target="_blank" rel="noopener">Issue Tracker</a>
+      </div>
+    </div>
+    <div class="devline">
+      <span>Geliştirici: <a href="https://www.linkedin.com/in/mustafa-soylu-full-stack-developer/" target="_blank" rel="noopener">Mustafa SOYLU</a></span>
+      <span>·</span><a href="https://github.com/mustafa-soylu-full-stack-developer/sylambar" target="_blank" rel="noopener">⭐ Star on GitHub</a>
+      <span>·</span><a href="https://github.com/mustafa-soylu-full-stack-developer/sylambar/issues/new?template=suggestion.md" target="_blank" rel="noopener">💬 Suggest</a>
+    </div>
   </div>
 </footer>
+
 <script>
+/* ===== DİL ===== */
+var LANG={tr:{flag:'🇹🇷',name:'Türkçe'},en:{flag:'🇬🇧',name:'English'},de:{flag:'🇩🇪',name:'Deutsch'},fr:{flag:'🇫🇷',name:'Français'},ar:{flag:'🇸🇦',name:'العربية'},ja:{flag:'🇯🇵',name:'日本語'}};
+function applyLang(code){
+  var d=LANG[code]||LANG.tr;
+  document.documentElement.lang=code;document.documentElement.dir=(code==='ar')?'rtl':'ltr';
+  document.querySelectorAll('.lang-content').forEach(function(el){el.classList.toggle('active',el.getAttribute('data-lang-id')===code);});
+  document.getElementById('curflag').textContent=d.flag;document.getElementById('cur').textContent=d.name;
+  document.querySelectorAll('#langmenu button').forEach(function(b){b.classList.toggle('sel',b.getAttribute('data-lang-set')===code);});
+  localStorage.setItem('sylambarlang',code);
+}
+document.getElementById('langbtn').addEventListener('click',function(e){e.stopPropagation();document.getElementById('langmenu').classList.toggle('open');});
+document.addEventListener('click',function(){document.getElementById('langmenu').classList.remove('open');});
+document.querySelectorAll('#langmenu button').forEach(function(b){b.addEventListener('click',function(){applyLang(b.getAttribute('data-lang-set'));document.getElementById('langmenu').classList.remove('open');});});
+(function(){var s=localStorage.getItem('sylambarlang');if(s&&LANG[s]){applyLang(s);return;}var bl=(navigator.language||'').slice(0,2);applyLang(LANG[bl]?bl:'en');})();
+
+/* ===== SYLAMBAR BROWSER ENGINE ===== */
+var AMBAR_KEY = 'sylambar_demo_musteriler';
+
+function loadDB(){
+  try{ return JSON.parse(localStorage.getItem(AMBAR_KEY)||'[]'); }catch(e){return [];}
+}
+function saveDB(recs){ localStorage.setItem(AMBAR_KEY, JSON.stringify(recs)); }
+
+function genID(){
+  return Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,6);
+}
+
+function doInsert(){
+  var ad=document.getElementById('f_ad').value.trim();
+  var sehir=document.getElementById('f_sehir').value.trim();
+  var kat=document.getElementById('f_kat').value.trim();
+  var puan=document.getElementById('f_puan').value.trim();
+  var out=document.getElementById('insertOut');
+  if(!ad){out.textContent='HATA: "ad" alanı zorunludur.';out.className='output-area err';return;}
+  var rec={_id:genID(), ad:ad, sehir:sehir, kategori:kat, puan:isNaN(puan)?puan:Number(puan), _zaman:new Date().toISOString()};
+  var recs=loadDB(); recs.push(rec); saveDB(recs);
+  out.textContent='✓ Kayıt eklendi\n\n'+JSON.stringify(rec,null,2);
+  out.className='output-area';
+  refreshTable(recs);
+}
+
+function clearForm(){
+  ['f_ad','f_sehir','f_kat','f_puan'].forEach(function(id){document.getElementById(id).value='';});
+  document.getElementById('insertOut').textContent='Form temizlendi.';
+  document.getElementById('insertOut').className='output-area';
+}
+
+function doFind(){
+  var recs=loadDB(); refreshTable(recs);
+  document.getElementById('insertOut').textContent='✓ '+recs.length+' kayıt getirildi.';
+}
+
+function doFindFilter(){
+  var field=document.getElementById('q_field').value.trim();
+  var val=document.getElementById('q_val').value.trim();
+  if(!field){doFind();return;}
+  var recs=loadDB().filter(function(r){
+    var rv=r[field];
+    if(rv===undefined) return false;
+    return String(rv).toLowerCase().indexOf(val.toLowerCase())>=0;
+  });
+  refreshTable(recs);
+  document.getElementById('insertOut').textContent='✓ Filtre: '+field+'="'+val+'" → '+recs.length+' sonuç';
+}
+
+function deleteRec(id){
+  var recs=loadDB().filter(function(r){return r._id!==id;});
+  saveDB(recs); refreshTable(recs);
+  document.getElementById('insertOut').textContent='✓ Kayıt silindi: '+id;
+}
+
+function clearDB(){
+  if(!confirm('Tüm veriler silinecek. Emin misiniz?')) return;
+  saveDB([]);refreshTable([]);
+  document.getElementById('insertOut').textContent='✓ Tüm veriler silindi.';
+}
+
+function refreshTable(recs){
+  var tb=document.getElementById('recBody');
+  tb.innerHTML='';
+  recs.forEach(function(r){
+    var tr=document.createElement('tr');
+    tr.innerHTML='<td class="id-cell">'+r._id+'</td>'
+      +'<td>'+(r.ad||'—')+'</td>'
+      +'<td>'+(r.sehir||'—')+'</td>'
+      +'<td>'+(r.kategori||'—')+'</td>'
+      +'<td>'+(r.puan!==undefined?r.puan:'—')+'</td>'
+      +'<td class="id-cell">'+(r._zaman?r._zaman.slice(0,16).replace('T',' '):'—')+'</td>'
+      +'<td><button class="del-btn" onclick="deleteRec(\''+r._id+'\')">🗑</button></td>';
+    tb.appendChild(tr);
+  });
+  document.getElementById('statCount').textContent=recs.length;
+  var raw=localStorage.getItem(AMBAR_KEY)||'';
+  var bytes=new Blob([raw]).size;
+  document.getElementById('statSize').textContent=bytes>1024?(bytes/1024).toFixed(1)+' KB':bytes+' B';
+}
+
+/* ilk yükleme */
+refreshTable(loadDB());
+
+/* Güvenlik test */
+function secTest(name){
+  var out=document.getElementById('secOut');
+  if(!name){out.textContent='✗ REDDEDİLDİ: Dosya adı boş olamaz\nAmbarError: "file_name must not be empty"';out.className='output-area err';return;}
+  if(name.indexOf('../')>=0||name.indexOf('..\\'>=0)){out.textContent='✗ REDDEDİLDİ: Yol çıkışı engellendi\nAmbarError: "Database path must remain inside the project directory"';out.className='output-area err';return;}
+  if(!name.endsWith('.ambar')){out.textContent='✗ REDDEDİLDİ: Sadece .ambar uzantısı kabul edilir\nAmbarError: "Database filename must use the .ambar extension"';out.className='output-area err';return;}
+  out.textContent='✓ GEÇERLİ: "'+name+'" açılabilir\nAmbarError fırlatılmadı — dosya erişimi onaylandı.';
+  out.className='output-area';
+}
+
+/* KOD KOPYALA */
+function copyPyCode(){
+  var pre=document.getElementById('pyCode');
+  navigator.clipboard.writeText(pre.innerText).then(function(){
+    var b=document.getElementById('cpyBtn');b.textContent='✓ Kopyalandı';setTimeout(function(){b.textContent='⧉ Kopyala';},1500);
+  }).catch(function(){});
+}
+
+/* ===== PAYLAŞIM ===== */
 (function(){
-  "use strict";
-  var LANGS   = ["en", "tr", "ar", "es", "pt", "ru", "zh", "de", "fr", "ja"];
-  var FLAGS   = {"en": {"flag": "🇬🇧", "name": "English"}, "tr": {"flag": "🇹🇷", "name": "Türkçe"}, "ar": {"flag": "🇸🇦", "name": "العربية"}, "es": {"flag": "🇪🇸", "name": "Español"}, "pt": {"flag": "🇧🇷", "name": "Português"}, "ru": {"flag": "🇷🇺", "name": "Русский"}, "zh": {"flag": "🇨🇳", "name": "中文"}, "de": {"flag": "🇩🇪", "name": "Deutsch"}, "fr": {"flag": "🇫🇷", "name": "Français"}, "ja": {"flag": "🇯🇵", "name": "日本語"}};
-  var DOMAIN  = "https://mustafa-soylu-full-stack-developer.github.io/sylambar/";
-  var REPO    = "sylambar";
-  var KEY     = REPO + "-lang";
-
-  var dropBtn  = document.getElementById("ldrop-btn-" + REPO);
-  var dropMenu = document.getElementById("ldrop-menu-" + REPO);
-  var dropFlag = document.getElementById("ldrop-flag-" + REPO);
-  var dropName = document.getElementById("ldrop-name-" + REPO);
-  var secs     = document.querySelectorAll(".ls");
-
-  function closeDrop(){
-    if(!dropMenu) return;
-    dropMenu.classList.remove("open");
-    if(dropBtn){ dropBtn.classList.remove("open"); dropBtn.setAttribute("aria-expanded","false"); }
-  }
-  if(dropBtn){
-    dropBtn.addEventListener("click", function(e){
-      e.stopPropagation();
-      var open = dropMenu.classList.toggle("open");
-      dropBtn.classList.toggle("open", open);
-      dropBtn.setAttribute("aria-expanded", open);
-    });
-  }
-  document.addEventListener("click", closeDrop);
-  document.addEventListener("keydown", function(e){ if(e.key==="Escape") closeDrop(); });
-
-  function show(code){
-    if(LANGS.indexOf(code)===-1) code="en";
-    secs.forEach(function(s){ s.classList.remove("show"); });
-    var sec = document.getElementById("l-" + code);
-    if(sec){
-      sec.classList.add("show");
-      document.documentElement.lang = code;
-      document.documentElement.dir  = sec.dataset.dir || "ltr";
-    }
-    var nt = document.getElementById("nav-t");
-    if(nt && sec) nt.textContent = sec.dataset.title || "";
-    var fl = FLAGS[code];
-    if(fl){
-      if(dropFlag) dropFlag.textContent = fl.flag;
-      if(dropName) dropName.textContent = fl.name;
-    }
-    document.querySelectorAll(".ldrop-item").forEach(function(item){
-      item.classList.toggle("active", item.dataset.lang === code);
-    });
-    if(window.updateShareLinks) window.updateShareLinks(code);
-    closeDrop();
-    try{ localStorage.setItem(KEY, code); } catch(e){}
-  }
-
-  document.querySelectorAll(".ldrop-item").forEach(function(item){
-    item.addEventListener("click",   function(){ show(item.dataset.lang); });
-    item.addEventListener("keydown", function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); show(item.dataset.lang); } });
-  });
-
-  var saved = null;
-  try{ saved = localStorage.getItem(KEY); } catch(e){}
-  var br = (navigator.language || "en").split("-")[0];
-  show(LANGS.indexOf(saved)>-1 ? saved : LANGS.indexOf(br)>-1 ? br : "en");
-
-  // ── PWA Install ──────────────────────────────────────────────
-  var _prompt = null;
-
-  window.addEventListener("beforeinstallprompt", function(e){
-    e.preventDefault();
-    _prompt = e;
-    document.querySelectorAll(".pwa-btn").forEach(function(b){
-      b.disabled = false;
-      b.style.opacity = "1";
-      b.style.cursor  = "pointer";
-    });
-    console.log("[PWA] Ready to install");
-  });
-
-  window.addEventListener("appinstalled", function(){
-    _prompt = null;
-    document.querySelectorAll(".pwa-btn").forEach(function(b){
-      b.textContent = "\u2713 Installed";
-      b.disabled = true;
-      b.style.background = "#22c55e";
-      b.style.color = "#000";
-    });
-  });
-
-  window.doPWAInstall = function(btn){
-    if(_prompt){
-      _prompt.prompt();
-      _prompt.userChoice.then(function(r){
-        _prompt = null;
-        if(r.outcome === "accepted"){
-          document.querySelectorAll(".pwa-btn").forEach(function(b){
-            b.textContent = "\u2713 Added to Home Screen";
-            b.disabled = true;
-            b.style.background = "#22c55e";
-            b.style.color = "#000";
-          });
-        }
-      });
-    } else {
-      var orig = btn.textContent;
-      btn.textContent = "Open in Chrome / Edge \u2192 \u229e in address bar";
-      btn.style.fontSize = ".7rem";
-      btn.style.background = "#1a1a1a";
-      btn.style.color = "#888";
-      setTimeout(function(){
-        btn.textContent = orig;
-        btn.style.fontSize = "";
-        btn.style.background = "";
-        btn.style.color = "";
-      }, 4000);
-    }
-  };
-
-  // ── Service Worker ───────────────────────────────────────────
-  if("serviceWorker" in navigator){
-    window.addEventListener("load", function(){
-      navigator.serviceWorker.register("./sw.js").catch(function(){});
-    });
-  }
+var U=encodeURIComponent('https://mustafa-soylu-full-stack-developer.github.io/sylambar/');
+var T=encodeURIComponent('SylAmbar — JSON Belge Veritabanı');
+var P={
+  wa:{n:'WhatsApp',u:'https://wa.me/?text='+T+'%20'+U},tg:{n:'Telegram',u:'https://t.me/share/url?url='+U+'&text='+T},
+  x:{n:'X',u:'https://twitter.com/intent/tweet?text='+T+'&url='+U},fb:{n:'Facebook',u:'https://www.facebook.com/sharer/sharer.php?u='+U},
+  li:{n:'LinkedIn',u:'https://www.linkedin.com/sharing/share-offsite/?url='+U},rd:{n:'Reddit',u:'https://www.reddit.com/submit?url='+U+'&title='+T},
+  em:{n:'Email',u:'mailto:?subject='+T+'&body='+U},ms:{n:'Mastodon',u:'https://mastodon.social/share?text='+T+'%20'+U},
+  bs:{n:'Bluesky',u:'https://bsky.app/intent/compose?text='+T+'%20'+U},dc:{n:'Discord',u:'https://discord.com/'}
+};
+var SVGS={
+  wa:'M12 2a10 10 0 0 0-8.5 15.2L2 22l4.9-1.4A10 10 0 1 0 12 2zm4.5 13.7c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1-.2.2-.5.8-.7.9-.1.2-.3.2-.5.1-1.5-.7-2.7-1.9-3.3-3.3-.1-.2 0-.4.1-.5.2-.2.4-.5.6-.8.1-.2.1-.3 0-.5-.1-.1-.7-1.3-.8-1.6-.2-.5-.5-.4-.7-.4h-.5c-.2 0-.5.1-.7.3-.8.8-1.2 1.7-1 2.8.3 1.7 1.5 3.3 2.8 4.4 1.4 1.2 3 1.9 4.7 1.8 1.1 0 2.1-.6 2.6-1.5.2-.4.2-.9.1-1.3 0-.1-.1-.2-.3-.3z',
+  tg:'M21.9 4.6c.3-1.1-.9-2-1.9-1.6L2.7 9.7c-1.2.5-1.1 2.2.1 2.6l4.4 1.4 1.7 5.4c.4 1.1 1.9 1.4 2.6.5l2.4-2.8 4.5 3.3c1 .7 2.4.2 2.7-1L21.9 4.6z',
+  x:'M18.9 2H22l-7.1 8.1L23 22h-6.8l-5.3-6.9L4.7 22H1.6l7.6-8.7L1 2h7l4.8 6.3L18.9 2zm-1.2 18h1.7L7.4 3.8H5.6L17.7 20z',
+  fb:'M22 12a10 10 0 1 0-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.4v7A10 10 0 0 0 22 12z',
+  li:'M20.4 20.5h-3.6v-5.6c0-1.3 0-3-1.9-3s-2.1 1.4-2.1 2.9v5.7H9.3V9h3.4v1.6c.5-.9 1.6-1.9 3.4-1.9 3.6 0 4.3 2.4 4.3 5.5v6.3zM5.3 7.4a2.1 2.1 0 1 1 0-4.2 2.1 2.1 0 0 1 0 4.2zM7.1 20.5H3.5V9h3.6v11.5z',
+  rd:'M22 11.8c0-1.2-1.3-2.2-3.1-2.4-.6-1.9-3.3-3.3-6.9-3.3-3.9 0-6.8 1.6-7.1 3.7C3 10.2 2 11.2 2 12.5c0 1 .7 1.9 1.9 2.5z',
+  em:'M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z',
+  ms:'M20.9 5.5c-.6.3-1.2.5-1.9.5a3.3 3.3 0 0 0 1.4-1.8c-.6.4-1.3.7-2 .8a3.3 3.3 0 0 0-5.6 3A9.3 9.3 0 0 1 3.9 4.6a3.3 3.3 0 0 0 1 4.4c-.5 0-1.1-.2-1.5-.4a3.3 3.3 0 0 0 2.6 3.2c-.5.1-1 .1-1.5 0a3.3 3.3 0 0 0 3 2.3A9.3 9.3 0 0 1 2 15.6a13.1 13.1 0 0 0 7.1 2.1c8.5 0 13.2-7.1 12.9-13.4z',
+  bs:'M17.3 3.3c.5 1.3.3 2.7-.4 3.8 1.1 1 1.8 2.5 1.8 4 0 3.6-2.6 6.1-6.3 6.1h-1.8v3.3H8.2l-.9-3.4c-1.5-.5-2.8-1.5-3.6-2.7l2.2-2.2c.8 1 1.9 1.6 3.1 1.6z',
+  dc:'M20.3 4.4A19.8 19.8 0 0 0 15.9 3l-.3.6a14.7 14.7 0 0 1 4 1.8c-2.4-1.2-5.2-1.8-8-1.8s-5.6.6-8 1.8c1.2-.8 2.6-1.4 4-1.8L7.3 3a19.8 19.8 0 0 0-4.4 1.4C.6 8.7-.2 13.3.3 17.8a20 20 0 0 0 6 3l.7-1.2c-1.2-.4-2.3-1-3.4-1.7l.8-.6c3.5 1.7 7.6 1.7 11 0l.8.6c-1 .7-2.2 1.3-3.4 1.7l.7 1.2c2.2-.6 4.3-1.6 6-3 .6-5.2-.4-9.7-3.2-13.4z'
+};
+var grid=document.getElementById('sharegrid');
+for(var k in P){
+  var a=document.createElement('a');a.href=P[k].u;a.target='_blank';a.rel='noopener';a.className='share-item';a.title=P[k].n;
+  var svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');
+  var path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d',SVGS[k]);svg.appendChild(path);a.appendChild(svg);grid.appendChild(a);
+}
 })();
 
-// ── SHARE BAR ─────────────────────────────────────────────────────
-(function(SHARE_T, DOMAIN, REPO, GH_USER_VAL){
-  var ICONS = {
-    wa:  '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.374 0 0 5.373 0 12c0 2.117.549 4.099 1.508 5.818L0 24l6.335-1.654A11.94 11.94 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0z"/></svg>',
-    tg:  '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.562 8.248l-2.026 9.546c-.145.658-.537.818-1.084.508l-3-2.21-1.447 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.12l-6.871 4.326-2.962-.924c-.643-.204-.657-.643.136-.953l11.57-4.461c.537-.194 1.006.131.889.675z"/></svg>',
-    tw:  '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.746l7.73-8.835L1.254 2.25H8.08l4.253 5.622 5.911-5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>',
-    li:  '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>',
-    fb:  '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>',
-    rd:  '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0zm5.01 4.744c.688 0 1.25.561 1.25 1.249a1.25 1.25 0 0 1-2.498.056l-2.597-.547-.8 3.747c1.824.07 3.48.632 4.674 1.488.308-.309.73-.491 1.207-.491.968 0 1.754.786 1.754 1.754 0 .716-.435 1.333-1.01 1.614a3.111 3.111 0 0 1 .042.52c0 2.694-3.13 4.87-7.004 4.87-3.874 0-7.004-2.176-7.004-4.87 0-.183.015-.366.043-.534A1.748 1.748 0 0 1 4.028 12c0-.968.786-1.754 1.754-1.754.463 0 .898.196 1.207.49 1.207-.883 2.878-1.43 4.744-1.487l.885-4.182a.342.342 0 0 1 .14-.197.35.35 0 0 1 .238-.042l2.906.617a1.214 1.214 0 0 1 1.108-.701z"/></svg>',
-    em:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 7 10-7"/></svg>',
-    ms:  '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.374 0 0 4.975 0 11.111c0 3.498 1.744 6.614 4.469 8.652V24l4.088-2.242c1.092.3 2.246.464 3.443.464 6.626 0 12-4.974 12-11.111C24 4.975 18.626 0 12 0zm1.191 14.963l-3.055-3.26-5.963 3.26L10.732 8l3.131 3.26L19.752 8l-6.561 6.963z"/></svg>',
-    dc:  '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg>',
-    sl:  '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5.042 15.165a2.528 2.528 0 0 1-2.52 2.523A2.528 2.528 0 0 1 0 15.165a2.527 2.527 0 0 1 2.522-2.52h2.52v2.52zm1.271 0a2.527 2.527 0 0 1 2.521-2.52 2.527 2.527 0 0 1 2.521 2.52v6.313A2.528 2.528 0 0 1 8.834 24a2.528 2.528 0 0 1-2.521-2.522v-6.313zM8.834 5.042a2.528 2.528 0 0 1-2.521-2.52A2.528 2.528 0 0 1 8.834 0a2.528 2.528 0 0 1 2.521 2.522v2.52H8.834zm0 1.271a2.528 2.528 0 0 1 2.521 2.521 2.528 2.528 0 0 1-2.521 2.521H2.522A2.528 2.528 0 0 1 0 8.834a2.528 2.528 0 0 1 2.522-2.521h6.312zm10.123 2.521a2.528 2.528 0 0 1 2.522-2.521A2.528 2.528 0 0 1 24 8.834a2.528 2.528 0 0 1-2.522 2.521h-2.521V8.834zm-1.268 0a2.528 2.528 0 0 1-2.523 2.521 2.527 2.527 0 0 1-2.52-2.521V2.522A2.527 2.527 0 0 1 15.165 0a2.528 2.528 0 0 1 2.523 2.522v6.312zm-2.523 10.122a2.528 2.528 0 0 1 2.523 2.522A2.528 2.528 0 0 1 15.165 24a2.527 2.527 0 0 1-2.52-2.522v-2.522h2.52zm0-1.268a2.527 2.527 0 0 1-2.52-2.523 2.526 2.526 0 0 1 2.52-2.52h6.313A2.527 2.527 0 0 1 24 15.165a2.528 2.528 0 0 1-2.522 2.523h-6.313z"/></svg>',
-    sms: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
-    vi:  '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.4 0C6.39.09 2.57 1.72.95 5.25.09 7.1-.06 9.19.02 11.44c.13 3.26.95 6.08 3.63 8.14 1.11.84 2.37 1.34 3.76 1.49.68.07 1.37.1 2.1.13v2.49c0 .35.19.67.49.84.3.17.67.14.95-.06l2.52-1.72c.63-.43 1.26-.87 1.89-1.31 3.42-.27 6.52-1.58 7.74-5.44.44-1.4.6-2.9.6-4.37.07-7.09-4.5-11.49-11.3-11.63z"/></svg>',
-    pin: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.373 0 0 5.372 0 12c0 5.084 3.163 9.426 7.627 11.174-.105-.949-.2-2.405.042-3.441.218-.937 1.407-5.965 1.407-5.965s-.359-.719-.359-1.782c0-1.668.967-2.914 2.171-2.914 1.023 0 1.518.769 1.518 1.69 0 1.029-.655 2.568-.994 3.995-.283 1.194.599 2.169 1.777 2.169 2.133 0 3.772-2.249 3.772-5.495 0-2.873-2.064-4.882-5.012-4.882-3.414 0-5.418 2.561-5.418 5.207 0 1.031.397 2.138.893 2.738a.36.36 0 0 1 .083.345l-.333 1.36c-.053.22-.174.267-.402.161-1.499-.698-2.436-2.889-2.436-4.649 0-3.785 2.75-7.262 7.929-7.262 4.163 0 7.398 2.967 7.398 6.931 0 4.136-2.607 7.464-6.227 7.464-1.216 0-2.359-.632-2.75-1.378l-.748 2.853c-.271 1.043-1.002 2.35-1.492 3.146C9.57 23.812 10.763 24 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0z"/></svg>',
-    tt:  '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>',
-    gh:  '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"/></svg>',
-    na:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>',
-    cp:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
-    line:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.627-.63h2.386c.349 0 .63.285.63.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.27.173-.51.43-.595.06-.023.136-.033.194-.033.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771z"/></svg>',
-    vk:  '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.684 0H8.316C1.592 0 0 1.592 0 8.316v7.368C0 22.408 1.592 24 8.316 24h7.368C22.408 24 24 22.408 24 15.684V8.316C24 1.592 22.408 0 15.684 0zm3.692 17.123h-1.744c-.66 0-.862-.523-2.049-1.709-1.033-1.032-1.49-.975-1.49.316v1.391c0 .502-.16.804-1.49.804-2.082 0-4.398-1.254-6.027-3.584C4.518 11.588 4 9.218 4 8.816c0-.312.094-.608.57-.608h1.746c.44 0 .6.207.77.65 1.021 2.924 2.726 5.482 3.428 5.482.267 0 .39-.123.39-.797V11.09c-.094-1.421-.832-1.543-.832-2.049 0-.25.205-.502.533-.502h2.746c.371 0 .502.195.502.629v3.382c0 .369.164.504.267.504.267 0 .492-.135 1.004-.647 1.544-1.734 2.65-4.4 2.65-4.4.145-.312.413-.604.864-.604h1.746c.525 0 .644.273.525.645-.219.814-2.418 4.137-2.418 4.137-.19.308-.262.44 0 .779.192.248.822.76 1.24 1.221.766.871 1.354 1.602 1.509 2.106.164.512-.106.775-.645.775"/></svg>',
-  };
-
-  var PLATFORMS = [
-    {k:'wa',  l:'WhatsApp'},
-    {k:'tg',  l:'Telegram'},
-    {k:'tw',  l:'X/Twitter'},
-    {k:'li',  l:'LinkedIn'},
-    {k:'fb',  l:'Facebook'},
-    {k:'rd',  l:'Reddit'},
-    {k:'em',  l:'Email'},
-    {k:'sms', l:'SMS'},
-    {k:'ms',  l:'Messenger'},
-    {k:'dc',  l:'Discord'},
-    {k:'sl',  l:'Slack'},
-    {k:'vi',  l:'Viber'},
-    {k:'line',l:'LINE'},
-    {k:'vk',  l:'VKontakte'},
-    {k:'tt',  l:'TikTok'},
-    {k:'pin', l:'Pinterest'},
-    {k:'gh',  l:'GitHub'},
-    {k:'na',  l:'Share'},
-    {k:'cp',  l:'Copy Link'},
-  ];
-
-  var SHARE_LABELS = {
-    en:'Share',tr:'Paylaş',ar:'شارك',es:'Compartir',
-    pt:'Compartilhar',ru:'Поделиться',zh:'分享',
-    de:'Teilen',fr:'Partager',ja:'シェア'
-  };
-  var COPY_LABELS = {
-    en:'Copy Link',tr:'Linki Kopyala',ar:'نسخ الرابط',
-    es:'Copiar enlace',pt:'Copiar link',ru:'Копировать',
-    zh:'复制链接',de:'Link kopieren',fr:'Copier le lien',ja:'リンクコピー'
-  };
-  var COPIED = {
-    en:'Copied!',tr:'Kopyalandı!',ar:'تم النسخ',
-    es:'¡Copiado!',pt:'Copiado!',ru:'Скопировано!',
-    zh:'已复制！',de:'Kopiert!',fr:'Copié !',ja:'コピーしました！'
-  };
-
-  // Build grid
-  var grid = document.getElementById('share-grid');
-  if(!grid) return;
-
-  PLATFORMS.forEach(function(p){
-    var el = document.createElement('a');
-    el.className = 'sh sh-' + p.k;
-    el.dataset.sh = p.k;
-    el.href = '#';
-    el.setAttribute('role','button');
-    el.setAttribute('aria-label', p.l);
-    el.innerHTML = (ICONS[p.k] || '') + '<span>' + p.l + '</span>';
-    grid.appendChild(el);
-  });
-
-  // Update links based on language
-  window.updateShareLinks = function(lang){
-    var text = SHARE_T[lang] || SHARE_T['en'];
-    var enc  = encodeURIComponent(text + '\n' + DOMAIN);
-    var url  = encodeURIComponent(DOMAIN);
-
-    var ACTIONS = {
-      wa:   'https://wa.me/?text=' + enc,
-      tg:   'https://t.me/share/url?url=' + url + '&text=' + encodeURIComponent(text),
-      tw:   'https://twitter.com/intent/tweet?text=' + enc,
-      li:   'https://www.linkedin.com/sharing/share-offsite/?url=' + url,
-      fb:   'https://www.facebook.com/sharer/sharer.php?u=' + url,
-      rd:   'https://reddit.com/submit?url=' + url + '&title=' + encodeURIComponent(text),
-      em:   'mailto:?subject=' + encodeURIComponent(text) + '&body=' + enc,
-      sms:  'sms:?body=' + enc,
-      ms:   'https://www.messenger.com/t/?link=' + url,
-      dc:   'https://discord.com/channels/@me',
-      sl:   'https://slack.com/',
-      vi:   'viber://forward?text=' + enc,
-      line: 'https://social-plugins.line.me/lineit/share?url=' + url,
-      vk:   'https://vk.com/share.php?url=' + url,
-      tt:   'https://www.tiktok.com/',
-      pin:  'https://pinterest.com/pin/create/button/?url=' + url + '&description=' + encodeURIComponent(text),
-      gh:   'https://github.com/' + GH_USER_VAL + '/' + REPO,
-      na:   null,
-      cp:   null,
-    };
-
-    document.querySelectorAll('.sh[data-sh]').forEach(function(el){
-      var k = el.dataset.sh;
-      if(k === 'na'){
-        if(navigator.share){
-          el.style.display = '';
-          el.onclick = function(e){
-            e.preventDefault();
-            navigator.share({title:text, url:DOMAIN}).catch(function(){});
-          };
-        } else {
-          el.style.display = 'none';
-        }
-      } else if(k === 'cp'){
-        el.onclick = function(e){
-          e.preventDefault();
-          var lang2 = document.documentElement.lang || 'en';
-          var span = el.querySelector('span');
-          var orig = p.l || 'Copy Link';
-          navigator.clipboard
-            ? navigator.clipboard.writeText(DOMAIN).then(function(){
-                if(span) span.textContent = COPIED[lang2] || 'Copied!';
-                el.classList.add('copied');
-                setTimeout(function(){
-                  if(span) span.textContent = COPY_LABELS[lang2] || 'Copy Link';
-                  el.classList.remove('copied');
-                }, 2500);
-              })
-            : (function(){
-                var ta=document.createElement('textarea');
-                ta.value=DOMAIN;
-                document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);
-                if(span) span.textContent = COPIED[lang2] || 'Copied!';
-                setTimeout(function(){ if(span) span.textContent = COPY_LABELS[lang2]||'Copy Link'; },2500);
-              })();
-        };
-      } else if(ACTIONS[k]){
-        el.href = ACTIONS[k];
-        el.target = '_blank';
-        el.rel = 'noopener';
-        el.onclick = null;
-      }
-    });
-
-    // Update labels
-    var lbl = document.getElementById('share-label');
-    if(lbl) lbl.textContent = SHARE_LABELS[lang] || SHARE_LABELS['en'];
-
-    // Update copy button label
-    document.querySelectorAll('.sh-cp span').forEach(function(s){
-      s.textContent = COPY_LABELS[lang] || COPY_LABELS['en'];
-    });
-
-    // Update native share label
-    document.querySelectorAll('.sh-na span').forEach(function(s){
-      s.textContent = SHARE_LABELS[lang] || SHARE_LABELS['en'];
-    });
-  };
-
-  // Initial call
-  window.updateShareLinks(document.documentElement.lang || 'en');
-
-}({"en": "sylambar — zlib-compressed JSON datastore. CRUD, thread-safe. Python. MIT.", "tr": "sylambar — Zlib JSON veri deposu. CRUD. Python. MIT.", "ar": "sylambar — مخزن بيانات JSON مضغوط. MIT.", "es": "sylambar — almacén JSON comprimido. MIT.", "pt": "sylambar — armazenamento JSON comprimido. MIT.", "ru": "sylambar — Zlib JSON. MIT.", "zh": "sylambar — Zlib压缩JSON。MIT。", "de": "sylambar — Zlib JSON. MIT.", "fr": "sylambar — JSON compresse. MIT.", "ja": "sylambar — Zlib圧縮JSON。MIT。"}, "https://mustafa-soylu-full-stack-developer.github.io/sylambar/", "sylambar", "mustafa-soylu-full-stack-developer"));
-
+/* ===== PWA ===== */
+var deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredPrompt=e;document.getElementById('installBtn').classList.add('show');document.getElementById('installBtn2').style.display='inline-flex';});
+function doInstall(){if(deferredPrompt){deferredPrompt.prompt();deferredPrompt=null;}}
+document.getElementById('installBtn').addEventListener('click',doInstall);
+document.getElementById('installBtn2').addEventListener('click',doInstall);
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function(){});
 </script>
 </body>
 </html>
