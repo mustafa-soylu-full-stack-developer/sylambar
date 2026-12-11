@@ -1,83 +1,85 @@
-# sylambar — Local Datastore
+# 🗄 SylAmbar — JSON Document Database
 
-> Zlib-compressed JSON · CRUD · Thread-safe · Atomic Writes · Python · MIT
+[![License](https://img.shields.io/badge/license-MIT-green)](#) [![Thread-Safe](https://img.shields.io/badge/thread--safe-yes-green)](#) [![Python](https://img.shields.io/badge/python-3.11%2B-blue)](#)
 
-Lightweight offline-first local datastore.
-
-## Live Site
-
-**[mustafa-soylu-full-stack-developer.github.io/sylambar](https://mustafa-soylu-full-stack-developer.github.io/sylambar/)**
-
-## Features
-
-| Feature | Description |
-|---------|-------------|
-| Live CRUD Demo | localStorage-based demo — set, get, update, delete, list |
-| Compression Simulator | Paste JSON to estimate zlib compression ratio |
-| 60-80% smaller | Compared to raw JSON for typical data |
-| Thread-safe | threading.RLock + file-level locking |
-| Atomic writes | Temp file + rename = no data corruption on crash |
-| Zero dependencies | Python stdlib only |
-
-## Developer
-
-**Mustafa SOYLU**
-[![GitHub](https://img.shields.io/badge/GitHub-mustafa-soylu-full-stack-developer-black?style=flat&logo=github)](https://github.com/mustafa-soylu-full-stack-developer)
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-Mustafa%20SOYLU-0077B5?style=flat&logo=linkedin)](https://www.linkedin.com/in/mustafa-soylu-full-stack-developer/)
-[![X](https://img.shields.io/badge/X-mustafasoylu-000?style=flat&logo=x)](https://x.com/mustafasoylu)
-
-> Technology should serve people, not exploit them. Free forever.
-
-
-## Available in 10 Languages / 10 Dilde Mevcut
-
-| Language | Live Site |
-|----------|-----------|
-| English | [https://mustafa-soylu-full-stack-developer.github.io/sylambar/](https://mustafa-soylu-full-stack-developer.github.io/sylambar/) |
-| Türkçe | [https://mustafa-soylu-full-stack-developer.github.io/sylambar/](https://mustafa-soylu-full-stack-developer.github.io/sylambar/) |
-| العربية | [https://mustafa-soylu-full-stack-developer.github.io/sylambar/](https://mustafa-soylu-full-stack-developer.github.io/sylambar/) |
-| Español | [https://mustafa-soylu-full-stack-developer.github.io/sylambar/](https://mustafa-soylu-full-stack-developer.github.io/sylambar/) |
-| Português | [https://mustafa-soylu-full-stack-developer.github.io/sylambar/](https://mustafa-soylu-full-stack-developer.github.io/sylambar/) |
-| Русский | [https://mustafa-soylu-full-stack-developer.github.io/sylambar/](https://mustafa-soylu-full-stack-developer.github.io/sylambar/) |
-| 中文 | [https://mustafa-soylu-full-stack-developer.github.io/sylambar/](https://mustafa-soylu-full-stack-developer.github.io/sylambar/) |
-| Deutsch | [https://mustafa-soylu-full-stack-developer.github.io/sylambar/](https://mustafa-soylu-full-stack-developer.github.io/sylambar/) |
-| Français | [https://mustafa-soylu-full-stack-developer.github.io/sylambar/](https://mustafa-soylu-full-stack-developer.github.io/sylambar/) |
-| 日本語 | [https://mustafa-soylu-full-stack-developer.github.io/sylambar/](https://mustafa-soylu-full-stack-developer.github.io/sylambar/) |
-
-The site auto-detects your browser language. Click the language selector to switch manually.
+> **[🌐 Canlı Site / Live Site](https://mustafa-soylu-full-stack-developer.github.io/sylambar/)** · [GitHub](https://github.com/mustafa-soylu-full-stack-developer/sylambar) · [Issues](https://github.com/mustafa-soylu-full-stack-developer/sylambar/issues)
 
 ---
 
-**Türkçe:** Site tarayıcı dilinizi otomatik algılar. Dil değiştirici ile manuel olarak değiştirebilirsiniz.
+## Türkçe
 
-**العربية:** يكتشف الموقع لغة متصفحك تلقائيًا. استخدم محدد اللغة للتغيير يدويًا.
+Şişmeyen, shard tabanlı, atomik yazan, thread-safe JSON belge deposu. Sunucu gerektirmez.
 
-**Español:** El sitio detecta automáticamente el idioma de tu navegador.
+### Özellikler
 
-**Português:** O site detecta automaticamente o idioma do seu navegador.
+- Tek dosya JSON belge deposu (.ambar uzantısı)
+- Atomik yazma (geçici dosya + rename)
+- Thread-safe (dosya başına threading.Lock)
+- Shard mimarisi — şişmeyen veri depolama
+- AES-256-GCM şifreleme kancaları
+- Path traversal ve uzantı güvenlik kontrolü
 
-**Русский:** Сайт автоматически определяет язык браузера.
+### Kurulum / Kullanım
 
-**中文:** 网站自动检测您的浏览器语言。
+```bash
+from syl.ambar import SylAmbarMotoru
+db = SylAmbarMotoru('data.ambar', root=Path.cwd())
+db.insert('tablo', {'key': 'value'})
+```
 
-**Deutsch:** Die Website erkennt Ihre Browsersprache automatisch.
+---
 
-**Français:** Le site détecte automatiquement la langue de votre navigateur.
+## English
 
-**日本語:** サイトはブラウザの言語を自動的に検出します。
+Non-bloating, shard-based, atomically-writing, thread-safe JSON document store. No server required.
 
-## Contribute
+### Features
 
-This project is open to contributions — improvements, translations, corrections, and new ideas are welcome.
+- Single-file JSON document store (.ambar extension)
+- Atomic writes (temp file + rename)
+- Thread-safe (threading.Lock per file)
+- Shard architecture — non-bloating storage
+- AES-256-GCM encryption hooks
+- Path traversal and extension security checks
 
-**How it works:**
+### Quick Start
 
-1. Open a contribution proposal via GitHub Issues:
-   [Submit a proposal](https://github.com/mustafa-soylu-full-stack-developer/sylambar/issues/new?labels=contribution&title=%5BCONTRIBUTION%5D+&template=contribution.md&assignees=mustafa-soylu-full-stack-developer)
-2. Describe your idea clearly — what, why, and how
-3. We review and respond
-4. If approved, you can open a pull request
+```bash
+from syl.ambar import SylAmbarMotoru
+db = SylAmbarMotoru('data.ambar', root=Path.cwd())
+db.insert('tablo', {'key': 'value'})
+```
 
-All proposals are reviewed by **Mustafa SOYLU** before any changes go live.
+---
 
-> This project is built for humanity. Quality and accuracy matter more than speed.
+## 📱 PWA — Cihazına Yükle / Install on Device
+
+| Platform | Adımlar |
+|----------|---------|
+| 🤖 Android | Chrome → ⋮ → Ana ekrana ekle |
+| 🍎 iPhone/iPad | Safari → Paylaş ↑ → Ana Ekrana Ekle |
+| 💻 Windows/Mac | Chrome/Edge → ⊕ adres çubuğu → Yükle |
+
+İnternetsiz çalışır · Reklam yok · Veri toplanmaz · MIT lisansı
+
+---
+
+## 🤝 Katkı / Contributing
+
+Öneri, hata bildirimi veya katkı için:
+
+- **[💡 Öneri Gönder / Suggest an improvement](https://github.com/mustafa-soylu-full-stack-developer/sylambar/issues/new?template=suggestion.md)**
+- **[🐛 Hata Bildir / Report a bug](https://github.com/mustafa-soylu-full-stack-developer/sylambar/issues/new?template=bug_report.md)**
+- Pull Request: `main` branch'ine gönderin, CI geçmeli
+
+---
+
+## 📬 İletişim / Contact
+
+[![GitHub](https://img.shields.io/badge/GitHub-mustafa--soylu--full--stack--developer-black?logo=github)](https://github.com/mustafa-soylu-full-stack-developer)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Mustafa%20SOYLU-0077B5?logo=linkedin)](https://www.linkedin.com/in/mustafa-soylu-full-stack-developer/)
+[![X](https://img.shields.io/badge/X-mustafasoylu-black?logo=x)](https://x.com/mustafasoylu)
+
+---
+
+<sub>Mustafa SOYLU tarafından insanlık adına ücretsiz geliştirilmiştir. / Developed free of charge by Mustafa SOYLU for the benefit of everyone.</sub>
