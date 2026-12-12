@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="description" content="Canli Demo — SylAmbar — SYL Ekosistemi">
+<meta name="theme-color" content="#f59e0b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Canli Demo — SylAmbar</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="logo.png">
+<style>
+:root{--bg:#0d0900;--bg2:color-mix(in srgb,#0d0900 70%,#1a1a2e);--bg3:color-mix(in srgb,#0d0900 50%,#1a1a2e);
+  --fg:#e2e8f0;--muted:#8b9bb4;--acc:#f59e0b;--acc2:#7c3aed;--ok:#22c55e;--err:#ef4444;--border:#1e293b}
+*{margin:0;padding:0;box-sizing:border-box}html{scroll-behavior:smooth}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--fg);line-height:1.75;min-height:100vh}
+code,pre{font-family:'Cascadia Code',Consolas,monospace}
+a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
+.container{max-width:1180px;margin:0 auto;padding:0 24px}
+h1{font-size:clamp(1.8rem,4vw,2.8rem);font-weight:800;margin-bottom:16px;
+  background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:clamp(1.3rem,3vw,1.9rem);font-weight:700;margin-bottom:12px;color:var(--fg)}
+h3{font-size:1.1rem;font-weight:700;margin-bottom:9px;color:var(--acc)}
+p{color:var(--muted);margin-bottom:14px;line-height:1.8;max-width:760px}
+ul,ol{padding-left:22px;color:var(--muted);line-height:1.9;margin-bottom:14px}
+li{margin-bottom:4px}
+strong{color:var(--fg)}
+em{color:var(--acc);font-style:normal}
+pre{background:var(--bg2);border:1px solid var(--border);border-radius:11px;
+  padding:18px;overflow-x:auto;font-size:.88rem;line-height:1.75;color:#22c55e;margin:14px 0}
+code{background:var(--bg2);border:1px solid var(--border);border-radius:5px;padding:2px 7px;font-size:.88em}
+table{width:100%;border-collapse:collapse;margin:14px 0}
+th{background:var(--bg3);padding:10px 14px;text-align:left;border-bottom:2px solid var(--border);font-size:.8rem;text-transform:uppercase;color:var(--muted)}
+td{padding:10px 14px;border-bottom:1px solid var(--border);font-size:.9rem}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--bg2)}
+.section{padding:52px 0;border-bottom:1px solid var(--border)}
+.section:last-child{border-bottom:none}
+/* Topbar */
+.topbar{position:sticky;top:0;z-index:100;background:rgba(0,0,0,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+.topbar-inner{display:flex;align-items:center;justify-content:space-between;height:62px;max-width:1180px;margin:0 auto;padding:0 24px;flex-wrap:wrap;gap:10px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.05rem;text-decoration:none;color:var(--fg)}
+.brand:hover{text-decoration:none;color:var(--acc)}
+.brand img{width:32px;height:32px;border-radius:50%;border:2px solid var(--acc);object-fit:contain}
+.navlinks{display:flex;gap:4px;flex-wrap:wrap}
+.navl-a{color:var(--muted);font-size:.88rem;padding:6px 12px;border-radius:8px;transition:all .15s;text-decoration:none;border:1px solid transparent}
+.navl-a:hover{color:var(--acc);background:rgba(255,255,255,.05);text-decoration:none}
+.navl-anavl-active{color:var(--acc);background:rgba(255,255,255,.07);border-color:var(--border)}
+@media(max-width:760px){.navlinks{gap:2px}.navl-a{font-size:.8rem;padding:5px 9px}}
+/* Logo pulse */
+.logo-hero{display:block;width:90px;height:90px;border-radius:50%;border:3px solid var(--acc);
+  box-shadow:0 0 28px rgba(0,212,255,.3);object-fit:contain;margin:0 auto 20px;
+  animation:lp 3s ease-in-out infinite}
+@keyframes lp{0%,100%{box-shadow:0 0 28px rgba(0,212,255,.3)}50%{box-shadow:0 0 56px rgba(0,212,255,.55)}}
+/* Page hero */
+.page-hero{padding:52px 0 36px;text-align:center}
+.page-hero .breadcrumb{font-size:.82rem;color:var(--muted);margin-bottom:16px}
+.page-hero .breadcrumb a{color:var(--acc);text-decoration:none}
+/* Kartlar */
+.card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin:20px 0}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:24px;transition:border-color .2s,transform .2s}
+.card:hover{border-color:color-mix(in srgb,var(--acc) 40%,transparent);transform:translateY(-3px)}
+.card h3{margin-bottom:8px}
+.card p{font-size:.91rem}
+/* Buton */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:11px;font-weight:600;font-size:.95rem;text-decoration:none;cursor:pointer;border:none;transition:transform .15s,opacity .15s}
+.btn:hover{transform:translateY(-2px);text-decoration:none;opacity:.92}
+.btn-p{background:linear-gradient(90deg,var(--acc),var(--acc2));color:#000}
+.btn-g{background:transparent;color:var(--fg);border:1px solid var(--border)}
+.btn-g:hover{border-color:var(--acc)}
+.btn-row{display:flex;gap:11px;flex-wrap:wrap;margin:20px 0}
+/* İletişim formu */
+.form-group{margin-bottom:16px}
+.form-group label{display:block;font-size:.82rem;color:var(--muted);margin-bottom:5px}
+input,textarea,select{width:100%;background:var(--bg);border:1px solid var(--border);color:var(--fg);padding:10px 14px;border-radius:9px;font-size:.9rem;outline:none;transition:border-color .2s;font-family:inherit}
+input:focus,textarea:focus,select:focus{border-color:var(--acc)}
+textarea{resize:vertical;min-height:100px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:620px){.form-grid{grid-template-columns:1fr}}
+.out{background:var(--bg2);border:1px solid var(--border);border-radius:9px;padding:12px;font-family:monospace;font-size:.85rem;min-height:44px;margin-top:12px;white-space:pre-wrap}
+.out-ok{color:var(--ok)}.out-err{color:var(--err)}
+/* Demo kutu */
+.demo-box{background:var(--bg2);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:18px}
+.demo-head{display:flex;align-items:center;justify-content:space-between;padding:13px 20px;background:var(--bg3);border-bottom:1px solid var(--border)}
+.demo-title{font-weight:700;font-size:.93rem}
+.demo-body{padding:22px}
+.d-btn{padding:9px 18px;border-radius:9px;font-weight:600;cursor:pointer;border:none;font-size:.88rem;transition:transform .12s;margin:3px}
+.d-btn:hover{transform:translateY(-1px)}
+.d-btn-p{background:linear-gradient(90deg,var(--acc),var(--acc2));color:#000}
+.d-btn-s{background:var(--bg3);border:1px solid var(--border);color:var(--fg)}
+/* Footer */
+footer{border-top:1px solid var(--border);padding:36px 0 28px;background:var(--bg2);margin-top:0}
+.foot-inner{max-width:1180px;margin:0 auto;padding:0 24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px}
+.foot-links{display:flex;gap:14px;flex-wrap:wrap}
+.foot-links a{color:var(--muted);font-size:.87rem;text-decoration:none}
+.foot-links a:hover{color:var(--acc)}
+.foot-note{font-size:.82rem;color:var(--muted)}
+@media(max-width:620px){.section{padding:36px 0}.page-hero{padding:36px 0 24px}}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html">
+      <img src="logo.png" alt="SylAmbar Logo" onerror="this.style.display='none'">
+      SylAmbar
+    </a>
+    <nav class="navlinks">
+      <a href="index.html" class="navl-a">Ana Sayfa</a><a href="demo.html" class="navl-anavl-active">Demo</a><a href="kurulum.html" class="navl-a">Kurulum</a><a href="hakkimizda.html" class="navl-a">Hakkimizda</a><a href="iletisim.html" class="navl-a">Iletisim</a>
+    </nav>
+  </div>
+</header>
+
+<div class="page-hero">
+  <div class="container">
+    <img src="logo.png" alt="Logo" class="logo-hero" onerror="this.style.display='none'">
+    <div class="breadcrumb"><a href="index.html">SylAmbar</a> / Canli Demo</div>
+    <h1>Canli Demo</h1>
+  </div>
+</div>
+
+<main>
+  <div class="container">
+    
+<div class="section">
+  <h2>Gercek localStorage CRUD</h2>
+  <p>Kayit ekleyin, arayın, silin. Veriler tarayicinizda saklanir — sekmeyi kapatsaniz bile kalir.</p>
+  <div class="demo-box">
+    <div class="demo-head"><span class="demo-title">SylAmbar CRUD Demo</span></div>
+    <div class="demo-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:9px;margin-bottom:12px">
+        <div><label style="font-size:.78rem;color:var(--muted);display:block;margin-bottom:3px">Ad</label><input id="sa-ad" value="Mustafa SOYLU"></div>
+        <div><label style="font-size:.78rem;color:var(--muted);display:block;margin-bottom:3px">Sehir</label><input id="sa-sehir" value="Istanbul"></div>
+        <div><label style="font-size:.78rem;color:var(--muted);display:block;margin-bottom:3px">Kategori</label><input id="sa-kat" value="gelistirici"></div>
+        <div><label style="font-size:.78rem;color:var(--muted);display:block;margin-bottom:3px">Puan</label><input id="sa-puan" value="95"></div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="d-btn d-btn-p" onclick="saInsert()">Ekle</button>
+        <button class="d-btn d-btn-s" onclick="saFind()">Tumunu Getir</button>
+        <button class="d-btn d-btn-s" onclick="saClear()" style="color:var(--err)">Temizle</button>
+      </div>
+      <div class="out out-ok" id="sa-out" style="margin-top:10px">Kayit eklemek icin formu doldurun.</div>
+      <div id="sa-tbl" style="margin-top:12px;overflow-x:auto"></div>
+      <div style="font-size:.78rem;color:var(--muted);margin-top:7px">Kayit: <strong id="sa-cnt" style="color:var(--acc)">0</strong> · Boyut: <strong id="sa-sz" style="color:var(--acc)">0 B</strong></div>
+    </div>
+  </div>
+</div>
+<div class="section">
+  <h2>Guvenlik Testleri</h2>
+  <div class="demo-box">
+    <div class="demo-head"><span class="demo-title">Path Traversal Korumasi</span></div>
+    <div class="demo-body">
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="d-btn d-btn-s" onclick="secTest('../evil.ambar')">Yol cikisi dene</button>
+        <button class="d-btn d-btn-s" onclick="secTest('data.json')">.json uzantisi</button>
+        <button class="d-btn d-btn-s" onclick="secTest('')">Bos dosya adi</button>
+        <button class="d-btn d-btn-p" onclick="secTest('guveli.ambar')">Gecerli .ambar</button>
+      </div>
+      <div class="out" id="sec-out" style="margin-top:10px">Test icin butona basin.</div>
+    </div>
+  </div>
+</div>
+<script>
+var SA_KEY='sylambar_demo_v2';
+function saLoad(){try{return JSON.parse(localStorage.getItem(SA_KEY)||'[]');}catch(e){return[];}}
+function saSave(a){localStorage.setItem(SA_KEY,JSON.stringify(a));}
+function saRefresh(a){var t=document.getElementById('sa-tbl');document.getElementById('sa-cnt').textContent=a.length;var raw=localStorage.getItem(SA_KEY)||'';document.getElementById('sa-sz').textContent=raw.length>1024?(raw.length/1024).toFixed(1)+' KB':raw.length+' B';if(!a.length){t.innerHTML='<p style="color:var(--muted);font-size:.84rem">Henuz kayit yok.</p>';return;}t.innerHTML='<table style="width:100%;border-collapse:collapse;font-size:.82rem"><thead><tr style="background:var(--bg3)"><th style="padding:7px 10px;text-align:left;border-bottom:1px solid var(--border)">ID</th><th style="padding:7px 10px;text-align:left;border-bottom:1px solid var(--border)">Ad</th><th style="padding:7px 10px;text-align:left;border-bottom:1px solid var(--border)">Sehir</th><th style="padding:7px 10px;text-align:left;border-bottom:1px solid var(--border)">Kat.</th><th style="padding:7px 10px;text-align:left;border-bottom:1px solid var(--border)">Puan</th><th style="padding:7px 10px;border-bottom:1px solid var(--border)"></th></tr></thead><tbody>'+a.map(function(r){return '<tr><td style="padding:7px 10px;border-bottom:1px solid var(--border);font-size:.7rem;font-family:monospace;color:var(--muted)">'+r._id+'</td><td style="padding:7px 10px;border-bottom:1px solid var(--border)">'+r.ad+'</td><td style="padding:7px 10px;border-bottom:1px solid var(--border)">'+r.sehir+'</td><td style="padding:7px 10px;border-bottom:1px solid var(--border)">'+r.kat+'</td><td style="padding:7px 10px;border-bottom:1px solid var(--border)">'+r.puan+'</td><td style="padding:7px 10px;border-bottom:1px solid var(--border)"><button onclick="saDel(''+r._id+'')" style="background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);color:var(--err);border-radius:6px;padding:3px 9px;cursor:pointer;font-size:.74rem">Sil</button></td></tr>';}).join('')+'</tbody></table>';}
+function saInsert(){var a=saLoad();a.push({_id:Date.now().toString(36),ad:document.getElementById('sa-ad').value,sehir:document.getElementById('sa-sehir').value,kat:document.getElementById('sa-kat').value,puan:parseFloat(document.getElementById('sa-puan').value)||0,_zaman:new Date().toISOString().slice(0,16).replace('T',' ')});saSave(a);document.getElementById('sa-out').textContent='Eklendi: '+a[a.length-1].ad;document.getElementById('sa-out').className='out out-ok';saRefresh(a);}
+function saFind(){var a=saLoad();document.getElementById('sa-out').textContent=a.length+' kayit getirildi.';document.getElementById('sa-out').className='out out-ok';saRefresh(a);}
+function saDel(id){var a=saLoad().filter(function(r){return r._id!==id;});saSave(a);saRefresh(a);}
+function saClear(){if(!confirm('Tum veri silinecek?'))return;localStorage.removeItem(SA_KEY);saRefresh([]);document.getElementById('sa-out').textContent='Silindi.';}
+function secTest(n){var out=document.getElementById('sec-out');if(!n){out.textContent='REDDEDILDI: Dosya adi bos olamaz
+AmbarError: "file_name must not be empty"';out.className='out out-err';return;}if(n.includes('../')||n.includes('..\')){out.textContent='REDDEDILDI: Yol cikisi engellendi
+AmbarError: "Database path must remain inside the project directory"';out.className='out out-err';return;}if(!n.endsWith('.ambar')){out.textContent='REDDEDILDI: Sadece .ambar uzantisi
+AmbarError: "Database filename must use the .ambar extension"';out.className='out out-err';return;}out.textContent='GECERLI: "'+n+'" acilabilir
+AmbarError firlatilmadi.';out.className='out out-ok';}
+saRefresh(saLoad());
+</script>
+  </div>
+</main>
+
+<footer>
+  <div class="foot-inner">
+    <div class="foot-links">
+      <a href="index.html">Ana Sayfa</a> <a href="demo.html">Demo</a> <a href="kurulum.html">Kurulum</a> <a href="hakkimizda.html">Hakkimizda</a> <a href="iletisim.html">Iletisim</a>
+    </div>
+    <div class="foot-note">Mustafa SOYLU · MIT Lisansi · Reklam yok · Veri toplanmaz</div>
+  </div>
+</footer>
+
+<script>
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function(){});
+</script>
+</body>
+</html>
