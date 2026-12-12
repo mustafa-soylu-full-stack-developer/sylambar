@@ -1,85 +1,105 @@
-# 🗄 SylAmbar — JSON Document Database
+# SylAmbar — JSON Belge Veritabani
 
-[![License](https://img.shields.io/badge/license-MIT-green)](#) [![Thread-Safe](https://img.shields.io/badge/thread--safe-yes-green)](#) [![Python](https://img.shields.io/badge/python-3.11%2B-blue)](#)
+> Non-bloating shard-based atomic JSON document store — no server required
 
-> **[🌐 Canlı Site / Live Site](https://mustafa-soylu-full-stack-developer.github.io/sylambar/)** · [GitHub](https://github.com/mustafa-soylu-full-stack-developer/sylambar) · [Issues](https://github.com/mustafa-soylu-full-stack-developer/sylambar/issues)
+[![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![Python](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://python.org)
+[![SYL](https://img.shields.io/badge/language-SYL-cyan.svg)](https://github.com/mustafa-soylu-full-stack-developer/syl)
+[![Live](https://img.shields.io/badge/live-GitHub%20Pages-green.svg)](https://mustafa-soylu-full-stack-developer.github.io/sylambar/)
+
+**[Canli Site / Live Site](https://mustafa-soylu-full-stack-developer.github.io/sylambar/)** — [GitHub](https://github.com/mustafa-soylu-full-stack-developer/sylambar) — [Issues](https://github.com/mustafa-soylu-full-stack-developer/sylambar/issues)
 
 ---
 
-## Türkçe
+## Turkce
 
-Şişmeyen, shard tabanlı, atomik yazan, thread-safe JSON belge deposu. Sunucu gerektirmez.
+SylAmbar, tek dosyali, atomik yazan, thread-safe, shard tabanli JSON belge deposudur. Sunucu gerekmez. AES-256-GCM sifreleme kancalari. Statik sitelerde bile gercek veritabani.
 
-### Özellikler
+### Ozellikler
 
-- Tek dosya JSON belge deposu (.ambar uzantısı)
-- Atomik yazma (geçici dosya + rename)
-- Thread-safe (dosya başına threading.Lock)
-- Shard mimarisi — şişmeyen veri depolama
-- AES-256-GCM şifreleme kancaları
-- Path traversal ve uzantı güvenlik kontrolü
+- Tek dosya JSON belge deposu (.ambar uzantisi)
+- Atomik yazma: gecici dosya + rename
+- Thread-safe: dosya basi threading.Lock
+- Shard mimarisi: sismez, hizli
+- AES-256-GCM sifreleme kancalari
+- Path traversal ve uzanti guvenlik kontrolu
+- 128 MB maksimum dosya limiti
 
-### Kurulum / Kullanım
+### Kurulum
 
 ```bash
+git clone https://github.com/mustafa-soylu-full-stack-developer/sylambar.git
+cd sylambar
+pip install cryptography  # sifreleme icin
+
+# Kullanim:
 from syl.ambar import SylAmbarMotoru
-db = SylAmbarMotoru('data.ambar', root=Path.cwd())
-db.insert('tablo', {'key': 'value'})
+db = SylAmbarMotoru("veri.ambar", root=Path.cwd())
+db.insert("tablo", {"ad": "Mustafa", "sehir": "Istanbul"})
+sonuc = db.find("tablo", {"sehir": "Istanbul"})
+db.update("tablo", {"ad": "Mustafa"}, {"puan": 100})
+db.delete("tablo", {"ad": "Test"})
 ```
 
 ---
 
 ## English
 
-Non-bloating, shard-based, atomically-writing, thread-safe JSON document store. No server required.
+SylAmbar is a single-file, atomic-writing, thread-safe, shard-based JSON document store. No server required. AES-256-GCM encryption hooks. Real database even on static sites.
 
 ### Features
 
 - Single-file JSON document store (.ambar extension)
-- Atomic writes (temp file + rename)
-- Thread-safe (threading.Lock per file)
-- Shard architecture — non-bloating storage
+- Atomic writes: temp file + rename
+- Thread-safe: threading.Lock per file
+- Shard architecture: non-bloating, fast
 - AES-256-GCM encryption hooks
 - Path traversal and extension security checks
-
-### Quick Start
-
-```bash
-from syl.ambar import SylAmbarMotoru
-db = SylAmbarMotoru('data.ambar', root=Path.cwd())
-db.insert('tablo', {'key': 'value'})
-```
+- 128 MB maximum file limit
 
 ---
 
-## 📱 PWA — Cihazına Yükle / Install on Device
+## SYL Ekosistemi
 
-| Platform | Adımlar |
-|----------|---------|
-| 🤖 Android | Chrome → ⋮ → Ana ekrana ekle |
-| 🍎 iPhone/iPad | Safari → Paylaş ↑ → Ana Ekrana Ekle |
-| 💻 Windows/Mac | Chrome/Edge → ⊕ adres çubuğu → Yükle |
+Bu proje SYL programlama dili ekosistemi ile geliştirilmiştir.
 
-İnternetsiz çalışır · Reklam yok · Veri toplanmaz · MIT lisansı
-
----
-
-## 🤝 Katkı / Contributing
-
-Öneri, hata bildirimi veya katkı için:
-
-- **[💡 Öneri Gönder / Suggest an improvement](https://github.com/mustafa-soylu-full-stack-developer/sylambar/issues/new?template=suggestion.md)**
-- **[🐛 Hata Bildir / Report a bug](https://github.com/mustafa-soylu-full-stack-developer/sylambar/issues/new?template=bug_report.md)**
-- Pull Request: `main` branch'ine gönderin, CI geçmeli
+| Modül | Aciklama |
+|-------|----------|
+| [SYL](https://github.com/mustafa-soylu-full-stack-developer/syl) | Iki dilli programlama dili (TR/EN) |
+| [SylSir v2](https://github.com/mustafa-soylu-full-stack-developer/sylsir) | RSA-4096 + AES-256-GCM sifreleme |
+| [SylDamga v2](https://github.com/mustafa-soylu-full-stack-developer/syldamga) | QR kod, steganografi, Orhun |
+| [SylAmbar](https://github.com/mustafa-soylu-full-stack-developer/sylambar) | JSON belge veritabani |
+| [SylOz](https://github.com/mustafa-soylu-full-stack-developer/syloz) | SHA-256/512/BLAKE2b ozet motoru |
+| [SylGor](https://github.com/mustafa-soylu-full-stack-developer/sylgor) | .syl → HTML5 donusturucu |
 
 ---
 
-## 📬 İletişim / Contact
+## PWA — Cihazina Yukle / Install on Device
 
-[![GitHub](https://img.shields.io/badge/GitHub-mustafa--soylu--full--stack--developer-black?logo=github)](https://github.com/mustafa-soylu-full-stack-developer)
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-Mustafa%20SOYLU-0077B5?logo=linkedin)](https://www.linkedin.com/in/mustafa-soylu-full-stack-developer/)
-[![X](https://img.shields.io/badge/X-mustafasoylu-black?logo=x)](https://x.com/mustafasoylu)
+| Platform | Steps |
+|----------|-------|
+| Android | Chrome → menu → Add to Home Screen |
+| iPhone/iPad | Safari → Share → Add to Home Screen |
+| Windows/Mac | Chrome/Edge → address bar icon → Install |
+
+Internetsiz calisir · Reklam yok · Veri toplanmaz · MIT lisansi
 
 ---
 
-<sub>Mustafa SOYLU tarafından insanlık adına ücretsiz geliştirilmiştir. / Developed free of charge by Mustafa SOYLU for the benefit of everyone.</sub>
+## Katki / Contributing
+
+- [Oneri Gonder / Suggest an improvement](https://github.com/mustafa-soylu-full-stack-developer/sylambar/issues/new?template=suggestion.md)
+- [Hata Bildir / Report a bug](https://github.com/mustafa-soylu-full-stack-developer/sylambar/issues/new?template=bug_report.md)
+- Pull Request: `main` branch'ine gonderin, CI gecmeli
+
+---
+
+## Iletisim / Contact
+
+[![GitHub](https://img.shields.io/badge/GitHub-mustafa-soylu-full-stack-developer-black.svg?logo=github)](https://github.com/mustafa-soylu-full-stack-developer)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Mustafa%20SOYLU-0077B5.svg?logo=linkedin)](https://www.linkedin.com/in/mustafa-soylu-full-stack-developer/)
+[![X](https://img.shields.io/badge/X-mustafasoylu-black.svg?logo=x)](https://x.com/mustafasoylu)
+
+---
+
+<sub>Mustafa SOYLU tarafindan insanlik adina ucretsiz gelistirilmistir. / Developed free of charge by Mustafa SOYLU for the benefit of everyone.</sub>
