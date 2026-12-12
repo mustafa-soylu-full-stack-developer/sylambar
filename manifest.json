@@ -1,18 +1,19 @@
 {
-  "name": "Sylambar",
-  "short_name": "Sylambar",
-  "description": "Sylambar — SYL Ekosistemi",
+  "name": "SylAmbar",
+  "short_name": "SylAmbar",
+  "description": "JSON belge veritabani — statik sitede backend",
   "start_url": "/sylambar/",
   "scope": "/sylambar/",
   "display": "standalone",
   "background_color": "#0d0900",
   "theme_color": "#f59e0b",
+  "lang": "tr",
   "icons": [
     {
       "src": "logo.png",
       "sizes": "any",
       "type": "image/png",
-      "purpose": "any"
+      "purpose": "any maskable"
     }
   ]
 }
