@@ -103,3 +103,44 @@ Internetsiz calisir · Reklam yok · Veri toplanmaz · MIT lisansi
 ---
 
 <sub>Mustafa SOYLU tarafindan insanlik adina ucretsiz gelistirilmistir. / Developed free of charge by Mustafa SOYLU for the benefit of everyone.</sub>
+
+
+---
+
+## Browser / Tarayici Modulu
+
+**[`src/browser/sylambar.browser.js`](src/browser/sylambar.browser.js)**
+
+localStorage uzerinde shard tabanli JSON belge deposu.
+SylSir Browser ile tam entegre — sifirli veri depolama destegi.
+
+```html
+<script src="sylsir.browser.js"></script>
+<script src="sylambar.browser.js"></script>
+<script>
+  // Kullanici kaydet (sifresiz)
+  const id = SylAmbar.ekle('kullanicilar', {
+    email: 'user@site.com',
+    ad: 'Ali'
+  });
+
+  // Ara
+  const user = SylAmbar.birBul('kullanicilar', { email: 'user@site.com' });
+
+  // API key'i sifre ile guvende sakla
+  await SylAmbar.configKaydet('resend_key', 're_xxx...', 'masterSifre123');
+  const key = await SylAmbar.configOku('resend_key', 'masterSifre123');
+
+  // Sifreli belge ekle
+  await SylAmbar.sifreliEkle('gizli_notlar', { not: 'onemli veri' }, 'sifre');
+</script>
+```
+
+### Gelistirme Notu
+
+> Bu modul **aktif gelistirme asamasindadir**.
+> IndexedDB, Chrome Extensions Storage API ve diger platform depolama
+> sistemlerine henuz resmi entegrasyon yapilmamistir.
+> **localStorage** uzerinden calisir, tum modern tarayicilarda desteklenir.
+> Resmi platform entegrasyonu icin basvurular program
+> tamamlandiktan sonra yapilacaktir.
